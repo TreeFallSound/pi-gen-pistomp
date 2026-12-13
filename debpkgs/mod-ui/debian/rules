@@ -34,18 +34,14 @@ override_dh_auto_build:
 override_dh_auto_install:
 	# Install Python 3.11 into uv's cache, copy the binary into the venv,
 	# then copy the stdlib alongside it so the binary can find it at runtime.
-	# --copies duplicates the interpreter but not the stdlib; pyvenv.cfg home
-	# is patched to the final install path so Python resolves base_prefix correctly.
+	# --copies duplicates the interpreter but not the stdlib; pyvenv.cfg home is
+	# repointed at the final path below, once the venv has its packages.
 	uv python install 3.11
 	UV_PY=$$(uv python find 3.11) && \
 	UV_PREFIX=$$(cd "$$(dirname "$$UV_PY")/.." && pwd) && \
 	"$$UV_PY" -m venv --copies "$(VENV_DIR)" && \
 	rsync -a --exclude=site-packages "$$UV_PREFIX/lib/python3.11/" "$(VENV_DIR)/lib/python3.11/" && \
-	rm -f "$(VENV_DIR)/lib/python3.11/EXTERNALLY-MANAGED" && \
-	sed -i \
-	  -e 's|^home = .*|home = /opt/pistomp/venvs/mod-ui/bin|' \
-	  -e 's|^executable = .*|executable = /opt/pistomp/venvs/mod-ui/bin/python3.11|' \
-	  "$(VENV_DIR)/pyvenv.cfg"
+	rm -f "$(VENV_DIR)/lib/python3.11/EXTERNALLY-MANAGED"
 	# Install mod-ui's real deps (setup.py declares bogus names like tornado4,
 	# pil, pycrypto — install the actual packages first, then mod-ui --no-deps).
 	"$(VENV_DIR)/bin/pip" install tornado==4.3 pillow pystache pycryptodome aggdraw pyserial
@@ -54,6 +50,17 @@ override_dh_auto_install:
 		"$(VENV_DIR)/lib/python3.11/site-packages/tornado/httputil.py"
 	# Install mod-ui with --no-deps: bogus declared deps already satisfied above
 	"$(VENV_DIR)/bin/pip" install --no-deps "$(MOD_UI_SRC_DIR)"
+	# Repoint pyvenv.cfg at the final install path only once the venv is populated.
+	# This must come after the pip calls: the patched `home` names a directory that
+	# does not exist during the build, so the interpreter falls back to
+	# /install/lib/python3.11/lib-dynload for extension modules. pip imports
+	# subprocess, which needs _posixsubprocess from there, so patching first fails
+	# with "ModuleNotFoundError: No module named '_posixsubprocess'". Installed at
+	# that path the value resolves, and the stdlib is found inside the venv.
+	sed -i \
+	  -e 's|^home = .*|home = /opt/pistomp/venvs/mod-ui/bin|' \
+	  -e 's|^executable = .*|executable = /opt/pistomp/venvs/mod-ui/bin/python3.11|' \
+	  "$(VENV_DIR)/pyvenv.cfg"
 	# Install HTML assets
 	mkdir -p "$(HTML_INSTALL_DIR)"
 	cp -a "$(MOD_UI_SRC_DIR)/html/"* "$(HTML_INSTALL_DIR)/"
