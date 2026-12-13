@@ -1,3 +1,12 @@
+mod-ui (3.1-1) trixie; urgency=medium
+
+  * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
+    pi-Stomp divergences it superseded (TreeFallSound/mod-ui#16).
+  * PatchStorage pedalboard sharing: install, update, upload, and the plugin
+    pedalboard hub on the P button (TreeFallSound/mod-ui#17).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 20:00:00 +0000
+
 mod-ui (3.0-18) trixie; urgency=medium
 
   * Drop the boot splash calls from mod-ui.service; lcd-splash ships them as a drop-in.
