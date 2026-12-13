@@ -1,3 +1,22 @@
+pistomp-bluetooth (1.0.0-3) trixie; urgency=medium
+
+  * Remove the pre-1.0.0-1 /etc drop-in on upgrade. dpkg never owned that file as a conffile, so it survived, and /etc shadows /usr/lib for the same unit name: an upgraded device kept the stale ExecStart without -P policy and the app reported the package as unusable.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 22:14:03 +0000
+
+pistomp-bluetooth (1.0.0-2) trixie; urgency=medium
+
+  * -P policy: leave the radio off until pi-Stomp has registered its pairing agent. bluetoothd's policy plugin powered the adapter and connected trusted devices at daemon start, before this process existed; a device that re-pairs on every connect (EV-1-WL) was refused authentication and then stopped advertising. pi-Stomp now powers the radio itself and connects known devices after the agent is up.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 21:46:49 +0000
+
+pistomp-bluetooth (1.0.0-1) trixie; urgency=medium
+
+  * Ship the drop-in from /usr/lib/systemd/system (the vendor location) instead of /etc, and stop the rfkill ExecStartPre from exiting non-zero on boards with a wlan rfkill node.
+  * Declare ConfigurationDirectoryMode=0755 in the drop-in: bluez ships /etc/bluetooth at 0755 while its unit says 0555, so systemd warned on every start.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 20:49:00 +0000
+
 pistomp-bluetooth (1.0.0-1~pre2) trixie; urgency=medium
 
   * Clarify that the rfkill soft block is not Pi 5 specific: a Pi 3A+ boots soft-blocked too, so the drop-in's unblock is needed on every board.
