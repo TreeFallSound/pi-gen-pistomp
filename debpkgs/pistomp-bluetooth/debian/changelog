@@ -1,3 +1,9 @@
+pistomp-bluetooth (1.0.0-2) trixie; urgency=medium
+
+  * -P policy: leave the radio off until pi-Stomp has registered its pairing agent. bluetoothd's policy plugin powered the adapter and connected trusted devices at daemon start, before this process existed; a device that re-pairs on every connect (EV-1-WL) was refused authentication and then stopped advertising. pi-Stomp now powers the radio itself and connects known devices after the agent is up.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 21:46:49 +0000
+
 pistomp-bluetooth (1.0.0-1) trixie; urgency=medium
 
   * Ship the drop-in from /usr/lib/systemd/system (the vendor location) instead of /etc, and stop the rfkill ExecStartPre from exiting non-zero on boards with a wlan rfkill node.
