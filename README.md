@@ -60,7 +60,7 @@ Download the image above and flash it like any other `.img.xz`. All customizatio
 | `TIMEZONE` | `tz` database timezone, e.g. `US/Central`, `Europe/London`. | `"US/Central"` |
 | `SSH_AUTHORIZED_KEY` | Paste your SSH public key here. Leave blank to skip. | `""` |
 | `JACK_SAMPLE_RATE` | JACK audio sample rate in Hz. | `"48000"` |
-| `JACK_PERIOD` | Buffer frames. Lower = less latency. Powers-of-two: `64`, `128`, `256`. | `"64"` |
+| `JACK_PERIOD` | Buffer frames. Lower = less latency. Powers-of-two: `64`, `128`, `256`. | `128` on Pi 5, `256` otherwise |
 
 ### Step 3 — Install the card and boot
 
