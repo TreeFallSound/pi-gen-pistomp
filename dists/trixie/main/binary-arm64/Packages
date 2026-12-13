@@ -340,6 +340,30 @@ Description: Realtime audio IRQ tuning and PCM bind repair for pi-Stomp
  platform, so a machine driver matching by of_node can bind to the wrong
  component. OTA upgrades take effect at the next boot.
 
+Package: pistomp-bluetooth
+Version: 1.0.0-3
+Architecture: arm64
+Depends: bluez
+Maintainer: pistomp <pistomp@example.com>
+Priority: optional
+Section: sound
+Filename: pool/main/p/pistomp-bluetooth/pistomp-bluetooth_1.0.0-3_arm64.deb
+Size: 2408
+SHA256: cad3e3c5bf43881463eeba86fe3ae6a2490d404d1c57594c113cd17b6ae0083c
+SHA1: 9b4beb78b442429b3641967ae81db12391d9a820
+MD5sum: 7dd414049419c45e3fa5e2043c1625a5
+Description: BLE-MIDI capability for pi-Stomp
+ Ships a bluetooth.service drop-in that starts bluetoothd with -E, which is
+ what registers bluez's BLE-MIDI GATT profile, and unblocks the rfkill soft
+ block the radio boots with — not Pi 5 specific, a Pi 3A+ boots soft-blocked
+ too, so the unblock must not be gated on board model. Once a BLE-MIDI device
+ connects, bluez publishes an ALSA seq port and jackd -X seq bridges it
+ automatically.
+ .
+ Installing this package does not turn Bluetooth on; the drop-in is inert
+ while bluetooth.service is disabled. The pi-Stomp UI owns enable/disable
+ and all pairing.
+
 Package: pistomp-recovery
 Version: 0.1.0-34
 Architecture: arm64
