@@ -118,6 +118,7 @@ To change which pi-stomp branch is baked in, edit `PISTOMP_BRANCH` in `config.sh
 - **systemd services**: `stage2/05-pistomp/files/services/`
 - **Networking**: `stage2/05-pistomp/files/` — see `NETWORKING.md` for design rationale
 - **Boot splash artwork**: `debpkgs/lcd-splash/images/*.png` (converted to RGB565 at package build time)
+- **Bluetooth**: off by default. The Wi-Fi menu's Bluetooth entry turns the radio on, pairs BLE-MIDI controllers and HID devices, and turns it off again. The capability ships in `pistomp-bluetooth`; older devices get it over OTA with the next `pi-stomp` update.
 
 ## Workflow for pi-stomp code changes
 

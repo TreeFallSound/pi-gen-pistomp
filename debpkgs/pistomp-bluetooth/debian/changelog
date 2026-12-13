@@ -1,3 +1,10 @@
+pistomp-bluetooth (1.0.0-1) trixie; urgency=medium
+
+  * Ship the drop-in from /usr/lib/systemd/system (the vendor location) instead of /etc, and stop the rfkill ExecStartPre from exiting non-zero on boards with a wlan rfkill node.
+  * Declare ConfigurationDirectoryMode=0755 in the drop-in: bluez ships /etc/bluetooth at 0755 while its unit says 0555, so systemd warned on every start.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 20:49:00 +0000
+
 pistomp-bluetooth (1.0.0-1~pre2) trixie; urgency=medium
 
   * Clarify that the rfkill soft block is not Pi 5 specific: a Pi 3A+ boots soft-blocked too, so the drop-in's unblock is needed on every board.
