@@ -1,3 +1,9 @@
+mod-host-pistomp (0.10.6-8) trixie; urgency=medium
+
+  * Set MOD_USER_FILES_DIR in mod-host.service so LV2 plugins that write recordings (brummer Record-Mono/Mini, Neural Record) land in /home/pistomp/data/user-files/Audio Recordings instead of their hardcoded /data/user-files fallback. Fixes TreeFallSound/pi-stomp#267.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 23:37:28 +0000
+
 mod-host-pistomp (0.10.6-7) trixie; urgency=medium
 
   * Unload the mod-midi-merger and mod-midi-broadcaster internal clients in

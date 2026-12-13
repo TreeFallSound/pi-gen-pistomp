@@ -92,7 +92,8 @@ hostname/SSID (`pistomp.local`, `pistomp-hotspot`), Python module name, and the 
 
 - `browsepy.service:9-10` (`WorkingDirectory`/`ExecStart` under `/home/pistomp/data/user-files`), `browsepy/debian/control:13`
 - `cabsim-lv2/debian/postinst:6-7`, `veja-1960-cab-lv2/debian/postinst:6-7`, `veja-bass-cab-lv2/debian/postinst:6-7` — `/home/pistomp/.lv2/…`
-- `mod-host-pistomp.mod-host.service:12` — `LV2_PATH=/home/pistomp/.lv2…`
+- `mod-host-pistomp.mod-host.service:12,18` — `LV2_PATH=/home/pistomp/.lv2…`,
+  `MOD_USER_FILES_DIR=/home/pistomp/data/user-files`
 - `mod-ui.mod-ui.service:15-31` — `HOME`, `LV2_PATH`, `LV2_PLUGIN_DIR`, `LV2_PEDALBOARDS_DIR`, `MOD_DATA_DIR`, `MOD_USER_PEDALBOARDS_DIR`, `MOD_USER_FILES_DIR`, `MOD_KEYS_PATH` — all under `/home/pistomp/data`
 - `pi-stomp.mod-ala-pi-stomp.service:12` — `WorkingDirectory=/home/pistomp`
 - `pi-stomp/debian/{control:18,postinst:7}` — `/home/pistomp/pi-stomp` symlink target
