@@ -257,6 +257,25 @@ def icon_chevron():
     return [(ADD, poly_stroke([(14, 9), (25, 20), (14, 31)], 6.0))]
 
 
+def icon_no_audio():
+    """A speaker with a slash: the interface named on the screen is absent.
+
+    The slash is cut wide and redrawn narrow, so a gap separates it from the
+    speaker; a stroke in the same colour would vanish inside the filled cone.
+    """
+    speaker = polygon([(4, 13), (14, 13), (27, 6), (27, 34), (14, 27), (4, 27)])
+    return [
+        (ADD, speaker),
+        (CUT, seg(5, 5, 35, 35, 9.0)),
+        (ADD, seg(5, 5, 35, 35, 3.2)),
+    ]
+
+
+def icon_plaque():
+    """Rounded frame for a large status icon, the desktop's large-icon box."""
+    return [(ADD, rect_stroke(1, 1, 39, 39, 10, 2.2))]
+
+
 def badge_ok():
     return [
         (ADD, disk(20, 20, 19)),
@@ -291,6 +310,8 @@ ICONS = [
     ("big_check", 72, icon_check),
     ("big_warning", 72, icon_warning),
     ("big_reboot", 72, icon_reboot),
+    ("no_audio", 30, icon_no_audio),
+    ("plaque", 40, icon_plaque),
     ("chevron", 12, icon_chevron),
     ("badge_ok", 13, badge_ok),
     ("badge_alert", 13, badge_alert),

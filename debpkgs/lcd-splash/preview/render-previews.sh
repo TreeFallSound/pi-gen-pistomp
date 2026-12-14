@@ -127,16 +127,21 @@ shot firstboot-05-finish 26.0 <<'EOF'
 21000 stage finish Finishing setup...
 EOF
 
-# Final screens.
-shot screen-shutdown 0 <<'EOF'
-0 screen shutdown x
+# Final screens. "now" is far past the event on purpose: the clock must show the
+# time the screen was painted, not the time of the render.
+shot screen-shutdown 600 <<'EOF'
+12800 stage app
+20000 screen shutdown
 EOF
-shot screen-reboot 0 <<'EOF'
-0 screen reboot x
+shot screen-reboot 600 <<'EOF'
+12800 stage app
+20000 screen reboot
 EOF
-shot screen-poweroff 0 <<'EOF'
-0 screen poweroff x
+shot screen-poweroff 600 <<'EOF'
+12800 stage app
+20000 screen poweroff
 EOF
-shot screen-fatal 0 <<'EOF'
-0 screen fatal Fatal: user != pistomp
+shot screen-fatal 600 <<'EOF'
+12800 stage app
+20000 screen fatal Fatal: user != pistomp
 EOF

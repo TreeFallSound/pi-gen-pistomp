@@ -24,18 +24,21 @@ unit's `ExecStartPre=` calls it once **[code]**. Two faults follow:
    stage moves (activity bar, breathing icon). Finished stages stay lit with a tick.
 2. **Player, slow boot.** "I see which part is slow, and that slow is not broken." After
    3 s the active stage shows its elapsed seconds. Above a per-stage limit the time turns
-   amber and a line says "Slower than usual". Finished stages keep their time under the
-   icon, so after boot the strip reads as a timeline ("audio card 31 s").
+   amber; the colour is the whole signal, and a slow stage says nothing that a normal
+   one does not. Finished stages keep their time under the icon, so after boot the strip
+   reads as a timeline ("audio card 31 s").
 3. **Player with a USB interface.** "I see the pedal waits for my interface, and what it
    did when the interface was missing." "Waiting for Steinberg UR22C", then
-   "Steinberg UR22C not found" and a persistent amber line "silent fallback".
+   "Steinberg UR22C not found" and a persistent amber large icon: a speaker with a
+   slash, in a rounded frame, standing where a desktop puts a large icon. It stays for
+   the rest of the boot, including after the card stage is gone from the label.
 4. **Player, failure.** "I see which part broke, in words." "Audio engine stopped",
    then "Restarting audio engine / Attempt 2". The subsystem name comes first.
 5. **Advanced user.** "I see the unit and the log to read." Second line: unit name,
    elapsed time, exit status, `journalctl -u <unit>`. The full boot story is plain text
    in `/run/lcd-splash/events` with boot-time milliseconds.
 6. **Support helper.** "A photo of the screen tells me the stage, the time and the
-   error." The footer has the boot clock and "step N/5".
+   error." The footer has the boot clock, which stops when the boot ends.
 7. **Maintainer.** "I can change an icon or a label without a designer." Icons are
    vector code; every screen renders to PNG on the Mac.
 
@@ -63,9 +66,53 @@ life. See open question Q4.
 
 ## 4. Screen design
 
-Layout (320x240, y in pixels): logo 10-51 (cut from the designer's `splash-start.png`),
-icon strip 62-101, times 106-117, activity bar 121-123, label (Terminus Bold 22),
-advanced line and hint (Terminus 16), persistent notice 203, footer 226 (Terminus 12x6).
+Layout (320x240, y in pixels). The screen is three groups, each separated by a gap
+wider than the gaps inside it: the strip, the words, the bottom band.
+
+| Group | Element | y |
+|---|---|---|
+| strip | logo (cut from `splash-start.png`) | 10-51 |
+| | stage icons (40 px) | 76-115 |
+| | activity bar under the active icon | 120-122 |
+| | the running stage's seconds, 12x6 | 126-137 |
+| words | label, Terminus Bold 22x11, one or two lines | 150-193 |
+| | advanced line, Terminus 16x8 (faults only) | 6 px under the label |
+| | hint, Terminus 16x8 | 4 px under the advanced line |
+| bottom band | large-icon plaque for a missing device | 196-235 |
+| | footer, Terminus 12x6, right-aligned | 224-235 |
+| | same footer on the final screens, showing the stopped clock | 224-235 |
+
+The words hang from a fixed y, so they never move as lines come and go beneath
+them; everything below the label is detail that explains a fault, and the label
+holds still while it appears. The strip sits a quarter of the way down the panel,
+clear of the logo, which is what stops the whole composition reading as top-heavy.
+
+**Services are named only when something breaks.** The advanced line used to show
+`jack.service` on every screen. A player cannot act on a unit name, and it costs a
+row of text on every frame; it now appears with an exit status and a
+`journalctl -u <unit>` hint only when a unit stopped. Likewise a stage shows its
+seconds only while it is still running. A stage that ran past its limit keeps an
+amber "!" after it finishes, so "that took too long" survives without a number
+printed under every completed icon.
+
+A wrapped label breaks on the space that makes the two lines closest in length; it is
+never left with one word on the second line, and anything past the second line ends in
+an ellipsis rather than being dropped. When a message needs the band the plaque occupies,
+the plaque stands down: it is a standing warning about a stage that is already over,
+so the words win.
+
+**The boot clock stops when the story ends.** `boot <t>` counts from power-on, and
+on a final screen it is frozen at the moment that screen was posted: `screen shutdown`
+during a shutdown, `screen fatal` on a failed boot. A photograph of the panel then
+still says how long the boot took — the number a support call actually wants, and
+one that is gone the moment the clock keeps ticking. Only a new `stage` event restarts
+it, because that is a new attempt at the boot. The final screens therefore reserve the
+footer row, and centre their block in 52-216 above it.
+
+Final screens (shutdown, reboot, power off, fatal) centre one block in 52-216: a 72 px
+icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
+long message drops the reflash advice first and the log line second, so nothing is
+clipped at the panel edge.
 
 | State | Icon | Under the icon | Badge |
 |---|---|---|---|
@@ -85,7 +132,7 @@ scanner bar under its icon, like the systemd `[ *** ]`.
 |---|---|---|---|---|---|---|---|---|
 | 1 | `card` | daemon start; `pistomp-pcm-check` ExecStartPre | audio card (HAT with jacks) | Initializing audio card | `pistomp-pcm-check  12s` | ~1 s (30 s with today's bug) | 10 s | Audio card stopped |
 | 1a | `card` wait | jack prep, interface absent | same | Waiting for <name> | `jack.service  2.7s` / "Plug it in, or wait for fallback" | 0-8 s | - | - |
-| 1b | `card` fallback | jack prep, wait timed out | amber + "!" | <name> not found | `jack.service`; notice "<name>: silent fallback" stays on later screens | - | - | (warning, not failure) |
+| 1b | `card` fallback | jack prep, wait timed out | amber + "!" | <name> not found | `jack.service`; the amber large-icon plaque stays on every later screen | - | - | (warning, not failure) |
 | 2 | `engine` | `jack.service` ExecStartPre | waveform | Starting audio engine | `jack.service  4s` | ~3 s | 10 s | Audio engine stopped / `jack.service: exit status 1` / `Log: journalctl -u jack` |
 | 3 | `plugins` | `mod-host.service` ExecStartPre, after wait-for-jack | stomp pedal | Starting plugin host | `mod-host.service` | <1 s | 10 s | Plugin host stopped |
 | 4 | `webui` | `mod-ui.service` ExecStartPre | browser window | Starting web interface | `mod-ui.service` | <1 s | 20 s | Web interface stopped |
@@ -284,9 +331,10 @@ in the same package as the 1.0 font **[inferred]**).
   or keep the designer's multi-colour sprites (then icons stay raster, not vector).
 - **Q3. Advanced line always on, or only when slow or failed?** Proposed: always on,
   dim grey. Option: a `pistomp.conf` switch for a verbose mode with the last events.
-- **Q4. Progress.** Proposed: strip + scanner, no percentage. Option: "step N/5" only
-  (implemented in the footer), or a bar estimated from the previous boot's events
-  (Plymouth style, needs a saved file).
+- **Q4. Progress.** Proposed: strip + scanner, no percentage, no counter — the strip
+  *is* the progress. Option: a bar estimated from the previous boot's events
+  (Plymouth style, needs a saved file). A `step N/5` counter was tried in the footer
+  and removed: it said the same thing as the strip, in the smallest type on the panel.
 - **Q5. MIDI and network.** They are not on the critical path today, so they are not
   stages. Options: small status badges in the footer (MIDI devices found, IP address or
   hotspot), or a stage only when a unit orders before pi-stomp.

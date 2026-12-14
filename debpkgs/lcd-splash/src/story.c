@@ -75,6 +75,7 @@ static void enter(struct story *s, int i, int64_t t)
     if (s->current != i)
         close_current(s, t);
     s->final = FIN_NONE;        /* a stage after a handoff is a restarted chain */
+    s->t_final = 0;
 
     for (int j = flow_first(f); j <= flow_last(f); j++) {
         struct stage *o = &s->st[j];
@@ -112,8 +113,6 @@ void story_apply(struct story *s, const char *line)
     char *nl = strpbrk(clean, "\r\n");
     if (nl) *nl = 0;
 
-    s->t_last = t;
-
     if (strcmp(verb, "screen") == 0) {
         static const struct { const char *k; enum final_screen f; } map[] = {
             { "handoff", FIN_HANDOFF }, { "shutdown", FIN_SHUTDOWN },
@@ -122,6 +121,7 @@ void story_apply(struct story *s, const char *line)
         for (size_t k = 0; k < sizeof(map) / sizeof(map[0]); k++)
             if (strcmp(map[k].k, key) == 0) {
                 s->final = map[k].f;
+                s->t_final = t;         /* the boot clock stops here */
                 set_text(s->final_text, clean);
             }
         return;
@@ -151,8 +151,7 @@ void story_apply(struct story *s, const char *line)
         c->t_sub = t;
         c->warned = 1;
         set_text(c->text, clean);
-        snprintf(s->notice, STORY_TEXT, "%.22s: silent fallback",
-                 clean[0] ? clean : "Interface");
+        s->fallback = 1;
     } else if (strcmp(verb, "warn") == 0) {
         if (s->current != i) enter(s, i, t);
         c->sub = SUB_WARN;
