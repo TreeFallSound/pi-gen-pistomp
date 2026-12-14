@@ -1,3 +1,10 @@
+mod-ttymidi (1.0-4) trixie; urgency=medium
+
+  * Ship a ttymidi.service drop-in with TimeoutStopSec=5. A dead JACK backend
+    left ttymidi blocked in jack deactivate for the 90 s default.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 19:19:43 -0500
+
 mod-ttymidi (1.0-3) trixie; urgency=medium
 
   * Bump to track upstream branch HEAD.
