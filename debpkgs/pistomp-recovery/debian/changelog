@@ -1,3 +1,11 @@
+pistomp-recovery (0.1.0-35) trixie; urgency=medium
+
+  * Adopt the lcd-splash panel on pi-Stomp Core instead of resetting it, so
+    entering recovery no longer flashes white. Depends on lcd-splash 1.0-22,
+    which pulls up the panel reset line that recovery's reset used to cover.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 04:39:49 +0000
+
 pistomp-recovery (0.1.0-34) trixie; urgency=medium
 
   * Write root-owned boot files through sudo. Recovery runs as pistomp,
