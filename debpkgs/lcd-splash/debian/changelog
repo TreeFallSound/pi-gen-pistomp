@@ -1,3 +1,9 @@
+lcd-splash (1.0-22) trixie; urgency=medium
+
+  * postinst: pull up the panel reset line (GPIO5) on pi-Stomp Core in config.txt. The board has no pull-up, so the line floats low through a reboot and holds the panel in reset, white, until the app drives it.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 04:13:26 +0000
+
 lcd-splash (1.0-21) trixie; urgency=medium
 
   * Fix splash screen RPi model detection which is used to set LCD orientation

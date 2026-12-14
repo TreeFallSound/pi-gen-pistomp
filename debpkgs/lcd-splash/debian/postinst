@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+
+if [ "$1" = configure ]; then
+    # pi-Stomp Core has no pull-up on the panel reset line (GPIO5): it floats low
+    # through a reboot and holds the panel in reset, white. Takes effect next boot.
+    config=/boot/firmware/config.txt
+    if [ -f "$config" ] && ! grep -q '^gpio=5=pu' "$config"; then
+        sed -i -e '/^\[pi3\]/a gpio=5=pu' -e '/^\[pi4\]/a gpio=5=pu' "$config"
+    fi
+fi
+
+#DEBHELPER#
