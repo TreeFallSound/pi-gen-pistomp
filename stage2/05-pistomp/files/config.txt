@@ -31,6 +31,8 @@ disable_splash=1
 usb_max_current_enable=0
 
 [pi3]
+# The panel reset line has no pull-up on pi-Stomp Core.
+gpio=5=pu
 enable_uart=1
 core_freq_fixed=1
 dtoverlay=miniuart-bt
@@ -40,6 +42,7 @@ dtoverlay=dwc2,dr_mode=host
 dtoverlay=spi0-2cs,cs0_pin=14,cs1_pin=7
 
 [pi4]
+gpio=5=pu
 arm_boost=1
 enable_uart=1
 core_freq_fixed=1
