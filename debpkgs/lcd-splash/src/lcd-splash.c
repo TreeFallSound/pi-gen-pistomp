@@ -47,6 +47,7 @@
 
 #define DC_PIN          6           /* GPIO6 = data/command */
 #define CS_PIN          8           /* GPIO8 = CE0 (active low) */
+#define RST_PIN         5           /* GPIO5 = panel reset (active low) */
 
 /* ILI9341 commands */
 #define CMD_SLPOUT      0x11
@@ -169,7 +170,14 @@ static uint8_t detect_madctl(void)
 static void lcd_init(uint8_t madctl)
 {
     if (access(INIT_STAMP, F_OK) != 0) {
-        /* First call this boot: wake display */
+        /* First call this boot: pulse the panel out of reset where it needs it, then
+         * wake it. Later calls must not pulse, or each one blanks the splash. */
+        if (madctl == MADCTL_V2) {
+            lgGpioWrite(gpio_h, RST_PIN, 0);
+            usleep(5000);
+            lgGpioWrite(gpio_h, RST_PIN, 1);
+            usleep(120000);
+        }
         send_cmd(CMD_SLPOUT);
         usleep(120000);
         send_cmd(CMD_DISPON);
@@ -277,6 +285,14 @@ static int open_gpio(void)
     rc = lgGpioClaimOutput(h, 0, CS_PIN, 1);  /* CS idle high */
     if (rc < 0) {
         fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", CS_PIN, lguErrorText(rc));
+        lgGpiochipClose(h);
+        return -1;
+    }
+    /* Hold reset high: unclaimed it floats low on Core, holding the panel in
+     * reset so every frame here is invisible. */
+    rc = lgGpioClaimOutput(h, 0, RST_PIN, 1);
+    if (rc < 0) {
+        fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", RST_PIN, lguErrorText(rc));
         lgGpiochipClose(h);
         return -1;
     }
@@ -510,6 +526,15 @@ static void push_changes(const uint16_t *back, uint16_t *front, int force)
 
 static int run_daemon(const char *first)
 {
+    /* Refuse an unknown stage instead of drawing nothing for 15 minutes: a typo
+     * in the unit would otherwise look exactly like a very slow boot. */
+    if (first && !*first)
+        first = NULL;
+    if (first && stage_lookup(first) < 0) {
+        fprintf(stderr, "lcd-splash: unknown stage '%s'\n", first);
+        return 1;
+    }
+
     /* A one-shot painter may hold the lock for a moment. */
     int got = -1;
     for (int waited = 0; waited < WAIT_DAEMON_MS; waited += 20) {
@@ -528,7 +553,7 @@ static int run_daemon(const char *first)
     struct story s;
     story_init(&s);
     long off = read_events(&s, 0);
-    if (s.current < 0 && first && stage_lookup(first) >= 0) {
+    if (s.current < 0 && first) {
         char line[160];
         format_event(line, sizeof(line), now_ms(), "stage", first, NULL);
         post(line);

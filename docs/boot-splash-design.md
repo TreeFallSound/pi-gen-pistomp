@@ -220,11 +220,15 @@ All of these are made. They ship together: the daemon must not run before the
 `handoff` in change 2 exists (see section 7).
 
 The splash verbs (`daemon`, `stage`, `screen`, `handoff`, `exited`) arrived in
-lcd-splash 1.0-22. A production image built before that package is promoted still
-installs 1.0-21, which knows only the image form and exits non-zero on anything
-else. Every stage2 command therefore falls back to its 1.0 image (`|| exec …`), so
-such an image shows a splash rather than a black panel; the packaged units are
-harmless on 1.0-21 because they post events that nothing reads.
+lcd-splash 1.0-22. Every package whose unit calls one **depends on
+`lcd-splash (>= 1.0-22~pre1)`**, so an image cannot mix a new unit with a 1.0
+binary: apt fails the transaction instead of the panel silently staying black.
+
+That has a consequence for release order: **lcd-splash must be available at that
+version before an image is built from these packages**, or `apt-get install` in
+`02-run.sh` fails the whole transaction. It is in neither apt suite today, so
+until it is published the constraint is satisfied only by `overrides/`:
+`./build-package-docker.sh lcd-splash` (which needs `lg-pistomp` built first).
 
 1. `stage2/05-pistomp/files/services/pistomp-lcd-splash.service`:
    ```
@@ -238,10 +242,9 @@ harmless on 1.0-21 because they post events that nothing reads.
    [Service]
    Type=exec
    Nice=5
-   ExecStart=-/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then first=fs; else first=card; fi; /usr/bin/lcd-splash daemon "$first" || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-start.rgb565 "Starting..."'
+   ExecStart=/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then first=fs; else first=card; fi; exec /usr/bin/lcd-splash daemon "$first"'
    Restart=no
    ```
-   The `|| exec` is the 1.0-21 fallback from the note above.
    Do **not** add `Conflicts=` against pi-stomp or recovery here: those units are in
    the same boot transaction, and a conflict in one transaction can drop a job.
 2. `pistomp-recovery.service` (pistomp-recovery package):
@@ -250,9 +253,10 @@ harmless on 1.0-21 because they post events that nothing reads.
    `ExecStartPre=-/usr/bin/lcd-splash handoff`. pi-stomp paints the panel itself, so
    the daemon must be gone before it starts; production posts these 16 ms apart.
 4. `jack.service`: run the backend prep (USB wait) **before** the stage line, so the
-   wait belongs to the card stage. The prep script (`jack-prep`) lives in
-   `feat/usb-audio-fallback`, not on this branch, so the line is `-` prefixed:
-   `ExecStartPre=-+/usr/lib/pistomp/jack-prep`; then
+   wait belongs to the card stage. `jack-prep` is added by `feat/usb-audio-fallback`,
+   which installs it from this same `debian/rules` step; that branch inserts
+   `ExecStartPre=+/usr/lib/pistomp/jack-prep` **above** the line below, with no `-`.
+   This branch does not ship the script, so it must not exec it; then
    `ExecStartPre=-+/usr/bin/lcd-splash stage engine` and
    `ExecStopPost=-+/usr/bin/lcd-splash exited engine`. **Still to do on
    `feat/usb-audio-fallback`:** `jack-prep` should call

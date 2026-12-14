@@ -10,25 +10,11 @@ SPLASH_DIR="/usr/share/pistomp/splash"
 # lcd-splash 1.0-22; a device still carrying 1.0-21 treats the first argument as
 # an image path, fails, and exits non-zero, so fall back to the image form it
 # understands. Never let a splash failure stop first boot.
-# Stage key -> the image lcd-splash 1.0 knows it by. A key with no entry is its
-# own image name.
-splash_for() {
-    case "$1" in
-        fs) echo splash-expandfs ;;
-        setup) echo splash-firstboot ;;
-        finish) echo splash-reboot ;;
-        *) echo "splash-$1" ;;
-    esac
-}
-lcd() {
-    "$LCD" stage "$1" ${2:+"$2"} 2>/dev/null && return 0
-    "$LCD" "${SPLASH_DIR}/$(splash_for "$1").rgb565" "$2" 2>/dev/null || true
-}
+# lcd-splash >= 1.0-22~pre1 is a hard dependency of pi-stomp, so `stage` exists.
+# A splash failure must not abort first boot: the progress screen is not the work.
+lcd() { "$LCD" stage "$1" ${2:+"$2"} 2>/dev/null || true; }
 # A FAILED message is an amber warning, not a stage label.
-warn() {
-    "$LCD" warn "$1" "$2" 2>/dev/null && return 0
-    "$LCD" "${SPLASH_DIR}/$(splash_for "$1").rgb565" "$2" 2>/dev/null || true
-}
+warn() { "$LCD" warn "$1" "$2" 2>/dev/null || true; }
 
 # ---------- fatal guard: the name of uid 1000 must be pistomp ----------
 # Many parts of the system use the name "pistomp" for uid 1000.

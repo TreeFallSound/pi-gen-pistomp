@@ -10,11 +10,10 @@ Environment=JACK_PROMISCUOUS_SERVER=jack
 LimitRTPRIO=infinity
 LimitMEMLOCK=infinity
 AmbientCapabilities=CAP_SYS_NICE CAP_IPC_LOCK
-# Run the backend chooser when it is installed. It ships in feat/usb-audio-fallback
-# rather than here, and `-` keeps this unit valid on a device without it. It must
-# stay ABOVE the splash line: its wait for an absent USB interface is the audio
-# card's wait, and must be charged to the card stage, not to the engine.
-ExecStartPre=-+/usr/lib/pistomp/jack-prep
+# This branch does not ship jack-prep, so it must not exec it: the unit would fail
+# on every boot. On feat/usb-audio-fallback, where jack-prep exists and is installed
+# by this same debian/rules step, its line goes ABOVE this one (no `-`), so the wait
+# for an absent USB interface is charged to the card stage, not to the engine.
 ExecStartPre=-+/usr/bin/lcd-splash stage engine
 ExecStopPost=-+/usr/bin/lcd-splash exited engine
 ExecStart=/usr/lib/pistomp/jackdrc

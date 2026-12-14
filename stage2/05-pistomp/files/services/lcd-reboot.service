@@ -6,8 +6,7 @@ Before=systemd-reboot.service
 
 [Service]
 Type=oneshot
-# `screen` arrived in lcd-splash 1.0-22; see lcd-shutdown.service.
-ExecStart=-/bin/sh -c '/usr/bin/lcd-splash screen reboot || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "Rebooting..."'
+ExecStart=/usr/bin/lcd-splash screen reboot
 
 [Install]
 WantedBy=reboot.target
