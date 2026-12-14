@@ -19,12 +19,13 @@ stage_control "${SCRIPT_DIR}/debian/control" "${DEB_DIR}/DEBIAN/control"
 cp "${SCRIPT_DIR}/debian/postinst" "${DEB_DIR}/DEBIAN/postinst"
 chmod 755 "${DEB_DIR}/DEBIAN/postinst"
 
-# Generate font.h from Terminus Bold 22px console font.
+# Generate the font headers from the Terminus console fonts: bold 22px for labels,
+# 16px for the advanced lines, 12px for times under the icons.
 # Use apt-cache (metadata only, no lock/postinst issues) to get the download
 # URL, then wget the .deb and extract with dpkg-deb — avoids the debconf/TTY
 # failures that happen when apt-get actually installs console-setup-linux.
-FONT=/usr/share/consolefonts/Lat15-TerminusBold22x11.psf.gz
-if [ ! -f "${FONT}" ]; then
+FONT_DIR=/usr/share/consolefonts
+if [ ! -f "${FONT_DIR}/Lat15-TerminusBold22x11.psf.gz" ]; then
     CSL_EXTRACT="${WORKDIR}/console-setup-linux-extract"
     mkdir -p "${CSL_EXTRACT}"
     CSL_URL=$(apt-cache show console-setup-linux 2>/dev/null \
@@ -35,9 +36,14 @@ if [ ! -f "${FONT}" ]; then
     fi
     wget -nv -O "${WORKDIR}/console-setup-linux.deb" "${CSL_URL}"
     dpkg-deb -x "${WORKDIR}/console-setup-linux.deb" "${CSL_EXTRACT}"
-    FONT="${CSL_EXTRACT}/usr/share/consolefonts/Lat15-TerminusBold22x11.psf.gz"
+    FONT_DIR="${CSL_EXTRACT}/usr/share/consolefonts"
 fi
-python3 "${SRC_DIR}/gen-font-h.py" "${FONT}" > "${SRC_DIR}/font.h"
+python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-TerminusBold22x11.psf.gz" big > "${SRC_DIR}/font_big.h"
+python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-Terminus16.psf.gz" mid > "${SRC_DIR}/font_mid.h"
+python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-Terminus12x6.psf.gz" small > "${SRC_DIR}/font_small.h"
+
+# Icons are vector definitions in gen-icons.py; the logo is cut from splash-start.png.
+python3 "${SRC_DIR}/gen-icons.py" "${SCRIPT_DIR}/images/splash-start.png" > "${SRC_DIR}/icons.h"
 
 # Extract lg-pistomp .deb for headers and library — not installed into the build
 # container, but downloaded to CACHE_DIR by build-deb.yml's install-deps step.
@@ -53,11 +59,14 @@ dpkg-deb -x "${LG_DEB}" "${LG_EXTRACT}"
 gcc -O2 -Wall -Wextra \
     -I"${LG_EXTRACT}/usr/include" \
     -L"${LG_EXTRACT}/usr/lib" \
-    -o "${DEB_DIR}/usr/bin/lcd-splash" "${SRC_DIR}/lcd-splash.c" \
+    -o "${DEB_DIR}/usr/bin/lcd-splash" \
+    "${SRC_DIR}/lcd-splash.c" "${SRC_DIR}/story.c" "${SRC_DIR}/render.c" \
     -I"${SRC_DIR}" \
-    -llgpio
+    -llgpio -lm
 
-# Convert the source PNGs to the raw RGB565 framebuffers lcd-splash reads.
+# Convert the source PNGs to the raw RGB565 framebuffers. lcd-splash 2 maps the
+# known names to boot events and draws them itself; the files stay for call
+# sites that name an image this version does not know.
 mkdir -p "${DEB_DIR}/usr/share/pistomp/splash"
 for png in "${SCRIPT_DIR}"/images/*.png; do
     name="$(basename "${png}" .png)"

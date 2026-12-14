@@ -1,35 +1,43 @@
 /*
- * lcd-splash — fast ILI9341 boot splash for pi-Stomp
+ * lcd-splash — ILI9341 boot screen for pi-Stomp
  *
  * Drives the 320x240 SPI LCD directly (spidev + lgpio) with no
- * Python/interpreter overhead.  Loads a raw RGB565-BE image (153600
- * bytes, pre-converted at build time), optionally overlays a text
- * message, and blits to the display.
+ * Python/interpreter overhead. Units post boot events to an append-only
+ * log in /run/lcd-splash; the screen is drawn from that log. A daemon
+ * keeps the screen alive (activity bar, elapsed time). Without the daemon,
+ * every command paints one frame itself.
  *
- * Usage: lcd-splash <image.rgb565> [message]
+ * Usage:
+ *   lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]
+ *   lcd-splash exited <stage>         (ExecStopPost: reads $SERVICE_RESULT)
+ *   lcd-splash screen shutdown|reboot|poweroff|fatal [text]
+ *   lcd-splash handoff                (the app takes the LCD next)
+ *   lcd-splash daemon [first-stage]
+ *   lcd-splash <image.rgb565> [message]   (1.0 call sites, mapped to events)
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <linux/spi/spidev.h>
 #include <lgpio.h>
 
-#include "font.h"
+#include "render.h"
+#include "story.h"
 
 /* ── display constants ────────────────────────────────────── */
 
-#define LCD_W           320
-#define LCD_H           240
-#define LCD_PIXELS      (LCD_W * LCD_H)
 #define LCD_FB_SIZE     (LCD_PIXELS * 2)
 
 #define SPI_DEVICE      "/dev/spidev0.0"
@@ -64,20 +72,29 @@
 #define MADCTL_V3 0xE8
 #define MADCTL_V2 0x28
 
-/* Text rendering — light grey (#C0C0C0) in RGB565-BE */
-#define MSG_COLOR       __builtin_bswap16(0xC618)
-#define MSG_REGION_TOP  160     /* text centred between this and bottom of LCD */
-
 /* Max bytes per spidev write() — kernel default bufsiz */
 #define SPI_CHUNK       4096
 
 /* Stamp file: presence means display is already initialised this boot */
 #define INIT_STAMP      "/run/lcd.init"
 
+/* Boot story. Not under /run/pistomp: jack.service owns that as RuntimeDirectory
+ * and systemd removes it when jack stops. */
+#ifndef RUN_DIR
+#define RUN_DIR         "/run/lcd-splash"
+#endif
+#define EVENTS          RUN_DIR "/events"
+#define LOCK            RUN_DIR "/daemon.lock"
+
+#define TICK_MS         100
+#define DAEMON_MAX_MS   (15 * 60 * 1000)
+#define WAIT_DAEMON_MS  3000
+
 /* ── globals ──────────────────────────────────────────────── */
 
 static int spi_fd  = -1;
 static int gpio_h  = -1;
+static volatile sig_atomic_t stop_requested;
 
 /* ── SPI / GPIO helpers ───────────────────────────────────── */
 
@@ -104,7 +121,7 @@ static void send_cmd(uint8_t cmd)
 {
     dc_command();
     cs_assert();
-    write(spi_fd, &cmd, 1);
+    (void)!write(spi_fd, &cmd, 1);
     cs_release();
 }
 
@@ -133,7 +150,7 @@ static uint8_t detect_madctl(void)
         return MADCTL_V3;
 
     char model[128] = {0};
-    (void)fgets(model, sizeof(model), f);
+    (void)!fgets(model, sizeof(model), f);
     fclose(f);
 
     if (strstr(model, "Raspberry Pi 2") ||
@@ -223,76 +240,6 @@ static void lcd_set_window(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
     send_data(pa, 4);
 }
 
-static void lcd_write_pixels(const uint16_t *px, size_t count)
-{
-    send_cmd(CMD_RAMWR);
-    send_data((const uint8_t *)px, count * 2);
-}
-
-/* ── Image loading ────────────────────────────────────────── */
-
-static uint16_t *load_image(const char *path)
-{
-    int fd = open(path, O_RDONLY);
-    if (fd < 0) { perror(path); return NULL; }
-
-    struct stat st;
-    if (fstat(fd, &st) < 0) { perror(path); close(fd); return NULL; }
-
-    if (st.st_size != LCD_FB_SIZE) {
-        fprintf(stderr, "%s: expected %d bytes, got %ld\n",
-                path, LCD_FB_SIZE, (long)st.st_size);
-        close(fd);
-        return NULL;
-    }
-
-    uint16_t *buf = malloc(LCD_FB_SIZE);
-    size_t remaining = LCD_FB_SIZE;
-    uint8_t *p = (uint8_t *)buf;
-    while (remaining > 0) {
-        ssize_t r = read(fd, p, remaining);
-        if (r <= 0) { perror(path); free(buf); close(fd); return NULL; }
-        p += r;
-        remaining -= (size_t)r;
-    }
-    close(fd);
-    return buf;
-}
-
-/* ── Text rendering (PSF bitmap font from font.h) ────────── */
-
-static void render_char(uint16_t *fb, int px, int py, unsigned char ch)
-{
-    if (ch >= FONT_NUM_GLYPHS) return;
-
-    const unsigned char *glyph = font_data[ch];
-    int bytes_per_row = (FONT_WIDTH + 7) / 8;
-
-    for (int row = 0; row < FONT_HEIGHT; row++) {
-        for (int col = 0; col < FONT_WIDTH; col++) {
-            int byte_idx = col / 8;
-            int bit_idx  = 7 - (col % 8);
-            if (glyph[row * bytes_per_row + byte_idx] & (1 << bit_idx)) {
-                int x = px + col;
-                int y = py + row;
-                if (x >= 0 && x < LCD_W && y >= 0 && y < LCD_H)
-                    fb[y * LCD_W + x] = MSG_COLOR;
-            }
-        }
-    }
-}
-
-static void render_message(uint16_t *fb, const char *msg)
-{
-    int len = (int)strlen(msg);
-    int text_w = len * FONT_WIDTH;
-    int px = (LCD_W - text_w) / 2;
-    int py = MSG_REGION_TOP + (LCD_H - MSG_REGION_TOP - FONT_HEIGHT) / 2;
-
-    for (int i = 0; i < len; i++)
-        render_char(fb, px + i * FONT_WIDTH, py, (unsigned char)msg[i]);
-}
-
 /* ── Hardware setup ───────────────────────────────────────── */
 
 static int open_spi(void)
@@ -336,44 +283,354 @@ static int open_gpio(void)
     return h;
 }
 
+#ifdef NO_LCD
+/* Test build: event log, lock and daemon logic without the panel. */
+static int lcd_open(void) { fprintf(stderr, "[lcd] open\n"); return 0; }
+static void lcd_close(void) { fprintf(stderr, "[lcd] close\n"); }
+static void lcd_push(const uint16_t *fb, int x0, int y0, int x1, int y1)
+{
+    (void)fb;
+    fprintf(stderr, "[lcd] push %d,%d..%d,%d\n", x0, y0, x1, y1);
+}
+#else
+static int lcd_open(void)
+{
+    spi_fd = open_spi();
+    if (spi_fd < 0) return -1;
+    gpio_h = open_gpio();
+    if (gpio_h < 0) { close(spi_fd); spi_fd = -1; return -1; }
+    lcd_init(detect_madctl());
+    return 0;
+}
+
+static void lcd_close(void)
+{
+    if (gpio_h >= 0) lgGpiochipClose(gpio_h);
+    if (spi_fd >= 0) close(spi_fd);
+    gpio_h = spi_fd = -1;
+}
+
+/* Push a rectangle of a native-order RGB565 framebuffer, big-endian on the wire. */
+static void lcd_push(const uint16_t *fb, int x0, int y0, int x1, int y1)
+{
+    static uint16_t wire[LCD_PIXELS];
+    size_t n = 0;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+            wire[n++] = __builtin_bswap16(fb[y * LCD_W + x]);
+    lcd_set_window((uint16_t)x0, (uint16_t)y0, (uint16_t)x1, (uint16_t)y1);
+    send_cmd(CMD_RAMWR);
+    send_data((const uint8_t *)wire, n * 2);
+}
+#endif
+
+/* ── image loading (1.0 compatibility) ────────────────────── */
+
+static int load_image(const char *path, uint16_t *fb)
+{
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) { perror(path); return -1; }
+
+    struct stat st;
+    if (fstat(fd, &st) < 0 || st.st_size != LCD_FB_SIZE) {
+        fprintf(stderr, "%s: expected %d bytes\n", path, LCD_FB_SIZE);
+        close(fd);
+        return -1;
+    }
+    size_t remaining = LCD_FB_SIZE;
+    uint8_t *p = (uint8_t *)fb;
+    while (remaining > 0) {
+        ssize_t r = read(fd, p, remaining);
+        if (r <= 0) { perror(path); close(fd); return -1; }
+        p += r;
+        remaining -= (size_t)r;
+    }
+    close(fd);
+    for (int i = 0; i < LCD_PIXELS; i++)
+        fb[i] = __builtin_bswap16(fb[i]);
+    return 0;
+}
+
+/* ── event log ────────────────────────────────────────────── */
+
+static int64_t now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_BOOTTIME, &ts);
+    return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static void ensure_run_dir(void)
+{
+    (void)mkdir(RUN_DIR, 0755);
+}
+
+/* Units run as root, jack and pistomp; every one of them must append. */
+static int open_events(int flags)
+{
+    ensure_run_dir();
+    int fd = open(EVENTS, flags | O_CLOEXEC, 0666);
+    if (fd >= 0 && (flags & O_CREAT))
+        (void)fchmod(fd, 0666);
+    return fd;
+}
+
+static void format_event(char *line, size_t n, int64_t t, const char *verb,
+                         const char *stage, const char *text)
+{
+    snprintf(line, n, "%lld %s %s%s%.60s\n", (long long)t, verb, stage,
+             text && text[0] ? " " : "", text ? text : "");
+    for (char *c = line; *c && c[1]; c++)
+        if (*c == '\n' || *c == '\r') *c = ' ';
+}
+
+/* One write() with O_APPEND, so lines from concurrent writers never interleave. */
+static int post(const char *line)
+{
+    int fd = open_events(O_WRONLY | O_APPEND | O_CREAT);
+    if (fd < 0) return -1;
+    ssize_t r = write(fd, line, strlen(line));
+    close(fd);
+    return r < 0 ? -1 : 0;
+}
+
+static long read_events(struct story *s, long from)
+{
+    int fd = open_events(O_RDONLY);
+    if (fd < 0) return from;
+    struct stat st;
+    if (fstat(fd, &st) < 0 || st.st_size <= from) { close(fd); return from; }
+    long len = (long)st.st_size - from;
+    char *buf = malloc((size_t)len);
+    long got = buf ? (long)pread(fd, buf, (size_t)len, from) : -1;
+    close(fd);
+    if (got <= 0) { free(buf); return from; }
+    /* Fold complete lines only; a partial tail is read again next tick. */
+    long end = got;
+    while (end > 0 && buf[end - 1] != '\n') end--;
+    story_apply_buf(s, buf, end);
+    free(buf);
+    return from + end;
+}
+
+static int lock_fd = -1;
+
+/* 0 = we hold the panel lock, 1 = the daemon holds it, -1 = no lock file and no
+ * way to make one, so no daemon can exist either. */
+static int try_lock(int nonblock)
+{
+    ensure_run_dir();
+    if (lock_fd < 0) {
+        lock_fd = open(LOCK, O_RDONLY | O_CREAT | O_CLOEXEC, 0644);
+        if (lock_fd < 0) lock_fd = open(LOCK, O_RDONLY | O_CLOEXEC);
+        if (lock_fd < 0) return -1;
+    }
+    if (flock(lock_fd, LOCK_EX | (nonblock ? LOCK_NB : 0)) == 0)
+        return 0;
+    return errno == EWOULDBLOCK ? 1 : -1;
+}
+
+/* ── painting ─────────────────────────────────────────────── */
+
+static void paint_story(const struct story *s)
+{
+    static uint16_t fb[LCD_PIXELS];
+    render_story(fb, s, now_ms());
+    if (lcd_open() < 0) return;
+    lcd_push(fb, 0, 0, LCD_W - 1, LCD_H - 1);
+    lcd_close();
+}
+
+/* No daemon: the caller paints the whole story now. A story that cannot be
+ * stored (the dir is root-only and missing) still paints from memory. */
+static void paint_now(const char *line)
+{
+    struct story s;
+    story_init(&s);
+    if (read_events(&s, 0) == 0)
+        story_apply(&s, line);
+    paint_story(&s);
+}
+
+static int deliver(const char *verb, const char *stage, const char *text)
+{
+    char line[160];
+    format_event(line, sizeof(line), now_ms(), verb, stage, text);
+    post(line);
+
+    int final = strcmp(verb, "screen") == 0;
+    if (try_lock(1) != 1) {
+        if (!(final && strcmp(stage, "handoff") == 0))
+            paint_now(line);
+        return 0;
+    }
+    if (!final)
+        return 0;               /* the daemon paints it */
+
+    /* The daemon paints a final screen, then exits and frees the lock. */
+    for (int waited = 0; waited < WAIT_DAEMON_MS; waited += 20) {
+        usleep(20000);
+        if (try_lock(1) != 1)
+            return 0;
+    }
+    fprintf(stderr, "lcd-splash: daemon did not exit\n");
+    if (strcmp(stage, "handoff") != 0)
+        paint_now(line);
+    return 0;
+}
+
+/* ── daemon ───────────────────────────────────────────────── */
+
+static void on_term(int sig) { (void)sig; stop_requested = 1; }
+
+/* Push each run of changed rows as its own rectangle: the activity bar and the
+ * boot clock change every tick, and one bounding box would span the panel. */
+static void push_changes(const uint16_t *back, uint16_t *front, int force)
+{
+    int y = 0;
+    while (y < LCD_H) {
+        if (!force && memcmp(back + y * LCD_W, front + y * LCD_W, LCD_W * 2) == 0) {
+            y++;
+            continue;
+        }
+        int y0 = y, x0 = LCD_W, x1 = -1;
+        for (; y < LCD_H; y++) {
+            const uint16_t *b = back + y * LCD_W, *f = front + y * LCD_W;
+            if (!force && memcmp(b, f, LCD_W * 2) == 0) break;
+            for (int x = 0; x < LCD_W; x++)
+                if (force || b[x] != f[x]) {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                }
+        }
+        lcd_push(back, x0, y0, x1, y - 1);
+    }
+    memcpy(front, back, LCD_FB_SIZE);
+}
+
+static int run_daemon(const char *first)
+{
+    /* A one-shot painter may hold the lock for a moment. */
+    int got = -1;
+    for (int waited = 0; waited < WAIT_DAEMON_MS; waited += 20) {
+        got = try_lock(1);
+        if (got != 1) break;
+        usleep(20000);
+    }
+    if (got != 0) {
+        fprintf(stderr, "lcd-splash: cannot take %s\n", LOCK);
+        return 1;
+    }
+    struct sigaction sa = { .sa_handler = on_term };
+    sigaction(SIGTERM, &sa, NULL);
+    sigaction(SIGINT, &sa, NULL);
+
+    struct story s;
+    story_init(&s);
+    long off = read_events(&s, 0);
+    if (s.current < 0 && first && stage_lookup(first) >= 0) {
+        char line[160];
+        format_event(line, sizeof(line), now_ms(), "stage", first, NULL);
+        post(line);
+        off = read_events(&s, off);
+        if (s.current < 0) story_apply(&s, line);
+    }
+
+    if (lcd_open() < 0) return 1;
+
+    static uint16_t back[LCD_PIXELS], front[LCD_PIXELS];
+    int64_t started = now_ms();
+    int first_frame = 1;
+
+    while (!stop_requested) {
+        off = read_events(&s, off);
+        int64_t t = now_ms();
+        render_story(back, &s, t);
+        push_changes(back, front, first_frame);
+        first_frame = 0;
+        if (s.final != FIN_NONE || t - started > DAEMON_MAX_MS)
+            break;
+        usleep(TICK_MS * 1000);
+    }
+    /* Leave the last frame on the panel: no clear, so the next owner adopts it. */
+    lcd_close();
+    return 0;
+}
+
+/* ── 1.0 call sites ───────────────────────────────────────── */
+
+static int legacy(const char *image, const char *msg)
+{
+    struct legacy_event ev[2];
+    int n = legacy_events(image, msg, ev);
+    for (int i = 0; i < n; i++)
+        deliver(ev[i].verb, ev[i].stage, ev[i].text);
+    if (n > 0)
+        return 0;
+
+    /* Unknown image: paint it as 1.0 did. */
+    static uint16_t fb[LCD_PIXELS];
+    if (load_image(image, fb) < 0) return 1;
+    if (msg && msg[0]) render_legacy_message(fb, msg);
+    if (try_lock(1) == 1) return 0;     /* the daemon owns the panel */
+    if (lcd_open() < 0) return 1;
+    lcd_push(fb, 0, 0, LCD_W - 1, LCD_H - 1);
+    lcd_close();
+    return 0;
+}
+
 /* ── main ─────────────────────────────────────────────────── */
+
+static void usage(void)
+{
+    fprintf(stderr,
+        "usage: lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]\n"
+        "       lcd-splash exited <stage>\n"
+        "       lcd-splash screen shutdown|reboot|poweroff|fatal [text]\n"
+        "       lcd-splash handoff\n"
+        "       lcd-splash daemon [first-stage]\n"
+        "       lcd-splash <image.rgb565> [message]\n");
+}
 
 int main(int argc, char *argv[])
 {
-    if (argc < 2) {
-        fprintf(stderr, "usage: lcd-splash <image.rgb565> [message]\n");
-        return 1;
+    if (argc < 2) { usage(); return 1; }
+    const char *cmd = argv[1];
+    const char *a2 = argc > 2 ? argv[2] : NULL;
+    const char *a3 = argc > 3 ? argv[3] : NULL;
+
+    if (!strcmp(cmd, "daemon"))
+        return run_daemon(a2);
+    if (!strcmp(cmd, "handoff"))
+        return deliver("screen", "handoff", NULL);
+    if (!strcmp(cmd, "screen") && a2)
+        return deliver("screen", a2, a3);
+
+    if (!strcmp(cmd, "exited") && a2) {
+        /* systemd sets these for ExecStopPost=; a clean stop is not news. */
+        const char *res = getenv("SERVICE_RESULT");
+        if (!res || !strcmp(res, "success")) return 0;
+        const char *code = getenv("EXIT_CODE"), *status = getenv("EXIT_STATUS");
+        char detail[64];
+        if (code && status && !strcmp(code, "exited"))
+            snprintf(detail, sizeof(detail), "exit status %s", status);
+        else if (code && status)
+            snprintf(detail, sizeof(detail), "%s %s", code, status);
+        else
+            snprintf(detail, sizeof(detail), "%s", res);
+        return deliver("fail", a2, detail);
     }
 
-    const char *image_path = argv[1];
-    const char *message    = argc > 2 ? argv[2] : NULL;
+    static const char *const verbs[] = { "stage", "wait", "fallback", "warn", "fail", "ok" };
+    for (size_t i = 0; i < sizeof(verbs) / sizeof(verbs[0]); i++)
+        if (!strcmp(cmd, verbs[i])) {
+            if (!a2 || stage_lookup(a2) < 0) { usage(); return 1; }
+            return deliver(cmd, a2, a3);
+        }
 
-    /* Open hardware */
-    spi_fd = open_spi();
-    if (spi_fd < 0) return 1;
+    if (strchr(cmd, '/') || strstr(cmd, ".rgb565"))
+        return legacy(cmd, a2);
 
-    gpio_h = open_gpio();
-    if (gpio_h < 0) { close(spi_fd); return 1; }
-
-    /* Initialise LCD if first time this boot */
-    uint8_t madctl = detect_madctl();
-    lcd_init(madctl);
-
-    /* Load pre-converted framebuffer */
-    uint16_t *fb = load_image(image_path);
-    if (!fb) { lgGpiochipClose(gpio_h); close(spi_fd); return 1; }
-
-    /* Overlay text */
-    if (message && message[0])
-        render_message(fb, message);
-
-    /* Blit */
-    lcd_set_window(0, 0, LCD_W - 1, LCD_H - 1);
-    lcd_write_pixels(fb, LCD_PIXELS);
-
-    /* Cleanup */
-    free(fb);
-    lgGpiochipClose(gpio_h);
-    close(spi_fd);
-    return 0;
+    usage();
+    return 1;
 }
