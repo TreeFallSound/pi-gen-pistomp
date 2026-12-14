@@ -1,3 +1,9 @@
+lcd-splash (1.0-23~pre6) trixie; urgency=medium
+
+  * First boot keeps its strip: a normal-boot stage posted before firstboot.service (pistomp-pcm-check's card stage) no longer switches the screen to the boot strip for a moment.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 06:32:21 +0000
+
 lcd-splash (1.0-23~pre5) trixie; urgency=medium
 
   * Daemon: hold the panel's DC and CS lines only while a frame is pushed, and stop when another process holds them. The app no longer needs a handoff before it starts, so the splash animates until the app claims the panel.

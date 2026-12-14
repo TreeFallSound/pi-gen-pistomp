@@ -130,6 +130,10 @@ void story_apply(struct story *s, const char *line)
     int i = stage_lookup(key);
     if (i < 0)
         return;
+    /* First boot ends in a reboot, so a normal-boot unit that runs before
+     * firstboot.service (pcm-check) must not take the screen from it. */
+    if (s->flow == FLOW_FIRSTBOOT && s->current >= 0 && i < ST_FS)
+        return;
     struct stage *c = &s->st[i];
 
     if (strcmp(verb, "stage") == 0) {
