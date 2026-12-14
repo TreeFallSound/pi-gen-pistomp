@@ -95,9 +95,9 @@ def jack_device():
 
 
 def card_index(device):
-    """Turn a JACK device string (hw:0, hw:0,0, hw:NAME) into a card index."""
+    """Turn a JACK device string (hw:0, hw:0,0, hw:NAME, hw:CARD=NAME) into a card index."""
     spec = device.split(":", 1)[1] if ":" in device else device
-    spec = spec.split(",")[0].strip()
+    spec = spec.split(",")[0].strip().removeprefix("CARD=")
     if spec.isdigit():
         return int(spec)
     # Named card: match against each card's id file.
@@ -195,6 +195,13 @@ def alsa_restore(idx):
 def main():
     device = jack_device()
     log("JACK device is %s" % device)
+
+    # An external interface: jackdrc waits for it and falls back. A USB card has no
+    # platform driver to rebind.
+    if "CARD=" in device:
+        idx = card_index(device)
+        if idx is None or machine_driver(idx) is None:
+            return 0
 
     idx = wait_for_card(device)
     if idx is None:

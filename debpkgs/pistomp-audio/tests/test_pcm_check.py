@@ -1,0 +1,80 @@
+"""Tests for files/pistomp-pcm-check.py. Run: python3 -m unittest discover -s tests"""
+
+import importlib.util
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SCRIPT = Path(__file__).resolve().parent.parent / "files" / "pistomp-pcm-check.py"
+
+
+class PcmCheck(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("pcm_check", SCRIPT)
+        self.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.m)
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (tmp / "sound").mkdir()
+        (tmp / "platform").mkdir()
+        (tmp / "usb").mkdir()
+        self.tmp = tmp
+        for name, value in [
+            ("SOUND_CLASS", str(tmp / "sound")),
+            ("PLATFORM_DRIVERS", str(tmp / "platform")),
+            ("JACK_DEFAULTS", str(tmp / "jack")),
+            ("CARD_WAIT_SECONDS", 0),
+        ]:
+            self.enterContext(mock.patch.object(self.m, name, value))
+
+    def card(self, index, card_id, drivers):
+        card = self.tmp / "sound" / f"card{index}"
+        card.mkdir()
+        (card / "id").write_text(card_id + "\n")
+        driver = self.tmp / drivers / "drv"
+        driver.mkdir(exist_ok=True)
+        (driver / "bind").write_text("")
+        (driver / "unbind").write_text("")
+        dev = self.tmp / f"dev{index}"
+        dev.mkdir()
+        os.symlink(driver, dev / "driver")
+        os.symlink(dev, card / "device")
+
+    def main(self, device):
+        (self.tmp / "jack").write_text(f'JACK_DEVICE="{device}"\n')
+        return self.m.main()
+
+    def test_card_forms_resolve(self):
+        self.card(0, "IQaudIOCODEC", "platform")
+        self.card(1, "UR22C", "usb")
+        for device, index in [("hw:0", 0), ("hw:0,0", 0), ("hw:UR22C", 1),
+                              ("hw:CARD=UR22C", 1), ("hw:CARD=UR22C,DEV=0", 1)]:
+            with self.subTest(device=device):
+                self.assertEqual(self.m.card_index(device), index)
+        self.assertIsNone(self.m.card_index("hw:CARD=Helix"))
+
+    def test_absent_external_card_does_not_wait_or_fail(self):
+        self.card(0, "IQaudIOCODEC", "platform")
+        with mock.patch.object(self.m.time, "sleep", side_effect=AssertionError("waited")):
+            self.assertEqual(self.main("hw:CARD=UR22C"), 0)
+
+    def test_present_usb_card_is_not_probed(self):
+        self.card(1, "UR22C", "usb")
+        with mock.patch.object(self.m, "probe_pcm", side_effect=AssertionError("probed")):
+            self.assertEqual(self.main("hw:CARD=UR22C"), 0)
+
+    def test_platform_card_named_by_id_is_still_checked(self):
+        self.card(0, "IQaudIOCODEC", "platform")
+        with mock.patch.object(self.m, "probe_pcm", return_value="ok") as probe:
+            self.assertEqual(self.main("hw:CARD=IQaudIOCODEC"), 0)
+        probe.assert_called_once_with(0)
+
+    def test_a_missing_index_card_still_fails(self):
+        self.card(0, "IQaudIOCODEC", "platform")
+        with self.assertRaises(SystemExit):
+            self.main("hw:1")
+
+
+if __name__ == "__main__":
+    unittest.main()
