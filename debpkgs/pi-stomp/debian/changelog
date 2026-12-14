@@ -1,6 +1,7 @@
 pi-stomp (3.4.0-1) trixie; urgency=medium
 
   * Boot splash: post the app stage and hand the panel over instead of painting an image.
+  * Boot splash: no handoff before the app starts; the splash animates until the app claims the panel's pins.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 

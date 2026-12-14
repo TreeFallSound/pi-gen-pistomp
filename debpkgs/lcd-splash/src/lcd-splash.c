@@ -258,6 +258,18 @@ static int open_spi(void)
     return fd;
 }
 
+/* Claim DC and CS, or neither; LG_GPIO_BUSY when another process holds either. */
+static int claim_pins(int h)
+{
+    int rc = lgGpioClaimOutput(h, 0, CS_PIN, 1);  /* CS idle high */
+    if (rc < 0)
+        return rc;
+    rc = lgGpioClaimOutput(h, 0, DC_PIN, 0);
+    if (rc < 0)
+        lgGpioFree(h, CS_PIN);
+    return rc < 0 ? rc : 0;
+}
+
 static int open_gpio(void)
 {
     /* Pi 5 GPIOs are on gpiochip4 (RP1), Pi 3/4 on gpiochip0 */
@@ -268,15 +280,9 @@ static int open_gpio(void)
         fprintf(stderr, "lgGpiochipOpen: %s\n", lguErrorText(h));
         return -1;
     }
-    int rc = lgGpioClaimOutput(h, 0, DC_PIN, 0);
+    int rc = claim_pins(h);
     if (rc < 0) {
-        fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", DC_PIN, lguErrorText(rc));
-        lgGpiochipClose(h);
-        return -1;
-    }
-    rc = lgGpioClaimOutput(h, 0, CS_PIN, 1);  /* CS idle high */
-    if (rc < 0) {
-        fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", CS_PIN, lguErrorText(rc));
+        fprintf(stderr, "lcd-splash: cannot claim the panel pins: %s\n", lguErrorText(rc));
         lgGpiochipClose(h);
         return -1;
     }
@@ -287,6 +293,8 @@ static int open_gpio(void)
 /* Test build: event log, lock and daemon logic without the panel. */
 static int lcd_open(void) { fprintf(stderr, "[lcd] open\n"); return 0; }
 static void lcd_close(void) { fprintf(stderr, "[lcd] close\n"); }
+static int lcd_reclaim(void) { return 0; }
+static void lcd_release(void) { }
 static void lcd_push(const uint16_t *fb, int x0, int y0, int x1, int y1)
 {
     (void)fb;
@@ -308,6 +316,16 @@ static void lcd_close(void)
     if (gpio_h >= 0) lgGpiochipClose(gpio_h);
     if (spi_fd >= 0) close(spi_fd);
     gpio_h = spi_fd = -1;
+}
+
+/* The daemon holds DC and CS only while it pushes a frame, so the app can take
+ * them at any time; its claim is how the daemon learns to stop. */
+static int lcd_reclaim(void) { return claim_pins(gpio_h); }
+
+static void lcd_release(void)
+{
+    lgGpioFree(gpio_h, DC_PIN);
+    lgGpioFree(gpio_h, CS_PIN);
 }
 
 /* Push a rectangle of a native-order RGB565 framebuffer, big-endian on the wire. */
@@ -555,7 +573,17 @@ static int run_daemon(const char *first)
         off = read_events(&s, off);
         int64_t t = now_ms();
         render_story(back, &s, t);
+        int rc = first_frame ? 0 : lcd_reclaim();
+        if (rc == LG_GPIO_BUSY) {
+            fprintf(stderr, "lcd-splash: the panel pins are taken; the app has the panel, leaving\n");
+            break;
+        }
+        if (rc < 0) {
+            fprintf(stderr, "lcd-splash: cannot claim the panel pins: %s\n", lguErrorText(rc));
+            break;
+        }
         push_changes(back, front, first_frame);
+        lcd_release();
         first_frame = 0;
         if (s.final != FIN_NONE || t - started > DAEMON_MAX_MS)
             break;

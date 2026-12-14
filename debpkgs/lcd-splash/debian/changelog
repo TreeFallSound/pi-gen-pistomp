@@ -1,3 +1,9 @@
+lcd-splash (1.0-23~pre5) trixie; urgency=medium
+
+  * Daemon: hold the panel's DC and CS lines only while a frame is pushed, and stop when another process holds them. The app no longer needs a handoff before it starts, so the splash animates until the app claims the panel.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:49:08 +0000
+
 lcd-splash (1.0-23~pre4) trixie; urgency=medium
 
   * Reboot, shutdown and power off screens take the strip screens' layout: one icon on the strip row, the label where the words go. The reboot that ends first boot shows the finished first-boot strip, as 1.0 did; any other reboot shows the 1.0 reboot arrow in place of the new 72 px one, and the shutdown power icon is drawn to that arrow's height.

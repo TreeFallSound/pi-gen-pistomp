@@ -132,7 +132,7 @@ scanner bar under its icon, like the systemd `[ *** ]`.
 | 2 | `engine` | `jack.service` ExecStartPre | waveform | Starting audio engine | `jack.service  4s` | ~3 s | 10 s | Audio engine stopped / `jack.service: exit status 1` / `Log: journalctl -u jack` |
 | 3 | `plugins` | `mod-host.service` ExecStartPre, after wait-for-jack | stomp pedal | Starting plugin host | `mod-host.service` | <1 s | 10 s | Plugin host stopped |
 | 4 | `webui` | `mod-ui.service` ExecStartPre | browser window | Starting web interface | `mod-ui.service` | <1 s | 20 s | Web interface stopped |
-| 5 | `app` | `mod-ala-pi-stomp.service` ExecStartPre, then handoff | pedalboard | Loading pedalboard | `mod-ala-pi-stomp.service` | until pi-stomp paints | 30 s | pi-Stomp app stopped |
+| 5 | `app` | `mod-ala-pi-stomp.service` ExecStartPre; ends when pi-stomp claims the pins | pedalboard | Loading pedalboard | `mod-ala-pi-stomp.service` | until pi-stomp paints | 30 s | pi-Stomp app stopped |
 
 A stage that starts again is a restart: the label becomes "Restarting <subsystem>" and
 the hint "Attempt N". Starting an earlier stage resets the later ones to pending (the
@@ -249,9 +249,9 @@ built first).
    the same boot transaction, and a conflict in one transaction can drop a job.
 2. `pistomp-recovery.service` (pistomp-recovery package):
    `ExecStartPre=-+/usr/bin/lcd-splash handoff`.
-3. `mod-ala-pi-stomp.service`: `ExecStartPre=-/usr/bin/lcd-splash stage app` and
-   `ExecStartPre=-/usr/bin/lcd-splash handoff`. pi-stomp paints the panel itself, so
-   the daemon must be gone before it starts; production posts these 16 ms apart.
+3. `mod-ala-pi-stomp.service`: `ExecStartPre=-/usr/bin/lcd-splash stage app`, and no
+   handoff: the splash animates while pi-stomp loads, and stops when pi-stomp claims
+   the panel's pins (section 7).
 4. `jack.service`: run the backend prep (USB wait) **before** the stage line, so the
    wait belongs to the card stage. `jack-prep` is added by `feat/usb-audio-fallback`,
    which installs it from this same `debian/rules` step; that branch inserts
@@ -286,9 +286,13 @@ releases its pins before it starts the stack so `ExecStartPre=` lcd-splash can c
 
 Rules for 2.0:
 
-- The daemon holds the GPIO lines and the lock for its life. It leaves at a `handoff`
-  or `screen` event, on SIGTERM, or after 15 minutes. It never clears the panel when it
-  leaves, so the next owner adopts the last frame with no flash on v3.
+- The daemon holds the lock for its life, but DC and CS only while it pushes a frame.
+  Each tick it claims both; when a claim fails, another process holds the panel and
+  the daemon leaves. It also leaves at a `handoff` or `screen` event, on SIGTERM, or
+  after 15 minutes. It never clears the panel when it leaves, so the next owner adopts
+  the last frame with no flash.
+- pi-stomp posts no handoff. Its pin claim can land while the daemon is mid-frame, so
+  pi-stomp retries a claim that fails with "GPIO busy" for a short while.
 - `lcd-splash handoff` appends the event and waits until the lock is free (up to 3 s,
   measured exit in about 0.1 s **[pedal, NO_LCD build]**). Only then does the unit's
   main process start and claim the panel.
