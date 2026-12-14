@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """Draw the lcd-splash icons and write them as 8-bit alpha masks in a C header.
 
-usage: gen-icons.py <logo.png> > icons.h
-       gen-icons.py <logo.png> --sheet sheet.png     (contact sheet for review)
+usage: gen-icons.py <images-dir> > icons.h
+       gen-icons.py <images-dir> --sheet sheet.png     (contact sheet for review)
 
-Each icon is a list of vector shapes in a 40x40 design grid. The rasteriser
+The logo, the stage icons and the chevron are cut from the designer's 1.0
+splash images, and keep the place they had there. The card icon, the final-screen
+icons and the badges are vector shapes in a 40x40 design grid; the rasteriser
 supersamples 4x4 per pixel, so one definition renders at any size. lcd-splash
 tints each mask at run time (active colour, white, dim, amber, red), so a mask
-has one colour only.
-
-The pi-Stomp logo is the only raster asset: it is cut from the designer's
-splash-start.png (rows 27..68, columns 92..233). Stdlib only.
+has one colour only. Stdlib only.
 """
 import math
 import os
@@ -25,6 +24,23 @@ GRID = 40.0
 SS = 4
 
 LOGO_BOX = (92, 27, 234, 69)  # x0, y0, x1, y1 (exclusive) in splash-start.png
+
+# name, image, columns x0..x1 (exclusive). Each is cut from an image where it
+# has one colour; the rows are found in the strip band.
+ART = [
+    ("engine", "splash-jack.png", 91, 132),
+    ("plugins", "splash-mod-host.png", 157, 182),
+    ("webui", "splash-mod-ui.png", 206, 245),
+    ("app", "splash-pedalboard.png", 265, 300),
+    ("fs", "splash-expandfs.png", 42, 81),
+    ("setup", "splash-wifi.png", 101, 145),
+    ("wifi", "splash-reboot.png", 163, 219),
+    ("reboot", "splash-reboot.png", 237, 278),
+    ("chevron", "splash-jack.png", 140, 150),
+]
+STRIP_ROWS = (95, 160)
+# The card icon takes the place of the 1.0 CPU chip.
+CARD_OVER = ("splash-jack.png", 24, 67)
 
 
 # ── shapes: each returns inside(x, y) in grid units ─────────────
@@ -142,85 +158,6 @@ def icon_card():
     return ops
 
 
-def icon_engine():
-    heights = [5, 11, 18, 28, 21, 33, 16, 24, 10, 6]
-    ops = []
-    for i, h in enumerate(heights):
-        x = 4.7 + i * 3.4
-        ops.append((ADD, seg(x, 20 - h / 2, x, 20 + h / 2, 2.0)))
-    return ops
-
-
-def icon_plugins():
-    return [
-        (ADD, rect_stroke(10.5, 4, 29.5, 36, 3.0, W)),
-        (ADD, disk(15.5, 10.5, 2.3)),
-        (ADD, disk(24.5, 10.5, 2.3)),
-        (ADD, disk(20, 15.5, 2.3)),
-        (ADD, seg(11, 21, 29, 21, 1.6)),
-        (ADD, disk(20, 28.5, 3.6)),
-    ]
-
-
-def icon_webui():
-    return [
-        (ADD, rect_stroke(3, 6, 37, 34, 2.0, W)),
-        (ADD, seg(3, 12, 37, 12, 1.8)),
-        (ADD, disk(7, 9, 1.1)),
-        (ADD, disk(10.4, 9, 1.1)),
-        (ADD, disk(13.8, 9, 1.1)),
-        (ADD, rect(7.5, 16, 32.5, 20.5)),
-        (ADD, rect(7.5, 24, 19, 30)),
-        (ADD, seg(23, 25, 32.5, 25, 1.6)),
-        (ADD, seg(23, 29, 29, 29, 1.6)),
-    ]
-
-
-def icon_app():
-    ops = [(ADD, seg(2.5, 35, 37.5, 35, W))]
-    for x0 in (4.5, 21.5):
-        x1 = x0 + 14
-        cx = (x0 + x1) / 2
-        ops += [
-            (ADD, rect_stroke(x0, 6, x1, 30, 2.2, 2.2)),
-            (ADD, disk(cx - 3, 11.5, 1.8)),
-            (ADD, disk(cx + 3, 11.5, 1.8)),
-            (ADD, disk(cx, 23.5, 3.0)),
-        ]
-    return ops
-
-
-def icon_fs():
-    ops = [(ADD, ellipse_ring(20, 8.5, 14, 4.5, W))]
-    for cy in (17, 24, 31):
-        ops.append((ADD, ellipse_arc_lower(20, cy, 14, 4.5, W)))
-    ops += [
-        (ADD, seg(6, 8.5, 6, 31, W)),
-        (ADD, seg(34, 8.5, 34, 31, W)),
-        (ADD, disk(29, 25, 1.2)),
-        (ADD, disk(29, 32, 1.2)),
-    ]
-    return ops
-
-
-def icon_setup():
-    ops = [(ADD, disk(20, 20, 12))]
-    for k in range(8):
-        tooth = rect(17, 3.5, 23, 10, 1.0)
-        ops.append((ADD, rotated(tooth, 20, 20, k * 45 + 22.5)))
-    ops += [(CUT, disk(20, 20, 9.2)), (ADD, ring(20, 20, 4.6, W))]
-    return ops
-
-
-def icon_wifi():
-    return [
-        (ADD, arc(20, 32, 7.5, 3.0, 225, 315)),
-        (ADD, arc(20, 32, 15, 3.0, 225, 315)),
-        (ADD, arc(20, 32, 22.5, 3.0, 225, 315)),
-        (ADD, disk(20, 32, 2.8)),
-    ]
-
-
 def icon_reboot():
     head = polygon([(30.5, 4.5), (35.5, 14.5), (25.0, 14.0)])
     return [
@@ -253,29 +190,6 @@ def icon_warning():
     ]
 
 
-def icon_chevron():
-    return [(ADD, poly_stroke([(14, 9), (25, 20), (14, 31)], 6.0))]
-
-
-def icon_no_audio():
-    """A speaker with a slash: the interface named on the screen is absent.
-
-    The slash is cut wide and redrawn narrow, so a gap separates it from the
-    speaker; a stroke in the same colour would vanish inside the filled cone.
-    """
-    speaker = polygon([(4, 13), (14, 13), (27, 6), (27, 34), (14, 27), (4, 27)])
-    return [
-        (ADD, speaker),
-        (CUT, seg(5, 5, 35, 35, 9.0)),
-        (ADD, seg(5, 5, 35, 35, 3.2)),
-    ]
-
-
-def icon_plaque():
-    """Rounded frame for a large status icon, the desktop's large-icon box."""
-    return [(ADD, rect_stroke(1, 1, 39, 39, 10, 2.2))]
-
-
 def badge_ok():
     return [
         (ADD, disk(20, 20, 19)),
@@ -298,21 +212,10 @@ def badge_ring():
 # name, size in px, definition
 ICONS = [
     ("card", 40, icon_card),
-    ("engine", 40, icon_engine),
-    ("plugins", 40, icon_plugins),
-    ("webui", 40, icon_webui),
-    ("app", 40, icon_app),
-    ("fs", 40, icon_fs),
-    ("setup", 40, icon_setup),
-    ("wifi", 40, icon_wifi),
-    ("reboot", 40, icon_reboot),
     ("big_power", 72, icon_power),
     ("big_check", 72, icon_check),
     ("big_warning", 72, icon_warning),
     ("big_reboot", 72, icon_reboot),
-    ("no_audio", 30, icon_no_audio),
-    ("plaque", 40, icon_plaque),
-    ("chevron", 12, icon_chevron),
     ("badge_ok", 13, badge_ok),
     ("badge_alert", 13, badge_alert),
     ("badge_ring", 17, badge_ring),
@@ -351,6 +254,20 @@ def logo_mask(png):
     return x1 - x0, y1 - y0, bytes(out)
 
 
+def bbox(rows, x0, x1):
+    """Rows y0..y1 (exclusive) that hold the art between columns x0 and x1."""
+    ys = [y for y in range(*STRIP_ROWS) if any(rows[y][3 * x0:3 * x1])]
+    return ys[0], ys[-1] + 1
+
+
+def art_mask(rows, x0, x1):
+    """Brightest channel, scaled so the art's own peak is full coverage."""
+    y0, y1 = bbox(rows, x0, x1)
+    px = [max(rows[y][3 * x:3 * x + 3]) for y in range(y0, y1) for x in range(x0, x1)]
+    peak = max(px)
+    return x1 - x0, y1 - y0, x0, y0, bytes(min(255, v * 255 // peak) for v in px)
+
+
 def c_array(name, data, width):
     lines = [f"static const unsigned char {name}[{len(data)}] = {{"]
     for i in range(0, len(data), width):
@@ -374,8 +291,13 @@ def write_png(path, width, height, rgb):
 
 def main():
     if len(sys.argv) < 2:
-        sys.exit("usage: gen-icons.py <logo.png> [--sheet out.png]")
+        sys.exit("usage: gen-icons.py <images-dir> [--sheet out.png]")
+    images = sys.argv[1]
     masks = [(name, size, raster(fn(), size)) for name, size, fn in ICONS]
+    art = []
+    for name, png, x0, x1 in ART:
+        _, _, rows = read_png(os.path.join(images, png))
+        art.append((name, *art_mask(rows, x0, x1)))
 
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
@@ -392,12 +314,23 @@ def main():
         return
 
     print("/* Generated by gen-icons.py. Do not edit. */")
-    lw, lh, logo = logo_mask(sys.argv[1])
+    lw, lh, logo = logo_mask(os.path.join(images, "splash-start.png"))
     print(f"#define LOGO_W {lw}\n#define LOGO_H {lh}")
     print(c_array("logo_mask", logo, lw))
     for name, size, m in masks:
         print(f"#define ICON_{name.upper()}_SIZE {size}")
         print(c_array(f"icon_{name}", m, size))
+
+    print("struct art { const unsigned char *m; int w, h, x, y; };")
+    for name, w, h, x, y, m in art:
+        print(c_array(f"art_{name}_mask", m, w))
+        print(f"static const struct art art_{name} = {{ art_{name}_mask, {w}, {h}, {x}, {y} }};")
+    png, x0, x1 = CARD_OVER
+    _, _, rows = read_png(os.path.join(images, png))
+    y0, y1 = bbox(rows, x0, x1)
+    s = next(size for n, size, _ in ICONS if n == "card")
+    print(f"static const struct art art_card = {{ icon_card, {s}, {s}, "
+          f"{(x0 + x1 - s) // 2}, {(y0 + y1 - s) // 2} }};")
 
 
 if __name__ == "__main__":

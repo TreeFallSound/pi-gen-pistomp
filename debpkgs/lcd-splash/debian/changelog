@@ -1,3 +1,10 @@
+lcd-splash (1.0-23~pre3) trixie; urgency=medium
+
+  * Lay the boot story out as lcd-splash 1.0 did: the 1.0 stage icons in their 1.0 places, with a new card icon in place of the CPU chip. The words are centred under the strip, the boot clock is in the top-right corner (29s, 1h22m, 2d5h22m), and the active icon no longer breathes. The fallback plaque is gone; the amber card icon carries that warning.
+  * Remove the panel reset pulse and the reset line claim: 1.0-22 pulls the line up on pi-Stomp Core.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:04:52 +0000
+
 lcd-splash (1.0-23~pre2) trixie; urgency=medium
 
   * Daemon: refuse an unknown first stage instead of drawing nothing for 15 minutes.

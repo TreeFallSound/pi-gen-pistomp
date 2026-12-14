@@ -1,15 +1,14 @@
 /*
  * render — layout and drawing for every lcd-splash screen. No I/O.
  *
- * Layout (y): logo 10..51, icon strip 60..99, times 104..115, activity bar
- * 119..121, label 128.., advanced line, hint, then the bottom band: a 40 px
- * plaque for a missing device and the footer 224..235.
+ * Layout (y): the logo and icon strip where lcd-splash 1.0 drew them, the
+ * activity bar and times under the strip, the words centred in the space left
+ * below, and the boot clock in the top-right corner.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "render.h"
 
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -25,7 +24,7 @@ struct rgb { uint8_t r, g, b; };
 static const struct rgb C_WHITE  = { 235, 235, 235 };
 static const struct rgb C_TEXT2  = { 150, 150, 150 };
 static const struct rgb C_DIM    = {  49,  49,  49 };   /* designer's pending grey */
-static const struct rgb C_FOOT   = {  90,  90,  90 };
+static const struct rgb C_CLOCK  = {  90,  90,  90 };
 static const struct rgb C_OK     = {  40, 200,  70 };
 static const struct rgb C_WARN   = { 255, 176,   0 };
 static const struct rgb C_FAIL   = { 235,  35,  35 };
@@ -44,9 +43,9 @@ static const struct rgb accent[ST_COUNT] = {
     [ST_FINISH]  = { 120, 230,  80 },
 };
 
-static const unsigned char *const stage_icon[ST_COUNT] = {
-    icon_card, icon_engine, icon_plugins, icon_webui, icon_app,
-    icon_fs, icon_setup, icon_wifi, icon_reboot,
+static const struct art *const stage_art[ST_COUNT] = {
+    &art_card, &art_engine, &art_plugins, &art_webui, &art_app,
+    &art_fs, &art_setup, &art_wifi, &art_reboot,
 };
 
 static uint16_t pack(struct rgb c)
@@ -202,27 +201,20 @@ static int text_wrap(uint16_t *fb, const struct font *f, int y, const char *s, s
 
 /* ── pieces ───────────────────────────────────────────────── */
 
-/* Three groups, each with a gap wider than the gaps inside it: the stage strip
- * (icons, times, activity bar), the words, and the bottom band (large icon
- * plaque on the left, footer on the right). */
-#define LOGO_Y      10      /* logo 10..51 */
-#define STRIP_Y     76      /* icons 76..115 */
+#define LOGO_Y      27      /* logo 27..68 */
 #define ICON        40
-#define GAP         22
-#define BAR_Y       120     /* activity bar 120..122, under its icon */
-#define TIMES_Y     126     /* the active stage's seconds, 126..137 */
+#define BAR_DY      44      /* activity bar, 3 px under its icon */
+#define TIMES_DY    50      /* the active stage's seconds, 12 px */
+#define STRIP_H     62      /* icons, bar and times */
 
-#define LABEL_Y     150     /* the words hang from here, at a fixed y, so the */
-#define ADV_GAP     6       /* label never moves as the lines under it change */
+#define ADV_GAP     6
 #define HINT_GAP    4
-#define TEXT_BOTTOM 220     /* nothing may run past this into the footer */
+#define WORDS_RAISE 2       /* the words sit this far above true centre */
 
-#define BAND_Y      196     /* plaque and footer share this band */
-#define PLAQUE      40
-#define FOOTER_Y    224     /* 224..235 */
+#define CLOCK_M     6       /* the clock's margin from the top and right edges */
 
-#define FINAL_TOP   52      /* final screens centre one block in 52..216, above */
-#define FINAL_BOTTOM 216    /* the stopped boot clock at 224..235 */
+#define FINAL_TOP   69      /* final screens centre one block in 69..239 */
+#define FINAL_BOTTOM LCD_H
 #define FINAL_GAP   6
 
 static void logo(uint16_t *fb)
@@ -238,6 +230,19 @@ static void fmt_secs(char *buf, size_t n, int64_t ms)
         snprintf(buf, n, "%ds", (int)(ms / 1000));
 }
 
+static void fmt_clock(char *buf, size_t n, int64_t ms)
+{
+    int s = (int)(ms / 1000), m = s / 60, h = m / 60, d = h / 24;
+    if (d)
+        snprintf(buf, n, "%dd%dh%dm", d, h % 24, m % 60);
+    else if (h)
+        snprintf(buf, n, "%dh%dm", h, m % 60);
+    else if (m)
+        snprintf(buf, n, "%dm%ds", m, s % 60);
+    else
+        snprintf(buf, n, "%ds", s);
+}
+
 static void lower_first(char *dst, size_t n, const char *src)
 {
     snprintf(dst, n, "%s", src);
@@ -251,32 +256,23 @@ static void badge(uint16_t *fb, const unsigned char *m, int x, int y, struct rgb
     icon(fb, m, ICON_BADGE_OK_SIZE, x, y, c);
 }
 
-/* Left edge of the icon strip: the plaque sits in the first stage's column. */
-static int strip_x0(enum flow f)
-{
-    int n = flow_last(f) - flow_first(f) + 1;
-    return (LCD_W - (n * ICON + (n - 1) * GAP)) / 2;
-}
+/* Top of the 40 px row that holds each flow's icons in the 1.0 artwork. */
+static const int strip_y[] = { [FLOW_BOOT] = 104, [FLOW_FIRSTBOOT] = 107 };
 
-/* A device that was asked for is absent: a large icon in a rounded frame, the
- * desktop's "large icon" feedback. It stands in for the line of text that used
- * to sit here, and stays for the rest of the boot. */
-static void plaque(uint16_t *fb, const struct story *s)
+static void art(uint16_t *fb, const struct art *a, int x, int y, struct rgb c)
 {
-    int x = strip_x0(s->flow);
-    icon(fb, icon_plaque, PLAQUE, x, BAND_Y, C_WARN);
-    icon(fb, icon_no_audio, ICON_NO_AUDIO_SIZE, x + (PLAQUE - ICON_NO_AUDIO_SIZE) / 2,
-         BAND_Y + (PLAQUE - ICON_NO_AUDIO_SIZE) / 2, C_WARN);
+    mask(fb, a->m, a->w, a->h, x, y, c);
 }
 
 static void strip(uint16_t *fb, const struct story *s, int64_t now)
 {
     int first = flow_first(s->flow), last = flow_last(s->flow);
-    int x0 = strip_x0(s->flow);
+    int y0 = strip_y[s->flow];
 
     for (int i = first; i <= last; i++) {
         const struct stage *st = &s->st[i];
-        int x = x0 + (i - first) * (ICON + GAP);
+        const struct art *a = stage_art[i];
+        int x = a->x + a->w / 2 - ICON / 2;     /* the icon's 40 px column */
         int64_t elapsed = -1;
         int slow = 0;
         struct rgb ic = C_DIM, tc = C_TEXT2;
@@ -284,16 +280,12 @@ static void strip(uint16_t *fb, const struct story *s, int64_t now)
         switch (st->state) {
         case SS_PENDING:
             break;
-        case SS_ACTIVE: {
-            /* Breathe between 70% and 100%: the active stage never looks static. */
-            double ph = (double)(now % 1600) / 1600.0;
-            int lvl = 70 + (int)(30.0 * (0.5 + 0.5 * cos(ph * 2.0 * M_PI)));
-            ic = scale(accent[i], lvl, 100);
+        case SS_ACTIVE:
+            ic = accent[i];
             elapsed = now - st->t_start;
             if (elapsed < 3000) elapsed = -1;
             if (elapsed / 1000 >= stage_info[i].slow_s) tc = C_WARN;
             break;
-        }
         case SS_DONE:
             /* A finished stage keeps no number: only the stage that is still
              * running has a time worth reading. A slow one keeps an amber "!". */
@@ -308,9 +300,9 @@ static void strip(uint16_t *fb, const struct story *s, int64_t now)
         }
         if (st->warned && st->state == SS_DONE) ic = C_WARN;
 
-        icon(fb, stage_icon[i], ICON, x, STRIP_Y, ic);
+        art(fb, a, a->x, a->y, ic);
 
-        int bx = x + ICON - ICON_BADGE_OK_SIZE + 3, by = STRIP_Y + ICON - ICON_BADGE_OK_SIZE + 3;
+        int bx = a->x + a->w - ICON_BADGE_OK_SIZE + 3, by = a->y + a->h - ICON_BADGE_OK_SIZE + 3;
         if (st->state == SS_FAILED)
             badge(fb, icon_badge_alert, bx, by, C_FAIL);
         else if (st->warned && st->state != SS_PENDING)
@@ -323,33 +315,34 @@ static void strip(uint16_t *fb, const struct story *s, int64_t now)
         if (elapsed >= 0) {
             char t[16];
             fmt_secs(t, sizeof(t), elapsed);
-            text(fb, &F_SMALL, x + (ICON - text_w(&F_SMALL, t)) / 2, TIMES_Y, t, tc);
+            text(fb, &F_SMALL, x + (ICON - text_w(&F_SMALL, t)) / 2, y0 + TIMES_DY, t, tc);
         }
 
         if (st->state == SS_ACTIVE) {
             /* Scanner segment, as the systemd console's "[ *** ]" start job. */
-            fill(fb, x, BAR_Y, ICON, 3, scale(accent[i], 30, 100));
+            fill(fb, x, y0 + BAR_DY, ICON, 3, scale(accent[i], 30, 100));
             int seg = 14, span = ICON - seg;
             int p = (int)(now % 1400) * 2 * span / 1400;
             if (p > span) p = 2 * span - p;
-            fill(fb, x + p, BAR_Y, seg, 3, accent[i]);
+            fill(fb, x + p, y0 + BAR_DY, seg, 3, accent[i]);
         } else if (st->state == SS_FAILED) {
-            fill(fb, x, BAR_Y, ICON, 3, C_FAIL);
+            fill(fb, x, y0 + BAR_DY, ICON, 3, C_FAIL);
         }
 
         if (i < last) {
+            /* Midway between the two icons, as the 1.0 artwork drew it. */
+            const struct art *b = stage_art[i + 1], *c = &art_chevron;
             struct rgb cc = s->st[i + 1].state == SS_PENDING ? C_DIM : C_WHITE;
-            icon(fb, icon_chevron, ICON_CHEVRON_SIZE, x + ICON + (GAP - ICON_CHEVRON_SIZE) / 2,
-                 STRIP_Y + (ICON - ICON_CHEVRON_SIZE) / 2, cc);
+            art(fb, c, (a->x + a->w + b->x - c->w) / 2,
+                (a->y + a->h / 2 + b->y + b->h / 2 - c->h) / 2, cc);
         }
     }
 }
 
-/* Draws the words and returns the y below the last line drawn. */
-static int words(uint16_t *fb, const struct story *s)
+static void words(uint16_t *fb, const struct story *s)
 {
     if (s->current < 0)
-        return 0;
+        return;
     int i = s->current;
     const struct stage_info *in = &stage_info[i];
     const struct stage *st = &s->st[i];
@@ -393,29 +386,25 @@ static int words(uint16_t *fb, const struct story *s)
         break;
     }
 
-    int y = text_wrap(fb, &F_BIG, LABEL_Y, label, lc);
+    /* One block, centred in the space under the strip; the hint goes first
+     * when the block does not fit. */
+    int top = strip_y[s->flow] + STRIP_H, room = LCD_H - top;
+    int h = text_lines(&F_BIG, label) * F_BIG.h;
+    if (adv[0]) h += ADV_GAP + F_MID.h;
+    if (hint[0] && h + HINT_GAP + F_MID.h <= room) h += HINT_GAP + F_MID.h;
+    else hint[0] = 0;
+
+    int y = text_wrap(fb, &F_BIG, top + (room - h) / 2 - WORDS_RAISE, label, lc);
     if (adv[0]) { y += ADV_GAP; text_c(fb, &F_MID, y, adv, ac); y += F_MID.h; }
-    if (hint[0] && y + HINT_GAP + F_MID.h <= TEXT_BOTTOM) {
-        y += HINT_GAP;
-        text_c(fb, &F_MID, y, hint, hc);
-        y += F_MID.h;
-    }
-    return y;
+    if (hint[0]) { y += HINT_GAP; text_c(fb, &F_MID, y, hint, hc); }
 }
 
-/* The bottom band: the plaque holds the left edge, the footer the right. The
- * plaque is a standing warning about a stage that is over, so it yields to a
- * message that needs its band. */
-static void footer(uint16_t *fb, const struct story *s, int64_t clock, int text_end)
+static void boot_clock(uint16_t *fb, int64_t clock)
 {
-    char buf[64], t[16];
-    if (s->fallback && text_end <= BAND_Y)
-        plaque(fb, s);
-
+    char t[16];
     /* Just the clock: the strip already shows how far the boot has got. */
-    fmt_secs(t, sizeof(t), clock);
-    snprintf(buf, sizeof(buf), "boot %s", t);
-    text(fb, &F_SMALL, LCD_W - 6 - text_w(&F_SMALL, buf), FOOTER_Y, buf, C_FOOT);
+    fmt_clock(t, sizeof(t), clock);
+    text(fb, &F_SMALL, LCD_W - CLOCK_M - text_w(&F_SMALL, t), CLOCK_M, t, C_CLOCK);
 }
 
 static void final_screen(uint16_t *fb, const struct story *s)
@@ -472,11 +461,12 @@ void render_story(uint16_t *fb, const struct story *s, int64_t now)
     int64_t clock = s->final != FIN_NONE ? s->t_final : now;
     if (s->final != FIN_NONE && s->final != FIN_HANDOFF) {
         final_screen(fb, s);
-        footer(fb, s, clock, LCD_H);
+        boot_clock(fb, clock);
         return;
     }
     strip(fb, s, now);
-    footer(fb, s, clock, words(fb, s));
+    words(fb, s);
+    boot_clock(fb, clock);
 }
 
 void render_legacy_message(uint16_t *fb, const char *msg)

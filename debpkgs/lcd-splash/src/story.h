@@ -63,7 +63,6 @@ struct story {
     enum flow flow;
     int current;            /* stage index, -1 = none */
     struct stage st[ST_COUNT];
-    int fallback;                   /* a named device was missing; stays set */
     enum final_screen final;
     char final_text[STORY_TEXT];
     int64_t t_final;        /* ms, the event that ended the story; 0 = still running */

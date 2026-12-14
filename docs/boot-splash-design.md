@@ -20,7 +20,7 @@ unit's `ExecStartPre=` calls it once **[code]**. Two faults follow:
 ## 2. User stories
 
 1. **Player, normal boot.** "I see the pedal is alive and how far it is." The active
-   stage moves (activity bar, breathing icon). Finished stages stay lit with a tick.
+   stage moves (activity bar). Finished stages stay lit with a tick.
 2. **Player, slow boot.** "I see which part is slow, and that slow is not broken." After
    3 s the active stage shows its elapsed seconds. Above a per-stage limit the time turns
    amber; the colour is the whole signal, and a slow stage says nothing that a normal
@@ -37,9 +37,10 @@ unit's `ExecStartPre=` calls it once **[code]**. Two faults follow:
    elapsed time, exit status, `journalctl -u <unit>`. The full boot story is plain text
    in `/run/lcd-splash/events` with boot-time milliseconds.
 6. **Support helper.** "A photo of the screen tells me the stage, the time and the
-   error." The footer has the boot clock, which stops when the boot ends.
-7. **Maintainer.** "I can change an icon or a label without a designer." Icons are
-   vector code; every screen renders to PNG on the Mac.
+   error." The top-right corner has the boot clock, which stops when the boot ends.
+7. **Maintainer.** "I can change an icon or a label without a designer." The stage
+   icons are cut from the 1.0 images; the rest are vector code. Every screen renders
+   to PNG on the Mac.
 
 ## 3. Prior art (from memory, not verified for this doc)
 
@@ -65,26 +66,27 @@ life. See open question Q4.
 
 ## 4. Screen design
 
-Layout (320x240, y in pixels). The screen is three groups, each separated by a gap
-wider than the gaps inside it: the strip, the words, the bottom band.
+Layout (320x240, y in pixels). The screen is two groups, each separated by a gap
+wider than the gaps inside it: the strip and the words. The clock sits apart, in
+the corner.
 
 | Group | Element | y |
 |---|---|---|
-| strip | logo (cut from `splash-start.png`) | 10-51 |
-| | stage icons (40 px) | 76-115 |
-| | activity bar under the active icon | 120-122 |
-| | the running stage's seconds, 12x6 | 126-137 |
-| words | label, Terminus Bold 22x11, one or two lines | 150-193 |
+| strip | logo (cut from `splash-start.png`) | 27-68 |
+| | stage icons (40 px); first boot 107-146 | 104-143 |
+| | activity bar under the active icon | 148-150 |
+| | the running stage's seconds, 12x6 | 154-165 |
+| words | label, Terminus Bold 22x11, one or two lines | centred in 166-239, raised 2 px |
 | | advanced line, Terminus 16x8 (faults only) | 6 px under the label |
 | | hint, Terminus 16x8 | 4 px under the advanced line |
-| bottom band | large-icon plaque for a missing device | 196-235 |
-| | footer, Terminus 12x6, right-aligned | 224-235 |
-| | same footer on the final screens, showing the stopped clock | 224-235 |
+| corner | boot clock, Terminus 12x6, 6 px from the top and right edges | 6-17 |
+| | same clock on the final screens, stopped | 6-17 |
 
-The words hang from a fixed y, so they never move as lines come and go beneath
-them; everything below the label is detail that explains a fault, and the label
-holds still while it appears. The strip sits a quarter of the way down the panel,
-clear of the logo, which is what stops the whole composition reading as top-heavy.
+The logo and the strip sit where the 1.0 artwork drew them: same icon size, same
+row, the same gaps between icons. A boot with nothing to report then looks like the
+1.0 splash, not a crowded top half over an empty bottom. The words are one block,
+centred in the space under the strip, so the margin above them equals the margin
+below; when a fault adds lines the label moves up to make room.
 
 **Services are named only when something breaks.** A unit name is not something a
 player can act on, and it costs a row of text on every frame, so it appears with an
@@ -95,19 +97,16 @@ printed under every completed icon.
 
 A wrapped label breaks on the space that makes the two lines closest in length; it is
 never left with one word on the second line, and anything past the second line ends in
-an ellipsis rather than being dropped. When a message needs the band the plaque occupies,
-the plaque stands down: it is a standing warning about a stage that is already over,
-so the words win.
+an ellipsis rather than being dropped.
 
-**The boot clock stops when the story ends.** `boot <t>` counts from power-on, and
-on a final screen it is frozen at the moment that screen was posted: `screen shutdown`
+**The boot clock stops when the story ends.** The clock counts from power-on, in
+`29s`, `4m12s`, `1h22m`, `2d5h22m` form, and on a final screen it is frozen at the moment that screen was posted: `screen shutdown`
 during a shutdown, `screen fatal` on a failed boot. A photograph of the panel then
 still says how long the boot took — the number a support call actually wants, and
 one that is gone the moment the clock keeps ticking. Only a new `stage` event restarts
-it, because that is a new attempt at the boot. The final screens therefore reserve the
-footer row, and centre their block in 52-216 above it.
+it, because that is a new attempt at the boot.
 
-Final screens (shutdown, reboot, power off, fatal) centre one block in 52-216: a 72 px
+Final screens (shutdown, reboot, power off, fatal) centre one block in 69-239: a 72 px
 icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
 long message drops the reflash advice first and the log line second, so nothing is
 clipped at the panel edge.
@@ -115,7 +114,7 @@ clipped at the panel edge.
 | State | Icon | Under the icon | Badge |
 |---|---|---|---|
 | pending | dim grey (designer's 49,49,49) | - | - |
-| active | stage accent colour, breathes 70-100 % | elapsed after 3 s; amber above limit | - |
+| active | stage accent colour | elapsed after 3 s; amber above limit | - |
 | done | white | duration | green tick |
 | done with warning | amber | duration | amber "!" |
 | failed | red | time to failure | red "!", solid red bar |
@@ -130,7 +129,7 @@ scanner bar under its icon, like the systemd `[ *** ]`.
 |---|---|---|---|---|---|---|---|---|
 | 1 | `card` | daemon start; `pistomp-pcm-check` ExecStartPre | audio card (HAT with jacks) | Initializing audio card | `pistomp-pcm-check  12s` | ~1 s (30 s with today's bug) | 10 s | Audio card stopped |
 | 1a | `card` wait | jack prep, interface absent | same | Waiting for <name> | `jack.service  2.7s` / "Plug it in, or wait for fallback" | 0-8 s | - | - |
-| 1b | `card` fallback | jack prep, wait timed out | amber + "!" | <name> not found | `jack.service`; the amber large-icon plaque stays on every later screen | - | - | (warning, not failure) |
+| 1b | `card` fallback | jack prep, wait timed out | amber + "!" | <name> not found | `jack.service`; the card icon stays amber with its "!" on every later screen | - | - | (warning, not failure) |
 | 2 | `engine` | `jack.service` ExecStartPre | waveform | Starting audio engine | `jack.service  4s` | ~3 s | 10 s | Audio engine stopped / `jack.service: exit status 1` / `Log: journalctl -u jack` |
 | 3 | `plugins` | `mod-host.service` ExecStartPre, after wait-for-jack | stomp pedal | Starting plugin host | `mod-host.service` | <1 s | 10 s | Plugin host stopped |
 | 4 | `webui` | `mod-ui.service` ExecStartPre | browser window | Starting web interface | `mod-ui.service` | <1 s | 20 s | Web interface stopped |
@@ -218,7 +217,7 @@ All of these are made. They ship together: the daemon must not run before the
 `handoff` in change 2 exists (see section 7).
 
 Every package whose unit calls `daemon`, `stage`, `screen`, `handoff` or `exited`
-**depends on `lcd-splash (>= 1.0-22~pre1)`**, so an image cannot pair a new unit
+**depends on `lcd-splash (>= 1.0-23~pre1)`**, so an image cannot pair a new unit
 with a binary that lacks the verb: apt fails the transaction instead of the panel
 staying black.
 
@@ -278,8 +277,7 @@ built first).
 
 Facts **[code]**: pi-stomp (`uilib/lcd_ili9341.py`) and recovery
 (`hardware/lcd.py`) adopt the panel when `/run/lcd.init` exists: no reset on v3, so
-the last splash frame stays until their first paint. On v2 recovery always resets and
-clears. Both claim GPIO 6 and 8 through Blinka; a second claimer gets "busy". Recovery
+the last splash frame stays until their first paint, on v2 as on v3. Both claim GPIO 6 and 8 through Blinka; a second claimer gets "busy". Recovery
 releases its pins before it starts the stack so `ExecStartPre=` lcd-splash can claim them.
 
 Rules for 2.0:
@@ -317,9 +315,10 @@ Rules for 2.0:
   screens), 1.0 image mapping. **[host]**
 - `src/render.c/.h`: layout and drawing; fonts from Terminus PSF (PSF1 support added
   to `gen-font-h.py` for the 8x16 and 6x12 sizes). **[host]**
-- `src/gen-icons.py`: every icon is vector code (40 px stage icons, 72 px final icons,
-  badges, chevron), rasterised with 4x4 supersampling to alpha masks; stdlib only.
-  The logo is cut from `images/splash-start.png`. **[host]**
+- `src/gen-icons.py`: the logo, the stage icons and the chevron are cut from the 1.0
+  images in `images/` as alpha masks, each at the place it had there; the card icon
+  replaces the CPU chip. The card, final-screen and badge icons are vector code,
+  rasterised with 4x4 supersampling; stdlib only. **[host]**
 - `src/lcd-splash.c`: CLI, event log, lock, daemon, 1.0 compatibility. The ILI9341
   init and SPI code are unchanged from 1.0. Compiles with `-Wall -Wextra` and no
   warnings on the pedal (gcc, Debian trixie, arm64) **[pedal]**. A `-DNO_LCD

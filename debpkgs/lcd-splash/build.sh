@@ -42,8 +42,8 @@ python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-TerminusBold22x11.psf.gz" 
 python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-Terminus16.psf.gz" mid > "${SRC_DIR}/font_mid.h"
 python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-Terminus12x6.psf.gz" small > "${SRC_DIR}/font_small.h"
 
-# Icons are vector definitions in gen-icons.py; the logo is cut from splash-start.png.
-python3 "${SRC_DIR}/gen-icons.py" "${SCRIPT_DIR}/images/splash-start.png" > "${SRC_DIR}/icons.h"
+# The logo and stage icons are cut from the 1.0 images; the rest are vector code.
+python3 "${SRC_DIR}/gen-icons.py" "${SCRIPT_DIR}/images" > "${SRC_DIR}/icons.h"
 
 # Extract lg-pistomp .deb for headers and library — not installed into the build
 # container, but downloaded to CACHE_DIR by build-deb.yml's install-deps step.

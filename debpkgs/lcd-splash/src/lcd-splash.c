@@ -47,7 +47,6 @@
 
 #define DC_PIN          6           /* GPIO6 = data/command */
 #define CS_PIN          8           /* GPIO8 = CE0 (active low) */
-#define RST_PIN         5           /* GPIO5 = panel reset (active low) */
 
 /* ILI9341 commands */
 #define CMD_SLPOUT      0x11
@@ -170,14 +169,7 @@ static uint8_t detect_madctl(void)
 static void lcd_init(uint8_t madctl)
 {
     if (access(INIT_STAMP, F_OK) != 0) {
-        /* First call this boot: pulse the panel out of reset where it needs it, then
-         * wake it. Later calls must not pulse, or each one blanks the splash. */
-        if (madctl == MADCTL_V2) {
-            lgGpioWrite(gpio_h, RST_PIN, 0);
-            usleep(5000);
-            lgGpioWrite(gpio_h, RST_PIN, 1);
-            usleep(120000);
-        }
+        /* First call this boot: wake display */
         send_cmd(CMD_SLPOUT);
         usleep(120000);
         send_cmd(CMD_DISPON);
@@ -285,14 +277,6 @@ static int open_gpio(void)
     rc = lgGpioClaimOutput(h, 0, CS_PIN, 1);  /* CS idle high */
     if (rc < 0) {
         fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", CS_PIN, lguErrorText(rc));
-        lgGpiochipClose(h);
-        return -1;
-    }
-    /* Hold reset high: unclaimed it floats low on Core, holding the panel in
-     * reset so every frame here is invisible. */
-    rc = lgGpioClaimOutput(h, 0, RST_PIN, 1);
-    if (rc < 0) {
-        fprintf(stderr, "lgGpioClaimOutput(%d): %s\n", RST_PIN, lguErrorText(rc));
         lgGpiochipClose(h);
         return -1;
     }

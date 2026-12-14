@@ -151,7 +151,6 @@ void story_apply(struct story *s, const char *line)
         c->t_sub = t;
         c->warned = 1;
         set_text(c->text, clean);
-        s->fallback = 1;
     } else if (strcmp(verb, "warn") == 0) {
         if (s->current != i) enter(s, i, t);
         c->sub = SUB_WARN;

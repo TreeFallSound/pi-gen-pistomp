@@ -6,11 +6,8 @@ CONF="/boot/firmware/pistomp.conf"
 LCD="/usr/bin/lcd-splash"
 SPLASH_DIR="/usr/share/pistomp/splash"
 # First-boot progress is a stage of the same story the daemon is drawing, so it
-# posts an event rather than a picture with a caption. `stage` arrived in
-# lcd-splash 1.0-22; a device still carrying 1.0-21 treats the first argument as
-# an image path, fails, and exits non-zero, so fall back to the image form it
-# understands. Never let a splash failure stop first boot.
-# lcd-splash >= 1.0-22~pre1 is a hard dependency of pi-stomp, so `stage` exists.
+# posts an event rather than a picture with a caption.
+# lcd-splash >= 1.0-23~pre1 is a hard dependency of pi-stomp, so `stage` exists.
 # A splash failure must not abort first boot: the progress screen is not the work.
 lcd() { "$LCD" stage "$1" ${2:+"$2"} 2>/dev/null || true; }
 # A FAILED message is an amber warning, not a stage label.
