@@ -216,6 +216,8 @@ static int text_wrap(uint16_t *fb, const struct font *f, int y, const char *s, s
 #define FINAL_TOP   69      /* final screens centre one block in 69..239 */
 #define FINAL_BOTTOM LCD_H
 #define FINAL_GAP   6
+#define FATAL_RAISE 8       /* the fatal block sits this far above true centre */
+#define ICON_GAP    12      /* from a final icon's lowest ink to its label */
 
 static void logo(uint16_t *fb)
 {
@@ -339,6 +341,9 @@ static void strip(uint16_t *fb, const struct story *s, int64_t now)
     }
 }
 
+static void block(uint16_t *fb, enum flow f, const char *label, struct rgb lc,
+                  const char *adv, struct rgb ac, char *hint, struct rgb hc);
+
 static void words(uint16_t *fb, const struct story *s)
 {
     if (s->current < 0)
@@ -386,9 +391,15 @@ static void words(uint16_t *fb, const struct story *s)
         break;
     }
 
-    /* One block, centred in the space under the strip; the hint goes first
-     * when the block does not fit. */
-    int top = strip_y[s->flow] + STRIP_H, room = LCD_H - top;
+    block(fb, s->flow, label, lc, adv, ac, hint, hc);
+}
+
+/* One block, centred in the space under the strip; the hint goes first when the
+ * block does not fit. */
+static void block(uint16_t *fb, enum flow f, const char *label, struct rgb lc,
+                  const char *adv, struct rgb ac, char *hint, struct rgb hc)
+{
+    int top = strip_y[f] + STRIP_H, room = LCD_H - top;
     int h = text_lines(&F_BIG, label) * F_BIG.h;
     if (adv[0]) h += ADV_GAP + F_MID.h;
     if (hint[0] && h + HINT_GAP + F_MID.h <= room) h += HINT_GAP + F_MID.h;
@@ -407,27 +418,60 @@ static void boot_clock(uint16_t *fb, int64_t clock)
     text(fb, &F_SMALL, LCD_W - CLOCK_M - text_w(&F_SMALL, t), CLOCK_M, t, C_CLOCK);
 }
 
-static void final_screen(uint16_t *fb, const struct story *s)
-{
-    const unsigned char *m = icon_big_power;
-    struct rgb ic = C_WHITE;
-    const char *label = "", *msg = s->final_text, *hint = "";
-    int log = 0;
+static const struct art big_check = { icon_big_check, ICON_BIG_CHECK_SIZE, ICON_BIG_CHECK_SIZE, 0, 0 };
+static const struct art big_warning = { icon_big_warning, ICON_BIG_WARNING_SIZE, ICON_BIG_WARNING_SIZE, 0, 0 };
 
-    switch (s->final) {
-    case FIN_SHUTDOWN: label = "Shutting down"; msg = ""; break;
-    case FIN_REBOOT:   label = "Rebooting"; m = icon_big_reboot; msg = ""; break;
-    case FIN_POWEROFF: label = "Safe to power off"; m = icon_big_check; ic = C_OK; msg = ""; break;
-    case FIN_FATAL:
-        label = "Boot stopped";
-        m = icon_big_warning;
-        ic = C_FAIL;
-        if (!msg[0]) msg = "Fatal boot error";
-        hint = "Reflash the SD card";
-        log = 1;
-        break;
-    default: break;
+/* Reboot, shutdown and power off share the strip screens' layout: one icon centred
+ * on the strip row, the label where the words go. The reboot that ends first boot
+ * shows that flow's strip, finished, as 1.0 did. */
+static void row_screen(uint16_t *fb, const struct story *s, int64_t now)
+{
+    const struct art *m = &art_reboot;
+    struct rgb ic = C_WHITE;
+    const char *label = "Rebooting";
+    if (s->final == FIN_SHUTDOWN) {
+        m = &art_power;
+        label = "Shutting down";
+    } else if (s->final == FIN_POWEROFF) {
+        m = &big_check;
+        ic = C_OK;
+        label = "Safe to power off";
     }
+
+    if (s->final == FIN_REBOOT && s->flow == FLOW_FIRSTBOOT) {
+        struct story done = *s;
+        for (int i = flow_first(FLOW_FIRSTBOOT); i <= flow_last(FLOW_FIRSTBOOT); i++)
+            if (done.st[i].state == SS_ACTIVE) {
+                done.st[i].state = SS_DONE;
+                done.st[i].t_end = s->t_final;
+            }
+        strip(fb, &done, now);
+    } else {
+        int cy = art_reboot.y + art_reboot.h / 2;
+        art(fb, m, (LCD_W - m->w) / 2, cy - m->h / 2, ic);
+    }
+    char hint[1] = "";
+    block(fb, FLOW_FIRSTBOOT, label, C_WHITE, "", C_TEXT2, hint, C_TEXT2);
+}
+
+/* Blank rows under an icon's ink: the vector icons carry some, cut art none. */
+static int blank_below(const struct art *a)
+{
+    int n = 0;
+    for (int y = a->h - 1; y >= 0; y--, n++)
+        for (int x = 0; x < a->w; x++)
+            if (a->m[y * a->w + x])
+                return n;
+    return n;
+}
+
+static void fatal_screen(uint16_t *fb, const struct story *s)
+{
+    const struct art *m = &big_warning;
+    struct rgb ic = C_FAIL;
+    const char *label = "Boot stopped", *msg = s->final_text, *hint = "Reflash the SD card";
+    int log = 1;
+    if (!msg[0]) msg = "Fatal boot error";
 
     /* The screen is one block, centred between the logo and the bottom margin,
      * so the gap above and below it match. When a long message needs the room,
@@ -435,7 +479,8 @@ static void final_screen(uint16_t *fb, const struct story *s)
     int lines = text_lines(&F_BIG, label);
     int msg_lines = msg[0] ? text_lines(&F_MID, msg) : 0;
     int hint_lines = hint[0] ? text_lines(&F_MID, hint) : 0;
-    int h = ICON_BIG_POWER_SIZE + FINAL_GAP + lines * F_BIG.h;
+    int ink_h = m->h - blank_below(m);
+    int h = ink_h + ICON_GAP + lines * F_BIG.h;
     if (msg_lines) h += FINAL_GAP + msg_lines * F_MID.h;
     if (hint_lines) h += FINAL_GAP + hint_lines * F_MID.h;
     if (log) h += 4 + F_MID.h;
@@ -443,10 +488,9 @@ static void final_screen(uint16_t *fb, const struct story *s)
         h -= FINAL_GAP + hint_lines * F_MID.h, hint_lines = 0;
     if (h > FINAL_BOTTOM - FINAL_TOP && log) h -= 4 + F_MID.h, log = 0;
 
-    int y = FINAL_TOP + (FINAL_BOTTOM - FINAL_TOP - h) / 2;
-    icon(fb, m, ICON_BIG_POWER_SIZE, (LCD_W - ICON_BIG_POWER_SIZE) / 2, y, ic);
-    y = text_wrap(fb, &F_BIG, y + ICON_BIG_POWER_SIZE + FINAL_GAP, label,
-                  s->final == FIN_FATAL ? C_FAIL : C_WHITE);
+    int y = FINAL_TOP + (FINAL_BOTTOM - FINAL_TOP - h) / 2 - FATAL_RAISE;
+    art(fb, m, (LCD_W - m->w) / 2, y, ic);
+    y = text_wrap(fb, &F_BIG, y + ink_h + ICON_GAP, label, C_FAIL);
     if (msg_lines) y = text_wrap(fb, &F_MID, y + FINAL_GAP, msg, C_WHITE);
     if (hint_lines) y = text_wrap(fb, &F_MID, y + FINAL_GAP, hint, C_WHITE);
     if (log) text_c(fb, &F_MID, y + 4, "Log: journalctl -b", C_TEXT2);
@@ -459,8 +503,13 @@ void render_story(uint16_t *fb, const struct story *s, int64_t now)
     /* Once the story ends its clock stops, so a photograph of the screen still
      * says how long the boot took. */
     int64_t clock = s->final != FIN_NONE ? s->t_final : now;
+    if (s->final == FIN_REBOOT || s->final == FIN_SHUTDOWN || s->final == FIN_POWEROFF) {
+        row_screen(fb, s, now);
+        boot_clock(fb, clock);
+        return;
+    }
     if (s->final != FIN_NONE && s->final != FIN_HANDOFF) {
-        final_screen(fb, s);
+        fatal_screen(fb, s);
         boot_clock(fb, clock);
         return;
     }

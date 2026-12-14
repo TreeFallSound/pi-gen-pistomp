@@ -106,8 +106,7 @@ still says how long the boot took — the number a support call actually wants, 
 one that is gone the moment the clock keeps ticking. Only a new `stage` event restarts
 it, because that is a new attempt at the boot.
 
-Final screens (shutdown, reboot, power off, fatal) centre one block in 69-239: a 72 px
-icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
+The fatal screen centres one block in 69-239, raised 8 px: an icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
 long message drops the reflash advice first and the log line second, so nothing is
 clipped at the panel edge.
 
@@ -147,8 +146,13 @@ the label; a message with "FAILED" is an amber warning.
 
 ### Final screens
 
-Logo, a 72 px icon, a label: "Shutting down" (power), "Rebooting" (arrow), "Safe to
-power off" (green check), "Boot stopped" (red warning) with the message from
+Reboot, shutdown and power off are laid out like the strip screens: one icon centred
+on the strip row, the label where the words go. "Rebooting" shows the 1.0 reboot arrow;
+"Shutting down" a power icon drawn to the arrow's height, so the two screens have the
+same extents; "Safe to power off" the 72 px green check. The reboot that ends first boot
+shows the first-boot strip, finished, in place of the lone arrow, as 1.0 did.
+
+Fatal: logo, 72 px red warning, "Boot stopped", the message from
 `/run/pistomp-fatal.msg`, "Reflash the SD card" and "Log: journalctl -b".
 
 ### Previews [host]
@@ -161,7 +165,7 @@ All in `docs/boot-splash-previews/`, rendered by `src/preview.c` from the same
 `boot-08-engine-restart`, `boot-09-plugins`, `boot-10-webui`, `boot-11-webui-slow`,
 `boot-12-app-handoff`, `boot-13-webui-failed`, `firstboot-01-fs`,
 `firstboot-02-imager-failed`, `firstboot-03-setup`, `firstboot-04-wifi`,
-`firstboot-05-finish`, `screen-shutdown`, `screen-reboot`, `screen-poweroff`,
+`firstboot-05-finish`, `firstboot-06-reboot`, `screen-shutdown`, `screen-reboot`, `screen-poweroff`,
 `screen-fatal`.
 
 ## 5. How the tool is driven

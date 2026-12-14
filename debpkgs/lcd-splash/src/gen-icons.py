@@ -158,14 +158,6 @@ def icon_card():
     return ops
 
 
-def icon_reboot():
-    head = polygon([(30.5, 4.5), (35.5, 14.5), (25.0, 14.0)])
-    return [
-        (ADD, arc(20, 21, 13, 3.0, -50, 250)),
-        (ADD, head),
-    ]
-
-
 def icon_power():
     return [
         (ADD, arc(20, 21.5, 13.5, 3.4, -55, 235)),
@@ -212,10 +204,8 @@ def badge_ring():
 # name, size in px, definition
 ICONS = [
     ("card", 40, icon_card),
-    ("big_power", 72, icon_power),
     ("big_check", 72, icon_check),
     ("big_warning", 72, icon_warning),
-    ("big_reboot", 72, icon_reboot),
     ("badge_ok", 13, badge_ok),
     ("badge_alert", 13, badge_alert),
     ("badge_ring", 17, badge_ring),
@@ -266,6 +256,25 @@ def art_mask(rows, x0, x1):
     px = [max(rows[y][3 * x:3 * x + 3]) for y in range(y0, y1) for x in range(x0, x1)]
     peak = max(px)
     return x1 - x0, y1 - y0, x0, y0, bytes(min(255, v * 255 // peak) for v in px)
+
+
+def ink_crop(m, size):
+    """The mask cut to its ink: (w, h, bytes)."""
+    rows = [y for y in range(size) if any(m[y * size:(y + 1) * size])]
+    cols = [x for x in range(size) if any(m[y * size + x] for y in range(size))]
+    y0, y1, x0, x1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+    out = bytes(m[y * size + x] for y in range(y0, y1) for x in range(x0, x1))
+    return x1 - x0, y1 - y0, out
+
+
+def fit_height(ops, h):
+    """Rasterise at the size whose ink is h px tall."""
+    size = h
+    while True:
+        w, ih, m = ink_crop(raster(ops, size), size)
+        if ih >= h:
+            return w, ih, m
+        size += 1
 
 
 def c_array(name, data, width):
@@ -331,6 +340,13 @@ def main():
     s = next(size for n, size, _ in ICONS if n == "card")
     print(f"static const struct art art_card = {{ icon_card, {s}, {s}, "
           f"{(x0 + x1 - s) // 2}, {(y0 + y1 - s) // 2} }};")
+
+    # The shutdown icon matches the 1.0 reboot arrow's height, so the two screens
+    # have the same extents.
+    reboot_h = next(h for n, _, h, _, _, _ in art if n == "reboot")
+    w, h, m = fit_height(icon_power(), reboot_h)
+    print(c_array("art_power_mask", m, w))
+    print(f"static const struct art art_power = {{ art_power_mask, {w}, {h}, 0, 0 }};")
 
 
 if __name__ == "__main__":
