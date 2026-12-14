@@ -168,17 +168,17 @@ Description: netJACK2 client for DAW recording over Ethernet
  starts/stops it via systemctl.
 
 Package: lcd-splash
-Version: 1.0-21
+Version: 1.0-22
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
 Depends: lg-pistomp
 Priority: optional
 Section: misc
-Filename: pool/main/l/lcd-splash/lcd-splash_1.0-21_arm64.deb
-Size: 20368
-SHA256: 8cb4847ebd4d1b69488be8fc05d9f0933827186a12925b69e613d61217f69e76
-SHA1: 896e7219ec5f1e3cf171688ac4aeab8986ef328b
-MD5sum: ef2fbd2d439396a6ab15d782eb1c1601
+Filename: pool/main/l/lcd-splash/lcd-splash_1.0-22_arm64.deb
+Size: 20648
+SHA256: 515f70fb7c0b3c67a99acdc7d8e70f929e1c8bb2728cef09069f53418515678b
+SHA1: 1122b2f0b392326839d8821cd294071dafda82c6
+MD5sum: d8d722a51f7bc3962719af89d0cdcc1b
 Description: Fast ILI9341 LCD boot splash for pi-Stomp
  Drives the 320x240 SPI LCD directly (spidev + lgpio) with no
  Python/interpreter overhead. Displays a pre-converted RGB565 image
@@ -365,18 +365,18 @@ Description: BLE-MIDI capability for pi-Stomp
  and all pairing.
 
 Package: pistomp-recovery
-Version: 0.1.0-34
+Version: 0.1.0-35
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
-Installed-Size: 119700
-Depends: python3, jack2-pistomp, lg-pistomp, libasound2, libfreetype6, pistomp-audio (>= 1.1.0-1)
+Installed-Size: 119693
+Depends: python3, jack2-pistomp, lg-pistomp, libasound2, libfreetype6, pistomp-audio (>= 1.1.0-1), lcd-splash (>= 1.0-22)
 Priority: optional
 Section: utils
-Filename: pool/main/p/pistomp-recovery/pistomp-recovery_0.1.0-34_arm64.deb
-Size: 22925496
-SHA256: ded7645ad8029fa13dce11ae646c80409cde15f3d4e6e7ed088f0ee16b415464
-SHA1: 51e4b33a69e3862e819ac8b7f836c25944afd75e
-MD5sum: afa76ba6763a39f4707b4012c1465d84
+Filename: pool/main/p/pistomp-recovery/pistomp-recovery_0.1.0-35_arm64.deb
+Size: 22924780
+SHA256: d641c639d206d320504ce72b5490390e35a067c7ce844a3c58eec047c16f1e6b
+SHA1: 6c28619643c3372e72e42d9f735192af94012a91
+MD5sum: 893adf8d900be0e3c1ab224d3bc97abe
 Description: Package update and recovery service for pi-Stomp
  Recovery service that provides LCD-based factory reset, package rollback,
  and OTA update management. Runs as a systemd service triggered on
