@@ -155,8 +155,7 @@ power off" (green check), "Boot stopped" (red warning) with the message from
 
 ### Previews [host]
 
-All in `docs/boot-splash-previews/`, rendered by
-`debpkgs/lcd-splash/preview/render-previews.sh <font-dir> <out-dir>` from the same
+All in `docs/boot-splash-previews/`, rendered by `src/preview.c` from the same
 `story.c`/`render.c` as the device, through an RGB565 framebuffer:
 
 `boot-01-card`, `boot-02-card-slow`, `boot-03-wait-usb`, `boot-04-fallback`,
@@ -330,7 +329,7 @@ Rules for 2.0:
   daemon start, wait, fallback, `exited` with failure and with success (ignored),
   restart, legacy `splash-pedalboard` handoff, SIGTERM, final screen after the daemon
   left **[pedal, no panel]**.
-- `src/preview.c` and `preview/render-previews.sh`, `preview/ppm2png.py`: host preview.
+- `src/preview.c` (`preview/ppm2png.py` converts its PPM output): host preview.
 - `build.sh`: generates the three font headers and `icons.h`, links `story.c`,
   `render.c`, `-lm`. The .deb build itself was **not** run.
 
