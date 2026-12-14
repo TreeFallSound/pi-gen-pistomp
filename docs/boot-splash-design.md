@@ -1,8 +1,7 @@
 # Boot splash: the boot story on the LCD
 
-Status: proposal with a working implementation in `debpkgs/lcd-splash/`. No unit
-file outside `debpkgs/lcd-splash` is changed. The unit changes are listed in
-"Proposed unit changes". Previews of every screen are in `docs/boot-splash-previews/`.
+Status: implemented in `debpkgs/lcd-splash/`, with the unit changes in section 6
+made. Previews of every screen are in `docs/boot-splash-previews/`.
 
 Evidence labels used below: **[code]** read in code, **[host]** tested on the Mac,
 **[pedal]** tested on the pi-Stomp (Pi 5) without the LCD, **[inferred]** not tested.
@@ -215,9 +214,17 @@ message. An unknown image is painted as 1.0 did. So the new package alone fixes 
 (a): the first frame says "Initializing audio card" with the card icon. It does not
 animate until the daemon is enabled.
 
-## 6. Proposed unit changes (not made)
+## 6. Unit changes
 
-Ship together; the daemon must not run before step 2 is in place (see section 7).
+All of these are made. They ship together: the daemon must not run before the
+`handoff` in change 2 exists (see section 7).
+
+The splash verbs (`daemon`, `stage`, `screen`, `handoff`, `exited`) arrived in
+lcd-splash 1.0-22. A production image built before that package is promoted still
+installs 1.0-21, which knows only the image form and exits non-zero on anything
+else. Every stage2 command therefore falls back to its 1.0 image (`|| exec …`), so
+such an image shows a splash rather than a black panel; the packaged units are
+harmless on 1.0-21 because they post events that nothing reads.
 
 1. `stage2/05-pistomp/files/services/pistomp-lcd-splash.service`:
    ```
@@ -231,27 +238,34 @@ Ship together; the daemon must not run before step 2 is in place (see section 7)
    [Service]
    Type=exec
    Nice=5
-   ExecStart=/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then exec /usr/bin/lcd-splash daemon fs; else exec /usr/bin/lcd-splash daemon card; fi'
+   ExecStart=-/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then first=fs; else first=card; fi; /usr/bin/lcd-splash daemon "$first" || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-start.rgb565 "Starting..."'
+   Restart=no
    ```
+   The `|| exec` is the 1.0-21 fallback from the note above.
    Do **not** add `Conflicts=` against pi-stomp or recovery here: those units are in
    the same boot transaction, and a conflict in one transaction can drop a job.
 2. `pistomp-recovery.service` (pistomp-recovery package):
    `ExecStartPre=-+/usr/bin/lcd-splash handoff`.
 3. `mod-ala-pi-stomp.service`: `ExecStartPre=-/usr/bin/lcd-splash stage app` and
-   `ExecStartPre=-/usr/bin/lcd-splash handoff` (the 1.0 line already does both).
+   `ExecStartPre=-/usr/bin/lcd-splash handoff`. pi-stomp paints the panel itself, so
+   the daemon must be gone before it starts; production posts these 16 ms apart.
 4. `jack.service`: run the backend prep (USB wait) **before** the stage line, so the
-   wait belongs to the card stage; then
+   wait belongs to the card stage. The prep script (`jack-prep`) lives in
+   `feat/usb-audio-fallback`, not on this branch, so the line is `-` prefixed:
+   `ExecStartPre=-+/usr/lib/pistomp/jack-prep`; then
    `ExecStartPre=-+/usr/bin/lcd-splash stage engine` and
-   `ExecStopPost=-+/usr/bin/lcd-splash exited engine`. The prep script calls
-   `lcd-splash wait card "$CARD_NAME"` only when the card is absent at the first look,
-   and `lcd-splash fallback card "$CARD_NAME"` when it falls back.
+   `ExecStopPost=-+/usr/bin/lcd-splash exited engine`. **Still to do on
+   `feat/usb-audio-fallback`:** `jack-prep` should call
+   `lcd-splash wait card "$CARD_NAME"` when the card is absent at the first look, and
+   `lcd-splash fallback card "$CARD_NAME"` when it falls back. Nothing posts those
+   two events today, so the card stage simply runs long.
 5. `mod-host.service`: put `wait-for-jack.sh` **before** the splash line, so the JACK
    start time shows on the engine stage, not on the plugin host:
    `ExecStartPre=/usr/local/bin/wait-for-jack.sh`, then
    `ExecStartPre=-/usr/bin/lcd-splash stage plugins`, and
-   `ExecStopPost=-/usr/bin/lcd-splash exited plugins`. On its timeout,
+   `ExecStopPost=-+/usr/bin/lcd-splash exited plugins`. On its timeout,
    `wait-for-jack.sh` should call `lcd-splash fail engine "not ready after 30s"`.
-6. `mod-ui.service`: `stage webui`, `ExecStopPost=-/usr/bin/lcd-splash exited webui`.
+6. `mod-ui.service`: `stage webui`, `ExecStopPost=-+/usr/bin/lcd-splash exited webui`.
 7. `pistomp-pcm-check.service`: `ExecStartPre=-/usr/bin/lcd-splash stage card`
    (optional: the daemon starts on `card`).
 8. `pistomp-fatal.service`: `lcd-splash screen fatal "$msg"`. `lcd-shutdown`,

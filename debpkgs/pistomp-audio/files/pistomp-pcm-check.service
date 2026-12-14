@@ -7,6 +7,7 @@ Before=pistomp-audio-irq.service jack.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+ExecStartPre=-/usr/bin/lcd-splash stage card
 ExecStart=/usr/lib/pistomp/pistomp-pcm-check.py
 # Failure here isn't fatal; the boot continues
 

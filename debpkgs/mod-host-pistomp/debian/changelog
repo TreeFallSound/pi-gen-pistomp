@@ -1,3 +1,9 @@
+mod-host-pistomp (0.10.6-9) trixie; urgency=medium
+
+  * Boot splash: wait for JACK before posting the plugin-host stage; post exited on stop.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
 mod-host-pistomp (0.10.6-8) trixie; urgency=medium
 
   * Set MOD_USER_FILES_DIR in mod-host.service so LV2 plugins that write recordings (brummer Record-Mono/Mini, Neural Record) land in /home/pistomp/data/user-files/Audio Recordings instead of their hardcoded /data/user-files fallback. Fixes TreeFallSound/pi-stomp#267.

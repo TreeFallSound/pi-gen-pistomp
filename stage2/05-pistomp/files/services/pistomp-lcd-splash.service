@@ -1,19 +1,34 @@
 [Unit]
-Description=piStomp LCD boot splash
+Description=piStomp LCD boot splash daemon
+# Owns the panel for the length of the boot: it folds /run/lcd-splash/events and
+# repaints what changed. Units post one line each; none of them touch the SPI bus.
 DefaultDependencies=no
 After=dev-spidev0.0.device
 Requires=dev-spidev0.0.device
 After=boot-firmware.mount
 Before=sysinit.target
+Conflicts=shutdown.target
+Before=shutdown.target
 
 [Service]
-Type=oneshot
+Type=exec
+# Not SCHED_IDLE: under a busy boot a frozen bar looks like a hang.
+Nice=5
+# `daemon` arrived in lcd-splash 1.0-22. A device can be carrying 1.0-21, which only
+# knows the image form: then `daemon` exits non-zero and the fallback paints the
+# 1.0 start image, so an image built before that package was promoted still shows
+# a splash instead of a black panel for the whole boot. The `-` keeps the unit from
+# failing the boot in either case.
+#
 # First boot shows the four-step first-boot row, not the five-step normal-boot
 # row, so the very first frame already matches what firstboot.sh draws next
 # instead of flashing the wrong icon set for a few seconds. firstboot.sh renames
 # firstboot.sh -> firstboot.done once it has run, so the marker is self-clearing.
-ExecStart=-/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-expandfs.rgb565 "Starting..."; else exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-start.rgb565 "Starting..."; fi'
-RemainAfterExit=yes
+ExecStart=-/bin/sh -c 'if [ -e /boot/firmware/firstboot.sh ]; then first=fs; else first=card; fi; /usr/bin/lcd-splash daemon "$first" || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-start.rgb565 "Starting..."'
+# Exits on its own at a final screen, on SIGTERM, or after 15 minutes. It leaves
+# the last frame on the panel, so the next owner adopts it without a flash.
+Restart=no
+TimeoutStopSec=5
 
 [Install]
 WantedBy=sysinit.target

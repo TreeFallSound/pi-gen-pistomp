@@ -1,3 +1,9 @@
+pi-stomp (3.4.0-1) trixie; urgency=medium
+
+  * Boot splash: post the app stage and hand the panel over instead of painting an image.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
 pi-stomp (3.4.0-0) trixie; urgency=medium
 
   * 3.4.0: the metronome and the Bluetooth menu.

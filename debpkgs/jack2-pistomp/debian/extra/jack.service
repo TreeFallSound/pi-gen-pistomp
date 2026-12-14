@@ -10,7 +10,13 @@ Environment=JACK_PROMISCUOUS_SERVER=jack
 LimitRTPRIO=infinity
 LimitMEMLOCK=infinity
 AmbientCapabilities=CAP_SYS_NICE CAP_IPC_LOCK
-ExecStartPre=-+/usr/bin/lcd-splash /usr/share/pistomp/splash/splash-jack.rgb565 "Loading audio engine"
+# Run the backend chooser when it is installed. It ships in feat/usb-audio-fallback
+# rather than here, and `-` keeps this unit valid on a device without it. It must
+# stay ABOVE the splash line: its wait for an absent USB interface is the audio
+# card's wait, and must be charged to the card stage, not to the engine.
+ExecStartPre=-+/usr/lib/pistomp/jack-prep
+ExecStartPre=-+/usr/bin/lcd-splash stage engine
+ExecStopPost=-+/usr/bin/lcd-splash exited engine
 ExecStart=/usr/lib/pistomp/jackdrc
 User=jack
 Group=jack

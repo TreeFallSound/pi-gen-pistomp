@@ -6,10 +6,8 @@ Before=systemd-reboot.service
 
 [Service]
 Type=oneshot
-# The first-boot reboot keeps the first-boot artwork so the icon row doesn't
-# switch to the normal-boot set for the last frame before the reboot.
-# firstboot.sh drops the marker in /run (tmpfs) just before rebooting.
-ExecStart=-/bin/sh -c 'if [ -e /run/pistomp-firstboot-reboot ]; then exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-reboot.rgb565 "Rebooting..."; else exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "Rebooting..."; fi'
+# `screen` arrived in lcd-splash 1.0-22; see lcd-shutdown.service.
+ExecStart=-/bin/sh -c '/usr/bin/lcd-splash screen reboot || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "Rebooting..."'
 
 [Install]
 WantedBy=reboot.target

@@ -1,3 +1,9 @@
+pistomp-recovery (0.1.0-36) trixie; urgency=medium
+
+  * Boot splash: hand the panel over before claiming it.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:45 +0000
+
 pistomp-recovery (0.1.0-35) trixie; urgency=medium
 
   * Adopt the lcd-splash panel on pi-Stomp Core instead of resetting it, so

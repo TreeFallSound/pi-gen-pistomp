@@ -1,3 +1,9 @@
+jack2-pistomp (1.9.22-9) trixie; urgency=medium
+
+  * Boot splash: post the engine stage from this unit instead of a 1.0 splash image.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
 jack2-pistomp (1.9.22-8) trixie; urgency=medium
 
   * Ship wait-for-jack.sh; bound each jack_lsp probe with timeout(1)

@@ -12,4 +12,9 @@ After=dev-spidev0.0.device
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/sh -c 'msg="$(cat /run/pistomp-fatal.msg 2>/dev/null || echo "Fatal boot error")"; exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "$msg"'
+# The daemon is still alive if the isolate did not reach it, so hand the panel
+# over first; then paint the fatal frame, which stops the boot clock.
+ExecStartPre=-/usr/bin/lcd-splash handoff
+# `screen` and `handoff` arrived in lcd-splash 1.0-22; 1.0-21 only knows the image
+# form, which maps any other caption to the fatal frame itself.
+ExecStart=-/bin/sh -c 'msg="$(cat /run/pistomp-fatal.msg 2>/dev/null || echo "Fatal boot error")"; /usr/bin/lcd-splash screen fatal "$msg" || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "$msg"'

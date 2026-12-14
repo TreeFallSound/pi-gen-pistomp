@@ -6,7 +6,9 @@ Before=systemd-poweroff.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "Shutting down..."
+# `screen` arrived in lcd-splash 1.0-22. A device carrying 1.0-21 only knows the
+# image form, so fall back to it rather than showing nothing on a power-off.
+ExecStart=-/bin/sh -c '/usr/bin/lcd-splash screen shutdown || exec /usr/bin/lcd-splash /usr/share/pistomp/splash/splash-shutdown.rgb565 "Shutting down..."'
 
 [Install]
 WantedBy=poweroff.target

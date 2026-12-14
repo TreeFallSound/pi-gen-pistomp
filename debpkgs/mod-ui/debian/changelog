@@ -1,3 +1,9 @@
+mod-ui (3.0-18) trixie; urgency=medium
+
+  * Boot splash: post webui stage and exited events instead of 1.0 images.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
 mod-ui (3.0-17) trixie; urgency=medium
 
   * Fix the build: patch pyvenv.cfg after pip, not before, so pip can import _posixsubprocess.
