@@ -112,6 +112,7 @@ missing=()
 testing_only=()
 declare -A skipped
 behind=()
+constraints=()
 checked=0
 while IFS= read -r control_file; do
     pkg=$(grep '^Package:' "$control_file" | awk '{print $2}')
@@ -148,6 +149,27 @@ while IFS= read -r control_file; do
     if [ "${resolved_ver[$pkg]}" != "$changelog_ver" ]; then
         behind+=("${pkg}: installing ${resolved_ver[$pkg]}, changelog says ${changelog_ver}")
     fi
+
+    # Record version constraints on other packages in this repo. apt in the
+    # chroot can only satisfy them from what the repo (or overrides/) serves, and
+    # a constraint satisfied nowhere fails the whole install 20 minutes in.
+    while read -r dep; do
+        case "$dep" in
+            *'('*')'*)
+                name="${dep%%(*}"
+                name="${name// /}"
+                want="${dep#*(}"; want="${want%%)*}"
+                # ">= 1.2-3" arrives as a bare "1.2-3" when the source line has
+                # no space after the operator. Split on the first whitespace only.
+                op="${want%%[[:space:]]*}"
+                ver="${want#"$op"}"; ver="${ver# }"; ver="${ver// /}"
+                constraints+=("${pkg}|${name}|${op}|${ver}")
+                ;;
+        esac
+    done < <(sed -n '/^Depends:/,/^[A-Z][a-zA-Z-]*:/p' "$control_file" |
+             sed '1s/^Depends://' | sed '/^[A-Z][a-zA-Z-]*:/d' |
+             tr ',' '\n' | sed 's/^ *//;s/ *$//' |
+             grep -v '^$' | grep -v '^\${')
 done < <(find "${ROOT_DIR}/debpkgs" -name control -path "*/debian/control" | sort)
 
 if [ "${#missing[@]}" -gt 0 ]; then
@@ -184,6 +206,33 @@ if [ "${#behind[@]}" -gt 0 ]; then
         echo "  - $b"
     done
     echo ""
+fi
+
+# A constraint the repo cannot satisfy means apt fails the whole transaction
+# inside the chroot. Catch it here, with the package and version named.
+unsatisfied=()
+for c in "${constraints[@]}"; do
+    IFS='|' read -r from dep op ver <<< "$c"
+    have="${resolved_ver[$dep]:-}"
+    [ -n "$have" ] || continue          # not in this repo; apt resolves it upstream
+    [ "$have" = "(unavailable)" ] && continue
+    # No dpkg (macOS): the constraint cannot be evaluated, so say nothing. The
+    # build runs in Debian, where apt enforces it regardless.
+    command -v dpkg >/dev/null 2>&1 || break
+    if ! dpkg --compare-versions "$have" "$op" "$ver" 2>/dev/null; then
+        unsatisfied+=("${from} needs ${dep} (${op} ${ver}), but the image would install ${have}")
+    fi
+done
+if [ "${#unsatisfied[@]}" -gt 0 ]; then
+    echo "ERROR: these dependency constraints cannot be satisfied by the repo:" >&2
+    for u in "${unsatisfied[@]}"; do
+        echo "  - $u" >&2
+    done
+    echo "" >&2
+    echo "Publish the newer package first (merge its PR and let build-<pkg>.yml and" >&2
+    echo "publish-apt-repo.yml run), or build it locally with" >&2
+    echo "./build-package-docker.sh <pkg> so it lands in overrides/." >&2
+    exit 1
 fi
 
 echo "==> Package pre-flight check passed (${checked} packages available)."
