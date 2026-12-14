@@ -50,6 +50,13 @@ Environment=PATCHSTORAGE_PEDALBOARD_TAG_ID=
 Environment=PATCHSTORAGE_AUTH_FILE=/home/pistomp/data/patchstorage-auth.json
 Environment=PATCHSTORAGE_SHARE_CATEGORY_ID=372
 Environment=PATCHSTORAGE_SHARE_DEFAULT_TAGS=pedalboard, pi-stomp
+# Tone3000: upstream's browse/download entry inside the NAM and cabinet/IR file selectors.
+# Offering it needs a publishable key, a redirect_uri registered with TONE3000, and a
+# commercial agreement for a company's hardware; none of those exist yet. With no key the
+# server would already drop the entry, so this is the second lock: it keeps the entry off
+# even after a key is added, until the feature is reviewed and the upstream splash (which
+# still credits MOD and Starless) is rebranded. See TreeFallSound/pi-stomp#264.
+Environment=T3K_ENABLED=0
 
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 ExecStart=/opt/pistomp/venvs/mod-ui/bin/mod-ui
