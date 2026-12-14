@@ -259,18 +259,18 @@ Description: MOD MIDI Merger — merge multiple MIDI inputs into one JACK port
  JACK MIDI output port.
 
 Package: mod-ttymidi
-Version: 1.0-3
+Version: 1.0-4
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
-Installed-Size: 146
+Installed-Size: 151
 Depends: libc6 (>= 2.34), libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125
 Priority: optional
 Section: sound
-Filename: pool/main/m/mod-ttymidi/mod-ttymidi_1.0-3_arm64.deb
-Size: 9388
-SHA256: f1cc109fd77ccc0685cd73f721be573ac10e54ac81355d0bd4c380fbc1d797ee
-SHA1: 96ac2e3ca104b0afbcb3582408db95bfb92a9c54
-MD5sum: cd49e72918b05b3586e6e7b7b35d3264
+Filename: pool/main/m/mod-ttymidi/mod-ttymidi_1.0-4_arm64.deb
+Size: 9816
+SHA256: 3411b7ae90ff38ea3c3f461f34f2ad83cc7b15db37b5bd190ee65a2e5bbf08b5
+SHA1: 2cf728f757ee5f0360800cf776d39c24bb5d9ac4
+MD5sum: d7bd7618ee36b66b5b4f66146ba7309c
 Description: MOD ttymidi — serial MIDI bridge
  A simple serial port to ALSA/JACK MIDI bridge, part of the MOD ecosystem.
 
@@ -293,18 +293,18 @@ Description: MOD Web UI — web-based pedalboard interface for pi-Stomp
  tornado==4.3) and is configured for pi-Stomp.
 
 Package: pi-stomp
-Version: 3.3.3-0
+Version: 3.4.0-0
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
-Installed-Size: 166538
-Depends: python3, lg-pistomp, mod-host-pistomp, mod-ui, mod-midi-merger, mod-ttymidi, amidithru, jack2-pistomp, hylia, sfizz-pistomp, lcd-splash, jack-capture, pistomp-audio (>= 1.1.0-1)
+Installed-Size: 169776
+Depends: python3, lg-pistomp, mod-host-pistomp, mod-ui, mod-midi-merger, mod-ttymidi, amidithru, jack2-pistomp, hylia, sfizz-pistomp, lcd-splash, jack-capture, pistomp-audio (>= 1.1.0-1), pistomp-bluetooth (>= 1.0.0-3)
 Priority: optional
 Section: sound
-Filename: pool/main/p/pi-stomp/pi-stomp_3.3.3-0_arm64.deb
-Size: 33414416
-SHA256: cc96c4f284f7e94e7d307e5c06dd5bfb69304dd738c7445c8b8876884183335d
-SHA1: 80e8548adf320750032e8172297ce72b3c5eb891
-MD5sum: bfca0e828b5355031b16e1f51540b270
+Filename: pool/main/p/pi-stomp/pi-stomp_3.4.0-0_arm64.deb
+Size: 33930052
+SHA256: 50da1da4c6bdbd540ce7154241e0d1940439a3b1f378833e2cc0aa2e121cd7f9
+SHA1: 25449776b91f564acf132ce23dc68258891e6d83
+MD5sum: e4f90380ed515070d15f920eb8c62325
 Description: pi-Stomp application — guitar effects pedalboard software
  The pi-Stomp application code, uv-managed venv, and systemd service.
  Installs to /opt/pistomp/pi-stomp/ with a symlink at
