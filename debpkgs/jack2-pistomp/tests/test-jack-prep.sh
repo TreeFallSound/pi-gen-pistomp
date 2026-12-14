@@ -36,15 +36,21 @@ get() { sed -n "s/^$1=//p" "$R/jack-backend"; }
 flat() { tr '\n' ' ' < "$1" | sed 's/ $//'; }
 
 # The HAT, and device strings that must never fall back or load a module.
-for dev in hw:0 hw:1 hw:UR22C hw:CARD=1 "hw:CARD=a b" hw:CARD=../x; do
+for dev in hw:0 hw:1 hw:CARD=1 hw:1,0 plughw:CARD=UR22C "hw:CARD=a b" hw:CARD=../x; do
     new_case odd "$dev"; prep
     check "[$dev] external" 0 "$(get EXTERNAL)"
     check "[$dev] driver file empty" 0 "$(wc -c < "$R/jack-driver" | tr -d ' ')"
     check "[$dev] no module load" no "$([ -e "$C/modprobe.log" ] && echo yes || echo no)"
 done
 
+# Every spelling of the id names the same external card.
+for dev in hw:CARD=UR22C hw:CARD=UR22C,DEV=0 hw:UR22C hw:UR22C,0; do
+    new_case spelling "$dev"; prep
+    check "[$dev] external card" "1 UR22C loopback" "$(get EXTERNAL) $(get CARD_ID) $(get BACKEND)"
+done
+
 # Present: counts are the largest altset, cached for the next absence.
-new_case present hw:CARD=UR22C,DEV=0; add_card; prep
+new_case present hw:UR22C,0; add_card; prep
 check "present" "alsa 1 UR22C Steinberg UR22C 8 4" \
     "$(get BACKEND) $(get EXTERNAL) $(get CARD_ID) $(get CARD_NAME) $(get CAPTURE) $(get PLAYBACK)"
 check "present cache" "CAPTURE=8 PLAYBACK=4 NAME=Steinberg UR22C" "$(flat "$S/UR22C")"

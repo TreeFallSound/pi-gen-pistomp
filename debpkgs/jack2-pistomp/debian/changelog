@@ -1,7 +1,7 @@
 jack2-pistomp (1.9.22-9~pre1) trixie; urgency=medium
 
-  * Fall back to a loopback card when JACK_DEVICE=hw:CARD=<id> names an
-    interface that is not connected, so the stack still starts and boards
+  * Fall back to a loopback card when JACK_DEVICE=hw:CARD=<id> (or
+    hw:<id>) names an interface that is not connected, so the stack still starts and boards
     can be edited. jack-prep (ExecStartPre) loads snd-aloop with the port
     counts the card had last time, waits up to 8 s for the card on the
     first start after power-on, and writes /run/pistomp/jack-backend for

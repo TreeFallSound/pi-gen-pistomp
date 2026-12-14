@@ -1,11 +1,11 @@
 #!/bin/sh
 # Choose the JACK backend before jackd starts. Runs as root (ExecStartPre=+) to load snd-aloop.
 #
-# JACK_DEVICE=hw:CARD=<id> names an external interface. When that card is absent, jackd runs on
+# JACK_DEVICE=hw:CARD=<id> (or hw:<id>) names an external interface. When that card is absent, jackd runs on
 # a loopback card (snd-aloop) with the port counts the card had last time, so mod-host and
 # mod-ui still start and the player can edit boards. The loopback runs the ALSA driver, which
 # keeps -X seq (system:midi_*, USB-MIDI); the dummy driver has none. Any other JACK_DEVICE
-# (hw:0, hw:1, ...) goes through untouched. Nothing here restarts jackd.
+# (hw:0, hw:1, plughw:..., ...) goes through untouched. Nothing here restarts jackd.
 #
 # Writes, each replaced atomically:
 #   /run/pistomp/jack-backend  KEY=value for pi-stomp: BACKEND (alsa|loopback), EXTERNAL,
@@ -44,9 +44,9 @@ channels() {
 device="${JACK_DEVICE:-hw:0}"
 id=""
 case "$device" in
-    hw:CARD=*) id="${device#hw:CARD=}"; id="${id%%,*}" ;;
+    hw:*) id="${device#hw:}"; id="${id%%,*}"; id="${id#CARD=}" ;;
 esac
-# ALSA ids start with a letter or underscore; hw:CARD=1 is an index.
+# ALSA ids start with a letter or underscore; hw:1 and hw:CARD=1 are indexes.
 case "$id" in
     "" | [!A-Za-z_]* | *[!A-Za-z0-9_]*) id="" ;;
 esac

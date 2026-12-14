@@ -57,12 +57,16 @@ class PcmCheck(unittest.TestCase):
     def test_absent_external_card_does_not_wait_or_fail(self):
         self.card(0, "IQaudIOCODEC", "platform")
         with mock.patch.object(self.m.time, "sleep", side_effect=AssertionError("waited")):
-            self.assertEqual(self.main("hw:CARD=UR22C"), 0)
+            for device in ["hw:CARD=UR22C", "hw:UR22C", "hw:UR22C,0"]:
+                with self.subTest(device=device):
+                    self.assertEqual(self.main(device), 0)
 
     def test_present_usb_card_is_not_probed(self):
         self.card(1, "UR22C", "usb")
         with mock.patch.object(self.m, "probe_pcm", side_effect=AssertionError("probed")):
-            self.assertEqual(self.main("hw:CARD=UR22C"), 0)
+            for device in ["hw:CARD=UR22C", "hw:UR22C"]:
+                with self.subTest(device=device):
+                    self.assertEqual(self.main(device), 0)
 
     def test_platform_card_named_by_id_is_still_checked(self):
         self.card(0, "IQaudIOCODEC", "platform")

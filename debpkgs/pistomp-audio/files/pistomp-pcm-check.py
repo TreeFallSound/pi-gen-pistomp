@@ -94,10 +94,15 @@ def jack_device():
     return m.group(1).strip()
 
 
+def card_spec(device):
+    """Return the card index or id in a JACK device string (hw:0, hw:NAME, hw:CARD=NAME,DEV=0)."""
+    spec = device.split(":", 1)[1] if ":" in device else device
+    return spec.split(",")[0].strip().removeprefix("CARD=")
+
+
 def card_index(device):
     """Turn a JACK device string (hw:0, hw:0,0, hw:NAME, hw:CARD=NAME) into a card index."""
-    spec = device.split(":", 1)[1] if ":" in device else device
-    spec = spec.split(",")[0].strip().removeprefix("CARD=")
+    spec = card_spec(device)
     if spec.isdigit():
         return int(spec)
     # Named card: match against each card's id file.
@@ -198,7 +203,7 @@ def main():
 
     # An external interface: jackdrc waits for it and falls back. A USB card has no
     # platform driver to rebind.
-    if "CARD=" in device:
+    if not card_spec(device).isdigit():
         idx = card_index(device)
         if idx is None or machine_driver(idx) is None:
             return 0
