@@ -86,11 +86,10 @@ them; everything below the label is detail that explains a fault, and the label
 holds still while it appears. The strip sits a quarter of the way down the panel,
 clear of the logo, which is what stops the whole composition reading as top-heavy.
 
-**Services are named only when something breaks.** The advanced line used to show
-`jack.service` on every screen. A player cannot act on a unit name, and it costs a
-row of text on every frame; it now appears with an exit status and a
-`journalctl -u <unit>` hint only when a unit stopped. Likewise a stage shows its
-seconds only while it is still running. A stage that ran past its limit keeps an
+**Services are named only when something breaks.** A unit name is not something a
+player can act on, and it costs a row of text on every frame, so it appears with an
+exit status and a `journalctl -u <unit>` hint only when a unit stopped. Likewise a
+stage shows its seconds only while it is still running. A stage that ran past its limit keeps an
 amber "!" after it finishes, so "that took too long" survives without a number
 printed under every completed icon.
 
@@ -218,16 +217,15 @@ animate until the daemon is enabled.
 All of these are made. They ship together: the daemon must not run before the
 `handoff` in change 2 exists (see section 7).
 
-The splash verbs (`daemon`, `stage`, `screen`, `handoff`, `exited`) arrived in
-lcd-splash 1.0-22. Every package whose unit calls one **depends on
-`lcd-splash (>= 1.0-22~pre1)`**, so an image cannot mix a new unit with a 1.0
-binary: apt fails the transaction instead of the panel silently staying black.
+Every package whose unit calls `daemon`, `stage`, `screen`, `handoff` or `exited`
+**depends on `lcd-splash (>= 1.0-22~pre1)`**, so an image cannot pair a new unit
+with a binary that lacks the verb: apt fails the transaction instead of the panel
+staying black.
 
-That has a consequence for release order: **lcd-splash must be available at that
-version before an image is built from these packages**, or `apt-get install` in
-`02-run.sh` fails the whole transaction. It is in neither apt suite today, so
-until it is published the constraint is satisfied only by `overrides/`:
-`./build-package-docker.sh lcd-splash` (which needs `lg-pistomp` built first).
+`lcd-splash` at that version must be available before an image is built, or
+`apt-get install` in `02-run.sh` fails the whole transaction. Build it into
+`overrides/` with `./build-package-docker.sh lcd-splash` (which needs `lg-pistomp`
+built first).
 
 1. `stage2/05-pistomp/files/services/pistomp-lcd-splash.service`:
    ```
@@ -329,7 +327,7 @@ Rules for 2.0:
   daemon start, wait, fallback, `exited` with failure and with success (ignored),
   restart, legacy `splash-pedalboard` handoff, SIGTERM, final screen after the daemon
   left **[pedal, no panel]**.
-- `src/preview.c` (`preview/ppm2png.py` converts its PPM output): host preview.
+- `src/preview.c`: renders an events file to a PPM on the host.
 - `build.sh`: generates the three font headers and `icons.h`, links `story.c`,
   `render.c`, `-lm`. The .deb build itself was **not** run.
 
