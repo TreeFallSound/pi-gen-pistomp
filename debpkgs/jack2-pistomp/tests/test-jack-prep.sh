@@ -12,7 +12,8 @@ check() { # name expected actual
 # Fresh sandbox: defaults file naming device $2, an empty /proc/asound, a fake modprobe.
 new_case() {
     C="$ROOT/$1"; A="$C/asound"; R="$C/run"; S="$C/state"
-    mkdir -p "$A" "$C/bin"
+    mkdir -p "$A" "$C/bin" "$C/hats"
+    printf 'state.IQaudIOCODEC {\n}\n' > "$C/hats/iqaudiocodec.state"
     printf 'JACK_SAMPLE_RATE="48000"\nJACK_DEVICE="%s"\n' "$2" > "$C/jack"
     printf '#!/bin/sh\necho "$*" >> %s/modprobe.log\n[ "${FAKE_MODPROBE_FAILS:-0}" = 1 ] && exit 1\nmkdir -p %s/card7; ln -sfn card7 %s/Probe\n' \
         "$C" "$A" "$A" > "$C/bin/modprobe"
@@ -29,14 +30,14 @@ add_card() {
 
 prep() {
     PISTOMP_JACK_DEFAULTS="$C/jack" PISTOMP_ASOUND="$A" PISTOMP_RUN_DIR="$R" PISTOMP_STATE_DIR="$S" \
-        PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
+        PISTOMP_HAT_STATES="$C/hats" PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
 }
 
 get() { sed -n "s/^$1=//p" "$R/jack-backend"; }
 flat() { tr '\n' ' ' < "$1" | sed 's/ $//'; }
 
-# The HAT, and device strings that must never fall back or load a module.
-for dev in hw:0 hw:1 hw:CARD=1 hw:1,0 plughw:CARD=UR22C "hw:CARD=a b" hw:CARD=../x; do
+# The HAT (by index or by id), and device strings that must never fall back or load a module.
+for dev in hw:0 hw:1 hw:CARD=1 hw:1,0 plughw:CARD=UR22C hw:IQaudIOCODEC hw:CARD=IQaudIOCODEC,DEV=0 "hw:CARD=a b" hw:CARD=../x; do
     new_case odd "$dev"; prep
     check "[$dev] external" 0 "$(get EXTERNAL)"
     check "[$dev] driver file empty" 0 "$(wc -c < "$R/jack-driver" | tr -d ' ')"

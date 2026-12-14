@@ -19,6 +19,7 @@ RUN="${PISTOMP_RUN_DIR:-/run/pistomp}"
 STATE="${PISTOMP_STATE_DIR:-/var/lib/pistomp-jack}"
 MODPROBE="${PISTOMP_MODPROBE:-modprobe}"
 BOOT_WAIT="${PISTOMP_BOOT_WAIT:-8}"
+HAT_STATES="${PISTOMP_HAT_STATES:-/usr/lib/pistomp/alsa}"
 LOOPBACK=Probe
 
 write_atomic() {
@@ -50,6 +51,9 @@ esac
 case "$id" in
     "" | [!A-Za-z_]* | *[!A-Za-z0-9_]*) id="" ;;
 esac
+# A HAT named by id is still the HAT: recovery repairs it, a loopback would hide it.
+# pistomp-audio ships a state.<id> section for every supported HAT.
+if [ -n "$id" ] && grep -qs "^state\.$id " "$HAT_STATES"/*.state; then id=""; fi
 
 mkdir -p "$RUN"
 first_start=1

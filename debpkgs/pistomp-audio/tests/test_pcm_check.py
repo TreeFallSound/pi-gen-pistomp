@@ -19,12 +19,15 @@ class PcmCheck(unittest.TestCase):
         (tmp / "sound").mkdir()
         (tmp / "platform").mkdir()
         (tmp / "usb").mkdir()
+        (tmp / "hats").mkdir()
+        (tmp / "hats" / "iqaudiocodec.state").write_text("state.IQaudIOCODEC {\n}\n")
         self.tmp = tmp
         for name, value in [
             ("SOUND_CLASS", str(tmp / "sound")),
             ("PLATFORM_DRIVERS", str(tmp / "platform")),
             ("JACK_DEFAULTS", str(tmp / "jack")),
             ("CARD_WAIT_SECONDS", 0),
+            ("HAT_STATES", str(tmp / "hats")),
         ]:
             self.enterContext(mock.patch.object(self.m, name, value))
 
@@ -73,6 +76,10 @@ class PcmCheck(unittest.TestCase):
         with mock.patch.object(self.m, "probe_pcm", return_value="ok") as probe:
             self.assertEqual(self.main("hw:CARD=IQaudIOCODEC"), 0)
         probe.assert_called_once_with(0)
+
+    def test_an_absent_hat_named_by_id_keeps_the_wait_and_the_failure(self):
+        with self.assertRaises(SystemExit):
+            self.main("hw:IQaudIOCODEC")
 
     def test_a_missing_index_card_still_fails(self):
         self.card(0, "IQaudIOCODEC", "platform")

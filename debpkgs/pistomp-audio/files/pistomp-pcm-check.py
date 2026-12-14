@@ -51,11 +51,13 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 DRY = "--dry-run" in sys.argv
 
 JACK_DEFAULTS = "/etc/default/jack"
 DEFAULT_DEVICE = "hw:0"
+HAT_STATES = "/usr/lib/pistomp/alsa"
 SOUND_CLASS = "/sys/class/sound"
 PLATFORM_DRIVERS = "/sys/bus/platform/drivers"
 
@@ -98,6 +100,12 @@ def card_spec(device):
     """Return the card index or id in a JACK device string (hw:0, hw:NAME, hw:CARD=NAME,DEV=0)."""
     spec = device.split(":", 1)[1] if ":" in device else device
     return spec.split(",")[0].strip().removeprefix("CARD=")
+
+
+def names_hat(spec):
+    """True if a card id is a supported HAT: seed.sh ships a state.<id> section for each."""
+    pattern = re.compile(r"^state\.%s " % re.escape(spec), re.M)
+    return any(pattern.search(Path(f).read_text()) for f in glob.glob(HAT_STATES + "/*.state"))
 
 
 def card_index(device):
@@ -203,7 +211,8 @@ def main():
 
     # An external interface: jackdrc waits for it and falls back. A USB card has no
     # platform driver to rebind.
-    if not card_spec(device).isdigit():
+    spec = card_spec(device)
+    if not spec.isdigit() and not names_hat(spec):
         idx = card_index(device)
         if idx is None or machine_driver(idx) is None:
             return 0
