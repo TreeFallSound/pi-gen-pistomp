@@ -1,6 +1,7 @@
 mod-ui (3.0-18) trixie; urgency=medium
 
   * Boot splash: post webui stage and exited events instead of 1.0 images.
+  * Stay starting until the web server answers on port 80, so the splash charges that wait to the web interface stage.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 
