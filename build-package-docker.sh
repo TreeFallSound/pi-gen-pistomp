@@ -81,22 +81,34 @@ ${DOCKER} run --rm ${TTY_FLAG} \
 
         # Install cached debs for build dependencies (mirrors CI build-deb.yml).
         # dpkg -i may fail on conflicts; || true + apt-get -f resolves what it can.
+        # Install every override in one dpkg run. One at a time fails as soon as an
+        # override depends on another that sorts later (jack2-pistomp needs
+        # lcd-splash, which sorts after it), and apt -f cannot help because the
+        # dependency is not in any suite — only in this directory.
+        debs=""
         for deb in /pistomp-overrides/*_arm64.deb; do
             [ -f "$deb" ] || continue
             dep=$(basename "$deb" | sed "s/_.*//")
             [ "$dep" = "'"${PKG}"'" ] && continue
             is_installed "$dep" && continue
-            echo "Installing: $dep"
-            dpkg -i "$deb" 2>/dev/null || true
+            debs="$debs $deb"
+        done
+        if [ -n "$debs" ]; then
+            echo "Installing:$debs"
+            dpkg -i $debs 2>/dev/null || true
             apt-get install -f -y -qq 2>/dev/null || true
-            if ! is_installed "$dep"; then
-                if is_build_dep "$dep"; then
-                    echo "ERROR: build dependency $dep failed to install from $deb" >&2
-                    dpkg -i "$deb" || true
-                    exit 1
-                fi
-                echo "Skipped: $dep (not a build dependency of '"${PKG}"')"
+        fi
+        for deb in /pistomp-overrides/*_arm64.deb; do
+            [ -f "$deb" ] || continue
+            dep=$(basename "$deb" | sed "s/_.*//")
+            [ "$dep" = "'"${PKG}"'" ] && continue
+            is_installed "$dep" && continue
+            if is_build_dep "$dep"; then
+                echo "ERROR: build dependency $dep failed to install from $deb" >&2
+                dpkg -i "$deb" || true
+                exit 1
             fi
+            echo "Skipped: $dep (not a build dependency of '"${PKG}"')"
         done
         exec bash /pistomp/debpkgs/'"${PKG}"'/build.sh
     '
