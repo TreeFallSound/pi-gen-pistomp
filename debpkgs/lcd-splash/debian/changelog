@@ -1,7 +1,6 @@
 lcd-splash (1.0-23~pre5) trixie; urgency=medium
 
   * Daemon: hold the panel's DC and CS lines only while a frame is pushed, and stop when another process holds them. The app no longer needs a handoff before it starts, so the splash animates until the app claims the panel.
-  * Breaks pi-stomp (<< 3.4.1): older pi-Stomp fails on a pin claim that lands mid-frame instead of retrying it.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:49:08 +0000
 
