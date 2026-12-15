@@ -5,10 +5,14 @@
 #   (b) the GitHub Pages apt repo (origin/gh-pages Packages index) — the
 #       stable suite, plus the testing suite when IMG_CHANNEL=testing
 #
-# Testing-suite-only packages are not an error on a stable build: they go to
+# A package the image's suites lack but testing or unstable has (a new package
+# not yet released) is not an error: it goes to
 # deploy/testing-only-packages.txt, which build-docker.sh passes in as
-# SKIP_PACKAGES so 02-run.sh drops them. Available from NEITHER suite is still
-# a hard error (the rpi-preseed landmine) and must not be softened to a skip.
+# SKIP_PACKAGES so 02-run.sh drops them. Available from NO suite is still a hard
+# error (the rpi-preseed landmine) and must not be softened to a skip.
+#
+# No image ships trixie-unstable. It is read only to report where main is
+# ahead of what the image installs.
 #
 # Usage: OVERRIDES_DIR=<path> [IMG_CHANNEL=testing] bash scripts/check-packages.sh
 set -euo pipefail
@@ -36,7 +40,7 @@ done
 #
 # Read the *published CDN* Packages index — the exact same URL and moment-in-time
 # view the chroot's `apt-get update` will later fetch in stage2
-declare -A stable_ver testing_ver
+declare -A stable_ver testing_ver unstable_ver
 
 # Emit "<pkg> <version>" for every package in one suite's index.
 suite_versions() {
@@ -80,6 +84,7 @@ fold_suite() {
 
 fold_suite stable_ver "${APT_REPO_SUITE}"
 fold_suite testing_ver "${APT_REPO_TESTING_SUITE}"
+fold_suite unstable_ver "${APT_REPO_UNSTABLE_SUITE}"
 
 # What apt in the chroot sees: stable always, testing only on a testing build.
 # Where both carry a package the higher version wins (dpkg sorts '~' right;
@@ -140,6 +145,10 @@ while IFS= read -r control_file; do
         testing_only+=("${pkg} (${testing_ver[$pkg]} on ${APT_REPO_TESTING_SUITE} only)")
         skipped["$pkg"]=1
         continue
+    elif [ -n "${unstable_ver[$pkg]:-}" ]; then
+        testing_only+=("${pkg} (${unstable_ver[$pkg]} on ${APT_REPO_UNSTABLE_SUITE} only)")
+        skipped["$pkg"]=1
+        continue
     else
         missing+=("${pkg} (changelog ${changelog_ver}, available nowhere)")
         resolved_ver["$pkg"]="(unavailable)"
@@ -188,9 +197,9 @@ SKIP_FILE="${TESTING_ONLY_FILE:-${ROOT_DIR}/deploy/testing-only-packages.txt}"
 mkdir -p "$(dirname "${SKIP_FILE}")"
 : > "${SKIP_FILE}"
 if [ "${#testing_only[@]}" -gt 0 ]; then
-    echo "NOTE: these packages exist only on the ${APT_REPO_TESTING_SUITE} suite, so this"
-    echo "${IMG_CHANNEL} image will NOT include them. Promote them with"
-    echo "./scripts/bump-version.sh <pkg> \"...\" if they belong in a production image:"
+    echo "NOTE: these packages are not released to this image's suites, so this"
+    echo "${IMG_CHANNEL} image will NOT include them. Release them with"
+    echo "./scripts/bump-version.sh <pkg> \"...\" if they belong in the image:"
     for t in "${testing_only[@]}"; do
         echo "  - $t"
         printf '%s\n' "${t%% *}" >> "${SKIP_FILE}"
@@ -205,6 +214,24 @@ if [ "${#behind[@]}" -gt 0 ]; then
     for b in "${behind[@]}"; do
         echo "  - $b"
     done
+    echo ""
+fi
+
+# Informational: main (trixie-unstable) has changes this image does not carry.
+# Releasing them is a deliberate bump, never a reason to stop the build.
+ahead=()
+if command -v dpkg >/dev/null 2>&1; then
+    for pkg in "${!unstable_ver[@]}"; do
+        have="${resolved_ver[$pkg]:-}"
+        [ -n "$have" ] && [ "$have" != "(unavailable)" ] || continue
+        if dpkg --compare-versions "${unstable_ver[$pkg]}" gt "$have"; then
+            ahead+=("${pkg}: image ${have}, main ${unstable_ver[$pkg]}")
+        fi
+    done
+fi
+if [ "${#ahead[@]}" -gt 0 ]; then
+    echo "NOTE: main has unreleased changes to these packages:"
+    printf '  - %s\n' "${ahead[@]}" | sort
     echo ""
 fi
 
@@ -229,7 +256,7 @@ if [ "${#unsatisfied[@]}" -gt 0 ]; then
         echo "  - $u" >&2
     done
     echo "" >&2
-    echo "Publish the newer package first (merge its PR and let build-<pkg>.yml and" >&2
+    echo "Publish the newer package first (merge its PR and let packages.yml and" >&2
     echo "publish-apt-repo.yml run), or build it locally with" >&2
     echo "./build-package-docker.sh <pkg> so it lands in overrides/." >&2
     exit 1

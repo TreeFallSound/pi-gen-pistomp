@@ -12,7 +12,6 @@ UPSTREAM_DIR="${WORKDIR}/Bass-Cabinets-src"
 cache_check
 
 sync_upstream "${VEJA_BASS_CAB_REPO}" "${VEJA_BASS_CAB_REF}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"

@@ -14,7 +14,6 @@ cache_check
 
 # Clone source to a sibling directory so debian/rules can find it
 sync_upstream "${PISTOMP_REPO}" "${PISTOMP_BRANCH}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 # Record git metadata so the postinst can `git init` a local repo on the
 # device and scripts/expand-git.sh can later fetch full history. These

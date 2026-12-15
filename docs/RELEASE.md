@@ -61,21 +61,25 @@ changing what is in the rootfs. A **testing** image is the one that pulls in
 `~` pre-release packages, and a device flashed from it keeps following
 `trixie-testing` over OTA.
 
-Before tagging, **wait for all `build-<pkg>.yml` and `publish-apt-repo.yml`
-runs from your last merge to `main` to finish** — the image build installs
-`.deb`s from the live `gh-pages` apt repo, so any package published by a
-recent merge must already be in the apt index when the image build runs.
-The staleness gate (`check-upstream-staleness.sh`) only verifies that GitHub
-Releases exist with current `.built-sha` sidecars; the image's actual
-`apt-get install` reads the apt index, not GitHub Releases.
+Before tagging, **wait for the `packages` run from your last merge to `main`
+to finish** — the image build installs `.deb`s from the live `gh-pages` apt
+repo, so any package released by a recent merge must already be in the apt
+index when the image build runs.
+
+The image build no longer fails when upstream has moved past a release.
+`main` is normally ahead of stable — that is `trixie-unstable` — and releasing
+is a deliberate changelog bump. `check-packages.sh` lists the packages where
+`main` is ahead of what the image installs, so you see the gap before
+shipping.
 
 ### Pre-merge PR check
 
 `validate-packages.yml` runs `scripts/validate-packages.sh` on every PR
-and is meant to be a required status check on `main`. It catches four
-landmines (missing workflow for an installed package, unbumped changelog,
-new package without workflow, stale workflow `paths:` typo) *before* merge
-rather than at image build time.
+and is meant to be a required status check on `main`. It catches, before
+merge, an installed package nothing builds, a changelog version that goes
+backwards, an unbumped kernel, a `Version:` in `debian/control`, and a
+package whose inputs `scripts/channels.py` cannot hash. The list is at the
+top of the script.
 
 ### Manual dispatch (no release)
 
@@ -150,7 +154,7 @@ git checkout main
 
 | Workflow | Trigger | Produces |
 |---|---|---|
-| `build-<pkg>.yml` | push to `main` changing `debpkgs/<pkg>/**` | `.deb` GitHub Release (prerelease if version has `~`) |
-| `publish-apt-repo.yml` | any release published (and explicit dispatch from `build-deb.yml`) | apt index on `gh-pages` (trixie + trixie-testing) |
+| `packages.yml` | push to `main`, nightly, PRs (build only) | `.deb` GitHub Releases for changelog bumps (prerelease if version has `~`); `trixie-unstable` snapshots of everything else that changed |
+| `publish-apt-repo.yml` | called by `packages.yml`, or manual dispatch | apt index on `gh-pages` (trixie, trixie-testing, trixie-unstable) |
 | `build-image.yml` | `git push origin release/<version>` or manual dispatch | `.img.xz` + Imager manifest + (if tag) GitHub Release |
 | `validate-packages.yml` | `pull_request` | PR status check (add to required checks after first run reveals the exact name — see workflow comment) |

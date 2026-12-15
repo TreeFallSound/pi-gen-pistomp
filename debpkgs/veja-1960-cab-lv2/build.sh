@@ -12,7 +12,6 @@ UPSTREAM_DIR="${WORKDIR}/Marshall-1960-src"
 cache_check
 
 sync_upstream "${VEJA_1960_CAB_REPO}" "${VEJA_1960_CAB_REF}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"

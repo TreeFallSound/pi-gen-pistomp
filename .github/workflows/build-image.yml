@@ -78,15 +78,6 @@ jobs:
         echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
         echo "Image version: ${VERSION} (track: ${TRACK}, apt channel: ${CHANNEL})"
 
-    # Gate: the image installs custom packages from the published apt repo, so a
-    # package whose upstream has moved past its last release would silently ship
-    # stale. Fail the build (exit 2) until the missing .deb release is cut.
-    # WARN states (no release / no sidecar yet) are non-fatal and pass through.
-    - name: Staleness gate (fail on STALE)
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: ./scripts/check-upstream-staleness.sh
-
     # fail fast on a missing kernel release
     - name: Kernel release pre-flight
       env:
@@ -204,6 +195,12 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/release/')
     needs: [build, release]
     runs-on: ubuntu-latest
+    # publish-apt-repo.yml force-pushes gh-pages as a single commit, carrying
+    # imager/ forward from the tip it read; sharing its group keeps this push
+    # from landing in between and being dropped.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -248,20 +245,5 @@ jobs:
             echo "No changes to gh-pages."
           else
             git commit -m "deploy imager manifest for ${IMG_VERSION} → ${TRACK} [skip ci]"
-            # publish-apt-repo.yml (triggered by the release job) also pushes
-            # gh-pages, so a plain push can be rejected non-fast-forward. Retry
-            # on top of whatever landed meanwhile. The commit must exist before
-            # rebasing — `git pull --rebase` aborts outright on a dirty index
-            # ("cannot pull with rebase: Your index contains uncommitted
-            # changes"), which is why the commit comes first.
-            for attempt in 1 2 3; do
-              if git push origin HEAD:gh-pages; then
-                exit 0
-              fi
-              echo "push rejected (attempt ${attempt}); rebasing onto origin/gh-pages"
-              git fetch origin gh-pages
-              git rebase origin/gh-pages || { git rebase --abort || true; exit 1; }
-            done
-            echo "::error::could not push manifest to gh-pages after 3 attempts"
-            exit 1
+            git push origin HEAD:gh-pages
           fi

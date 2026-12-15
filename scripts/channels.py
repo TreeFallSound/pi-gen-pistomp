@@ -1,0 +1,530 @@
+#!/usr/bin/env python3
+"""Input hashes, build plans and suite contents for the three apt channels.
+
+  trixie           stable    changelog bumps with a plain version
+  trixie-testing   testing   changelog bumps with a '~' version
+  trixie-unstable  unstable  main HEAD, rebuilt whenever a package's inputs change
+
+Subcommands:
+  inputs   [--offline] [pkg...]       print each package's input record and hash
+  plan     --stamp YYYYMMDDHHMM       decide release / snapshot / skip per package
+  select                              pick the .debs each suite serves
+  report                              markdown for the "awaiting promotion" issue
+  vercmp   A B                        compare two Debian versions (-1, 0, 1)
+
+Stdlib only, so it runs on a bare runner and on macOS.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_REPO = "TreeFallSound/pi-gen-pistomp"
+UNSTABLE_TAG = "unstable"
+SUITES = {"stable": "trixie", "testing": "trixie-testing", "unstable": "trixie-unstable"}
+MAX_LAYERS = 2
+
+
+# --- Debian version comparison (dpkg's verrevcmp) ---------------------------
+
+
+def _order(c: str) -> int:
+    if c == "~":
+        return -1
+    if c.isdigit():
+        return 0
+    if c.isalpha():
+        return ord(c)
+    return ord(c) + 256
+
+
+def _verrevcmp(a: str, b: str) -> int:
+    i = j = 0
+    while i < len(a) or j < len(b):
+        while (i < len(a) and not a[i].isdigit()) or (j < len(b) and not b[j].isdigit()):
+            ac = _order(a[i]) if i < len(a) else 0
+            bc = _order(b[j]) if j < len(b) else 0
+            if ac != bc:
+                return ac - bc
+            i += 1
+            j += 1
+        while i < len(a) and a[i] == "0":
+            i += 1
+        while j < len(b) and b[j] == "0":
+            j += 1
+        first_diff = 0
+        while i < len(a) and a[i].isdigit() and j < len(b) and b[j].isdigit():
+            if not first_diff:
+                first_diff = ord(a[i]) - ord(b[j])
+            i += 1
+            j += 1
+        if i < len(a) and a[i].isdigit():
+            return 1
+        if j < len(b) and b[j].isdigit():
+            return -1
+        if first_diff:
+            return first_diff
+    return 0
+
+
+def _split(v: str) -> tuple[int, str, str]:
+    epoch = 0
+    if ":" in v:
+        e, v = v.split(":", 1)
+        epoch = int(e)
+    upstream, _, revision = v.rpartition("-")
+    if not upstream:
+        upstream, revision = revision, ""
+    return epoch, upstream, revision
+
+
+def vercmp(a: str, b: str) -> int:
+    ea, ua, ra = _split(a)
+    eb, ub, rb = _split(b)
+    if ea != eb:
+        return -1 if ea < eb else 1
+    for x, y in ((ua, ub), (ra, rb)):
+        r = _verrevcmp(x, y)
+        if r:
+            return -1 if r < 0 else 1
+    return 0
+
+
+def vmax(versions):
+    best = None
+    for v in versions:
+        if v is not None and (best is None or vercmp(v, best) > 0):
+            best = v
+    return best
+
+
+# --- Reading the repo at a revision -----------------------------------------
+
+
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout
+
+
+def show(rev: str, path: str) -> str | None:
+    try:
+        return git("show", f"{rev}:{path}")
+    except subprocess.CalledProcessError:
+        return None
+
+
+def object_id(rev: str, path: str) -> str:
+    return git("rev-parse", f"{rev}:{path}").strip()
+
+
+def config_values(rev: str) -> dict[str, str]:
+    text = show(rev, "config.sh") or ""
+    names = sorted(set(re.findall(r"^\s*([A-Z][A-Z0-9_]*)=", text, re.M)))
+    with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as f:
+        f.write(text)
+        path = f.name
+    try:
+        out = subprocess.run(
+            ["bash", "-c", 'source "$1"; shift; for n; do printf "%s=%s\\0" "$n" "${!n}"; done', "_", path, *names],
+            check=True, capture_output=True, text=True, env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+        ).stdout
+    finally:
+        os.unlink(path)
+    return dict(item.split("=", 1) for item in out.split("\0") if item)
+
+
+def control_paragraphs(text: str) -> list[dict[str, str]]:
+    paras, cur, key = [], {}, None
+    for line in text.splitlines():
+        if not line.strip():
+            if cur:
+                paras.append(cur)
+            cur, key = {}, None
+        elif line[0] in " \t" and key:
+            cur[key] += " " + line.strip()
+        elif ":" in line:
+            key, val = line.split(":", 1)
+            cur[key] = val.strip()
+    if cur:
+        paras.append(cur)
+    return paras
+
+
+def dep_names(field_value: str) -> set[str]:
+    names = set()
+    for clause in field_value.split(","):
+        for alt in clause.split("|"):
+            name = re.sub(r"[\(\[<].*", "", alt).strip().split(":")[0]
+            if name and not name.startswith("$"):
+                names.add(name)
+    return names
+
+
+def changelog_version(text: str) -> str:
+    m = re.match(r"^\S+ \(([^)]+)\)", text)
+    if not m:
+        raise SystemExit("unparseable debian/changelog first line")
+    return m.group(1)
+
+
+@dataclass
+class Package:
+    name: str
+    version: str
+    binaries: set[str]
+    build_deps: set[str]
+    config_refs: list[str]
+    repo_var: str | None
+    ref_var: str | None
+    record: dict = field(default_factory=dict)
+    hash: str = ""
+    layer: int = 0
+
+
+def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
+    listing = git("ls-tree", "-r", "--name-only", rev, "debpkgs/")
+    dirs = sorted({p.split("/")[1] for p in listing.splitlines() if p.count("/") == 2 and p.endswith("/build.sh")})
+    config = config_values(rev)
+    pkgs = {}
+    for d in dirs:
+        control = show(rev, f"debpkgs/{d}/debian/control") or ""
+        paras = control_paragraphs(control)
+        binaries = {p["Package"] for p in paras if "Package" in p}
+        bdeps = set()
+        for p in paras:
+            for k in ("Build-Depends", "Build-Depends-Arch", "Build-Depends-Indep"):
+                if k in p:
+                    bdeps |= dep_names(p[k])
+        try:
+            words = git("grep", "-I", "-h", "-o", "-E", r"[A-Z][A-Z0-9_]+", rev, "--", f"debpkgs/{d}")
+        except subprocess.CalledProcessError:
+            words = ""
+        refs = sorted({w.split(":")[-1] for w in words.split()} & config.keys())
+        repo_vars = [v for v in refs if v.endswith("_REPO")]
+        ref_vars = [v for v in refs if re.search(r"_(REF|BRANCH|TAG)$", v)]
+        if len(repo_vars) > 1 or len(ref_vars) > 1 or bool(repo_vars) != bool(ref_vars):
+            raise SystemExit(f"{d}: expected one *_REPO and one *_REF/_BRANCH/_TAG, found {repo_vars + ref_vars}")
+        pkgs[d] = Package(
+            name=d,
+            version=changelog_version(show(rev, f"debpkgs/{d}/debian/changelog") or ""),
+            binaries=binaries,
+            build_deps=bdeps,
+            config_refs=refs,
+            repo_var=repo_vars[0] if repo_vars else None,
+            ref_var=ref_vars[0] if ref_vars else None,
+        )
+    by_binary = {b: p.name for p in pkgs.values() for b in p.binaries}
+    for p in pkgs.values():
+        p.build_deps = {by_binary[b] for b in p.build_deps if b in by_binary} - {p.name}
+    return pkgs, config
+
+
+def resolve_ref(repo: str, ref: str) -> tuple[str, str]:
+    if re.fullmatch(r"[0-9a-f]{40}", ref):
+        return ref, "commit"
+    refs = {}
+    for line in git("ls-remote", repo, ref).splitlines():
+        sha, name = line.split("\t")
+        refs[name] = sha
+    for name, kind in ((f"refs/heads/{ref}", "branch"), (f"refs/tags/{ref}^{{}}", "tag"), (f"refs/tags/{ref}", "tag")):
+        if name in refs:
+            return refs[name], kind
+    raise SystemExit(f"could not resolve {ref} on {repo}")
+
+
+def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Package]:
+    pkgs, config = load_packages(rev)
+    build_common = object_id(rev, "scripts/build-common.sh")
+    done: dict[str, str] = {}
+
+    def visit(name: str, stack: tuple[str, ...]) -> str:
+        if name in done:
+            return done[name]
+        if name in stack:
+            raise SystemExit(f"build-dependency cycle: {' -> '.join(stack + (name,))}")
+        p = pkgs[name]
+        deps = {d: visit(d, stack + (name,)) for d in sorted(p.build_deps)}
+        p.layer = 1 + max((pkgs[d].layer for d in deps), default=-1)
+        upstream = None
+        if p.repo_var:
+            repo, ref = config[p.repo_var], config[p.ref_var]
+            sha, kind = (None, None) if offline else resolve_ref(repo, ref)
+            upstream = {"repo": repo, "ref": ref, "sha": sha, "kind": kind}
+        p.record = {
+            "tree": object_id(rev, f"debpkgs/{name}"),
+            "build_common": build_common,
+            "config": {k: config[k] for k in p.config_refs},
+            "upstream": upstream,
+            "build_deps": deps,
+        }
+        blob = json.dumps(p.record, sort_keys=True, separators=(",", ":")).encode()
+        p.hash = hashlib.sha256(blob).hexdigest()[:16]
+        done[name] = p.hash
+        return p.hash
+
+    for name in pkgs:
+        visit(name, ())
+    deepest = max((p.layer for p in pkgs.values()), default=0)
+    if deepest >= MAX_LAYERS:
+        raise SystemExit(f"build-dependency chain is {deepest + 1} deep; packages.yml builds {MAX_LAYERS} layers")
+    return pkgs
+
+
+# --- GitHub state -----------------------------------------------------------
+
+
+def _get(url: str, token: str | None):
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+    if token:
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def fetch_releases(repo: str, token: str | None) -> list[dict]:
+    out, page = [], 1
+    while True:
+        batch = _get(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}", token)
+        if not batch:
+            return out
+        out.extend(batch)
+        page += 1
+
+
+def asset(release: dict | None, name: str) -> dict | None:
+    for a in (release or {}).get("assets", []):
+        if a["name"] == name:
+            return a
+    return None
+
+
+def fetch_inputs(release: dict | None, pkg: str, token: str | None) -> dict | None:
+    a = asset(release, f"{pkg}.inputs.json")
+    if not a:
+        return None
+    req = urllib.request.Request(a["url"], headers={"Accept": "application/octet-stream"})
+    if token:
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def deb_asset(release: dict | None, pkg: str) -> dict | None:
+    for a in (release or {}).get("assets", []):
+        if a["name"].startswith(f"{pkg}_") and a["name"].endswith(".deb"):
+            return a
+    return None
+
+
+def tag_for(pkg: str, version: str) -> str:
+    return f"debpkg/{pkg}/{version.replace('~', '_')}"
+
+
+@dataclass
+class Releases:
+    by_tag: dict[str, dict]
+    unstable: dict | None
+
+    def versions(self, pkg: str, prerelease: bool) -> list[tuple[str, dict]]:
+        prefix = f"debpkg/{pkg}/"
+        return [
+            (r["tag_name"][len(prefix):].replace("_", "~"), r)
+            for r in self.by_tag.values()
+            if r["tag_name"].startswith(prefix) and bool(r["prerelease"]) == prerelease and not r["draft"]
+        ]
+
+
+def load_releases(repo: str, token: str | None) -> Releases:
+    rels = fetch_releases(repo, token)
+    return Releases(
+        by_tag={r["tag_name"]: r for r in rels if r["tag_name"].startswith("debpkg/")},
+        unstable=next((r for r in rels if r["tag_name"] == UNSTABLE_TAG), None),
+    )
+
+
+def provenance(p: Package, kind: str, version: str) -> dict:
+    return {
+        "package": p.name,
+        "version": version,
+        "kind": kind,
+        "hash": p.hash,
+        "base_version": p.version,
+        "inputs": p.record,
+    }
+
+
+# --- plan -------------------------------------------------------------------
+
+
+def plan(pkgs: dict[str, Package], rels: Releases, stamp: str, token: str | None) -> dict:
+    builds, keep, drop = [], [], []
+    for name in sorted(pkgs):
+        p = pkgs[name]
+        release = rels.by_tag.get(tag_for(name, p.version))
+        snap = fetch_inputs(rels.unstable, name, token)
+        if release is None:
+            kind, version = "release", p.version
+        else:
+            released = fetch_inputs(release, name, token)
+            if released and released["hash"] == p.hash:
+                if snap:
+                    drop.append(name)
+                continue
+            if snap and snap["hash"] == p.hash and snap["base_version"] == p.version:
+                keep.append(name)
+                continue
+            kind, version = "snapshot", f"{p.version}+snap{stamp}"
+        builds.append(
+            {
+                "pkg": name,
+                "kind": kind,
+                "version": version,
+                "channel": "unstable" if kind == "snapshot" else ("testing" if "~" in version else "stable"),
+                "layer": p.layer,
+                "hash": p.hash,
+                # Only a branch can move between this plan and the build's fetch.
+                # Tags and commits are fetched by name, which keeps the tags
+                # sfizz's `git describe` needs.
+                "upstream_pin": upstream["sha"] if (upstream := p.record["upstream"] or {}).get("kind") == "branch" else "",
+                "provenance": json.dumps(provenance(p, kind, version), sort_keys=True),
+            }
+        )
+    current = {a["name"].split(".inputs.json")[0] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
+    drop += sorted(current - set(pkgs))
+    return {"stamp": stamp, "builds": builds, "keep": keep, "drop": sorted(set(drop))}
+
+
+# --- select -----------------------------------------------------------------
+
+
+def select(rels: Releases, token: str | None) -> dict:
+    names = set()
+    for tag in rels.by_tag:
+        names.add(tag.split("/")[1])
+    for a in (rels.unstable or {}).get("assets", []):
+        if a["name"].endswith(".inputs.json"):
+            names.add(a["name"][: -len(".inputs.json")])
+    chosen = {s: [] for s in SUITES}
+    pruned = []
+    for name in sorted(names):
+        stable = max(rels.versions(name, False), key=lambda vr: _Key(vr[0]), default=None)
+        testing = max(rels.versions(name, True), key=lambda vr: _Key(vr[0]), default=None)
+        floor = stable[0] if stable else None
+        if stable:
+            chosen["stable"].append((name, stable[0], deb_asset(stable[1], name)))
+        if testing:
+            if floor and vercmp(testing[0], floor) <= 0:
+                pruned.append(f"{name} {testing[0]} (testing, not above stable {floor})")
+            else:
+                chosen["testing"].append((name, testing[0], deb_asset(testing[1], name)))
+                floor = testing[0]
+        snap = fetch_inputs(rels.unstable, name, token)
+        if snap:
+            if floor and vercmp(snap["version"], floor) <= 0:
+                pruned.append(f"{name} {snap['version']} (unstable, not above {floor})")
+            else:
+                chosen["unstable"].append((name, snap["version"], deb_asset(rels.unstable, name)))
+    out = {"suites": {}, "pruned": pruned, "missing": []}
+    for suite, items in chosen.items():
+        out["suites"][SUITES[suite]] = []
+        for name, version, a in items:
+            if a is None:
+                out["missing"].append(f"{name} {version} ({suite}): release has no .deb asset")
+                continue
+            out["suites"][SUITES[suite]].append({"pkg": name, "version": version, "url": a["browser_download_url"]})
+    return out
+
+
+class _Key:
+    def __init__(self, v: str):
+        self.v = v
+
+    def __lt__(self, other: "_Key") -> bool:
+        return vercmp(self.v, other.v) < 0
+
+
+# --- report -----------------------------------------------------------------
+
+
+def report(rels: Releases, now: datetime) -> str:
+    rows = []
+    for name in sorted({t.split("/")[1] for t in rels.by_tag}):
+        stable = max(rels.versions(name, False), key=lambda vr: _Key(vr[0]), default=None)
+        testing = max(rels.versions(name, True), key=lambda vr: _Key(vr[0]), default=None)
+        if not testing or (stable and vercmp(testing[0], stable[0]) <= 0):
+            continue
+        published = datetime.fromisoformat(testing[1]["published_at"].replace("Z", "+00:00"))
+        rows.append((published, name, testing[0], stable[0] if stable else "—", (now - published).days))
+    lines = [
+        "Pre-release packages on `trixie-testing` that have not been promoted to `trixie`.",
+        "Promote with `./scripts/bump-version.sh <pkg> \"...\"`, or supersede with a new `--pre` bump.",
+        "",
+        "_Maintained by `packages.yml`; edits are overwritten._",
+        "",
+    ]
+    if not rows:
+        lines.append("Nothing awaiting promotion.")
+    else:
+        lines += ["| Package | Testing | Stable | Age |", "| :--- | :--- | :--- | ---: |"]
+        for _, name, t, s, days in sorted(rows):
+            lines.append(f"| `{name}` | `{t}` | `{s}` | {days} d |")
+    return "\n".join(lines) + "\n"
+
+
+# --- CLI --------------------------------------------------------------------
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPO))
+    ap.add_argument("--rev", default="HEAD")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("inputs")
+    s.add_argument("--offline", action="store_true", help="skip git ls-remote; validates structure only")
+    s.add_argument("pkgs", nargs="*")
+    s = sub.add_parser("plan")
+    s.add_argument("--stamp", default=datetime.now(timezone.utc).strftime("%Y%m%d%H%M"))
+    sub.add_parser("select")
+    sub.add_parser("report")
+    s = sub.add_parser("vercmp")
+    s.add_argument("a")
+    s.add_argument("b")
+    args = ap.parse_args(argv)
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+
+    if args.cmd == "vercmp":
+        print(vercmp(args.a, args.b))
+        return 0
+    if args.cmd == "inputs":
+        pkgs = compute_inputs(args.rev, args.offline)
+        wanted = args.pkgs or sorted(pkgs)
+        json.dump({n: provenance(pkgs[n], "inputs", pkgs[n].version) | {"layer": pkgs[n].layer} for n in wanted}, sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 0
+    rels = load_releases(args.repo, token)
+    if args.cmd == "plan":
+        json.dump(plan(compute_inputs(args.rev), rels, args.stamp, token), sys.stdout, indent=2)
+    elif args.cmd == "select":
+        json.dump(select(rels, token), sys.stdout, indent=2)
+    elif args.cmd == "report":
+        sys.stdout.write(report(rels, datetime.now(timezone.utc)))
+        return 0
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
