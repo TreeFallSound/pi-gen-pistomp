@@ -10,6 +10,7 @@ Subcommands:
   plan     --stamp YYYYMMDDHHMM       decide release / snapshot / skip per package
   select                              pick the .debs each suite serves
   report                              markdown for the "awaiting promotion" issue
+  adopt    --out DIR pkg...           write .inputs.json for releases that predate them
   vercmp   A B                        compare two Debian versions (-1, 0, 1)
 
 Stdlib only, so it runs on a bare runner and on macOS.
@@ -484,6 +485,34 @@ def report(rels: Releases, now: datetime) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --- adopt ------------------------------------------------------------------
+
+
+def adopt(pkgs: dict[str, Package], rels: Releases, names: list[str], out: Path) -> list[tuple[str, Path]]:
+    """Record main's inputs on each package's current release.
+
+    For releases made before .inputs.json existed: without one, plan() cannot
+    tell the release is current and keeps a snapshot of it on unstable. Only
+    adopt a package whose release really is what main builds today.
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    done = []
+    for name in names:
+        if name not in pkgs:
+            raise SystemExit(f"{name}: no debpkgs/{name}")
+        p = pkgs[name]
+        tag = tag_for(name, p.version)
+        release = rels.by_tag.get(tag)
+        if release is None:
+            raise SystemExit(f"{name}: {p.version} has no release ({tag}); nothing to adopt")
+        if asset(release, f"{name}.inputs.json"):
+            raise SystemExit(f"{name}: {tag} already has {name}.inputs.json")
+        path = out / f"{name}.inputs.json"
+        path.write_text(json.dumps(provenance(p, "release", p.version), indent=2, sort_keys=True) + "\n")
+        done.append((tag, path))
+    return done
+
+
 # --- CLI --------------------------------------------------------------------
 
 
@@ -499,6 +528,9 @@ def main(argv: list[str]) -> int:
     s.add_argument("--stamp", default=datetime.now(timezone.utc).strftime("%Y%m%d%H%M"))
     sub.add_parser("select")
     sub.add_parser("report")
+    s = sub.add_parser("adopt")
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("pkgs", nargs="+")
     s = sub.add_parser("vercmp")
     s.add_argument("a")
     s.add_argument("b")
@@ -521,6 +553,10 @@ def main(argv: list[str]) -> int:
         json.dump(select(rels, token), sys.stdout, indent=2)
     elif args.cmd == "report":
         sys.stdout.write(report(rels, datetime.now(timezone.utc)))
+        return 0
+    elif args.cmd == "adopt":
+        for tag, path in adopt(compute_inputs(args.rev), rels, args.pkgs, args.out):
+            print(f"{tag}\t{path}")
         return 0
     print()
     return 0
