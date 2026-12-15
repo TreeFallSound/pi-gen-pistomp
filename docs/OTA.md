@@ -1,35 +1,38 @@
 # OTA Updates via GitHub Pages apt Repository
 
 pistompOS devices receive package updates via a GitHub Pages-hosted apt
-repository. Pushing a change to `debpkgs/<pkg>/` on `main` triggers a CI
-build, publishes the `.deb` as a GitHub Release, and rebuilds the apt index
-on `gh-pages` — all automatically.
+repository. `.github/workflows/packages.yml` builds every `debpkgs/<pkg>`
+whose inputs changed, publishes GitHub Releases, and rebuilds the apt index
+on `gh-pages` — on every push to `main` and nightly.
 
 ## Pipeline
 
 ```
-push debpkgs/<pkg>/**  →  build-<pkg>.yml  →  GitHub Release (debpkg/<pkg>/<ver>)
-                                                ↓
-                       publish-apt-repo.yml  →  gh-pages branch (reprepro index)
-                                                ↓         suite: trixie (stable)
-                                                          suite: trixie-testing (pre-release)
-device /etc/apt/sources.list.d/pistomp.list  →  apt update  →  apt upgrade <pkg>
+push to main / nightly
+  → plan      scripts/channels.py: per package, release | snapshot | skip
+  → build     build-package.yml, in build-dependency layers
+  → release   debpkg/<pkg>/<ver> Releases (trixie / trixie-testing)
+              rolling `unstable` Release (trixie-unstable)
+  → publish   publish-apt-repo.yml: rebuild 3 suites, force-push gh-pages
+  → promotion pinned "Pre-releases awaiting promotion" issue
+
+device /etc/apt/sources.list.d/pistomp*.list  →  apt update  →  apt upgrade
 ```
 
 ## Release channels
 
-The apt repository serves two suites from the same gh-pages site:
+The apt repository serves three suites from the same gh-pages site:
 
 | Suite | Fed by | Who follows it |
 | :--- | :--- | :--- |
-| `trixie` | Releases with `prerelease: false` | Every flashed device (production) |
-| `trixie-testing` | Releases with `prerelease: true` | Test devices that opt in |
+| `trixie` | changelog bump to a plain version | Every flashed device (production) |
+| `trixie-testing` | changelog bump to a `~` version | Test devices that opt in; testing images |
+| `trixie-unstable` | `main` HEAD, automatically | Devices that opt in by hand; no image |
 
-The channel is decided entirely by the **version in `debian/changelog`**: a
-`~` anywhere in the version (Debian's pre-release marker — `1.2-4~pre1`
-sorts *below* `1.2-4`) makes `build-deb.yml` publish the GitHub Release
-with `prerelease: true`, and `publish-apt-repo.yml` routes its `.deb` into
-`trixie-testing` instead of `trixie`. No branch logic, no extra inputs.
+Stable and testing are decided entirely by the **version in
+`debian/changelog`**: a `~` anywhere in the version (Debian's pre-release
+marker — `1.2-4~pre1` sorts *below* `1.2-4`) publishes the GitHub Release with
+`prerelease: true`, and the publish step routes it into `trixie-testing`.
 
 ```bash
 ./scripts/bump-version.sh --pre <pkg> "What changed."   # 1.2-3 → 1.2-4~pre1
@@ -37,28 +40,92 @@ with `prerelease: true`, and `publish-apt-repo.yml` routes its `.deb` into
 ./scripts/bump-version.sh <pkg> "Release."              # → 1.2-4 (promote)
 ```
 
-This means experimental work can merge to `main` freely: as long as the
-bumped versions carry a `~`, production devices never see them. Promoting
-to production is a plain (non-`--pre`) bump to the final version, which
-supersedes every `~preN` build on both channels.
+Promoting to production is a plain (non-`--pre`) bump to the final version,
+which supersedes every `~preN` build on both channels.
 
-Because git forbids `~` in refnames, the release **tag** encodes `~` as `_`
-(`debpkg/pi-stomp/3.3.0_rc1-1`); the release display name, the `.deb`
-filename, and the apt repo all keep the real Debian version. Everything
-that consumes these tags matches on the `debpkg/<pkg>/` prefix, so the
-encoding is invisible to the rest of the pipeline.
+### Unstable: main HEAD
 
-### Opting a test device into pre-releases
+Anything merged to `main` without a bump is built as a snapshot: the top
+changelog entry plus `+snap<UTC YYYYMMDDHHMM>`. That sorts above the entry it
+extends and below the next bump of either kind:
 
-Add the testing suite *alongside* the production line:
+```
+1.9.22-8 < 1.9.22-8+snap… < 1.9.22-9~pre1 < 1.9.22-9~pre1+snap… < 1.9.22-9
+```
+
+so the next `~preN` or release supersedes the snapshots without anyone
+cleaning up. A package is snapshotted only when its **input hash** differs
+from its release's and from its current snapshot's. `scripts/channels.py`
+computes the hash from:
+
+- the git tree of `debpkgs/<pkg>` and of `scripts/build-common.sh`;
+- the values of the `config.sh` variables the package's files mention,
+  scraped, so nobody maintains a list;
+- the upstream commit its ref resolves to (`git ls-remote`), so the nightly run
+  catches upstream branches that moved;
+- the hashes of its in-repo build dependencies, so a `hylia` change rebuilds
+  `mod-host-pistomp` and an `lg-pistomp` change rebuilds `lcd-splash`,
+  `pi-stomp` and `pistomp-recovery`.
+
+What the hash does not see: Debian's own build dependencies, and PyPI
+packages that `debian/rules` installs without a pin. A package whose inputs
+did not change is never rebuilt to pick those up; bump it, or change it.
+
+Snapshots live on one rolling GitHub prerelease tagged `unstable`, one `.deb`
+and one `<pkg>.inputs.json` per package, replaced in place. A package drops
+off `trixie-unstable` when its inputs match its release again (typically the
+run that releases it).
+
+### Provenance
+
+Every `.deb` built by `packages.yml` carries three control fields, so
+`apt show <pkg>` on a device says what it was built from:
+
+| Field | Value |
+| :--- | :--- |
+| `Pistomp-Inputs` | input hash |
+| `Pistomp-Source-Commit` | pi-gen-pistomp commit |
+| `Pistomp-Upstream-Commit` | upstream commit (git-backed packages) |
+
+Its GitHub Release carries the full input record as `<pkg>.inputs.json`, which
+is also what the next run's plan compares against. Releases published before
+this pipeline have no `.inputs.json`; those packages stay on `trixie-unstable`
+until their next release.
+
+GitHub rewrites characters such as `~` in asset filenames
+(`jack2-pistomp_1.9.22-9.pre1_arm64.deb`), so versions are always read from
+the release tag or the `.inputs.json`, never an asset name. Release **tags**
+encode `~` as `_` (git forbids `~` in refnames: `debpkg/pi-stomp/3.3.0_rc1-1`);
+the release name, the `.deb` and the apt repo keep the real version.
+
+### Stale pre-releases
+
+A `~` version that stable has already passed, or a snapshot that a release has
+passed, is **pruned** when the repo is published: no device would install it.
+A `~` version still above stable is listed with its age in the pinned GitHub
+issue **"Pre-releases awaiting promotion"**, which every `packages.yml` run
+rewrites. Promote it or supersede it; nothing does that automatically.
+
+### Opting a device into testing or unstable
+
+Add the suite *alongside* the production line. Unstable needs testing too:
+a snapshot of a package whose latest release is a `~` version extends that
+version, and a device on unstable should get the release when its inputs
+catch up.
 
 ```bash
-echo "deb [arch=arm64 trusted=yes] https://treefallsound.github.io/pi-gen-pistomp trixie-testing main" \
+URL=https://treefallsound.github.io/pi-gen-pistomp
+echo "deb [arch=arm64 trusted=yes] $URL trixie-testing main" \
   | sudo tee /etc/apt/sources.list.d/pistomp-testing.list
+echo "deb [arch=arm64 trusted=yes] $URL trixie-unstable main" \
+  | sudo tee /etc/apt/sources.list.d/pistomp-unstable.list    # unstable only
 sudo apt-get update
 ```
 
-With both sources, apt picks the highest version — and since `~` versions
+`pistomp-recovery` refreshes every `pistomp*.list`, so its Update packages
+menu follows the same channels.
+
+With several sources, apt picks the highest version — and since `~` versions
 sort below their final release, a test device automatically converges back
 onto the production package the moment the real release ships. To leave
 the channel, delete `pistomp-testing.list`; already-installed pre-release
@@ -67,8 +134,8 @@ on its own).
 
 ### Pre-release images
 
-Images follow the same two apt channels, selected by `IMG_CHANNEL`
-(`stable`/`testing`):
+Images follow the stable and testing apt channels, selected by `IMG_CHANNEL`
+(`stable`/`testing`). No image ships `trixie-unstable`:
 
 | How you build | Channel |
 | :--- | :--- |
@@ -102,11 +169,21 @@ from the image you tested, so promote the packages first (plain
 
 | File | Trigger | What it does |
 | :--- | :--- | :--- |
-| `.github/workflows/build-deb.yml` | `workflow_call` | Reusable: extract version from `debian/changelog`, install `Build-Depends` automatically (apt then GitHub Releases fallback, up to 5 passes), run `build.sh`, publish a Release tagged `debpkg/<pkg>/<ver>` (`~` encoded as `_` in the tag; `prerelease: true` when the version contains `~`). On PRs, fails if that tag already exists. |
-| `.github/workflows/build-<pkg>.yml` | push/PR on `debpkgs/<pkg>/**` or `config.sh` | Thin wrapper calling `build-deb.yml`. One file per package. Template at `docs/package-template/build.yml`. |
-| `.github/workflows/publish-apt-repo.yml` | `release: published` or `workflow_dispatch` | Downloads every `*_arm64.deb` release asset, routes it by the release's prerelease flag into `reprepro includedeb trixie` or `trixie-testing` (refuses duplicate name+version), commits `pool/`+`dists/`+`conf/` to `gh-pages`. Self-bootstraps the orphan branch on first run. |
+| `.github/workflows/packages.yml` | push to `main`, nightly cron, PRs, dispatch | Orchestrator: plan, build, release, publish, promotion issue. PRs run plan and build only, so a PR shows what its merge would build. One queued run at a time on `main`. |
+| `.github/workflows/build-package.yml` | `workflow_call` | Builds one package and uploads it as an artifact. In-repo build deps come from earlier layers of the same run or from our apt repo, restricted to the build's own channel or a more stable one. Snapshots get a generated changelog entry; branch upstreams are fetched at the hashed commit (`UPSTREAM_PIN`). Checks the built version and stamps provenance. |
+| `.github/workflows/publish-apt-repo.yml` | called by `packages.yml`, or dispatch | `scripts/channels.py select` picks each suite's `.deb`s from the releases; reprepro builds the repo from scratch; `imager/` is carried forward; one orphan commit is force-pushed to `gh-pages`. |
 
-All 20 packages have a `build-<pkg>.yml` workflow.
+### Why gh-pages is force-pushed
+
+Each publish used to commit the changed `.deb`s on top of gh-pages history,
+and git cannot delta-compress `.deb`s. That was slow growth while releases
+were rare; nightly snapshots of `mod-ui` (43 MB), `pi-stomp` (32 MB) and
+`pistomp-recovery` (22 MB) would add gigabytes a month to a repo GitHub
+already counted at 1.4 GB. The repo is now rebuilt from the GitHub Releases
+(the real store) every time and pushed as a single commit, so gh-pages holds
+only the current ~250 MB. `build-image.yml`'s manifest deploy shares the
+`gh-pages` concurrency group, so its push never lands between a publish's read
+of `imager/` and its force-push.
 
 ## Build-time vs runtime apt sources
 
@@ -133,30 +210,23 @@ contains a pre-release (`~` version) package — pass `--pre` or remove it.
 finalized. A production image carries only `pistomp.list` pointing at
 `APT_REPO_URL` — no dead `file://` source, OTA works out of the box.
 
-## Version gate: `debian/changelog` is the only trigger
+## Releasing: `debian/changelog` is the only trigger
 
-**Nothing is published unless you bump the version in `debian/changelog`.**
-The CI extracts the version from the changelog, tags the release
-`debpkg/<pkg>/<version>`, and the three gates below all key off that tag.
-If the tag already exists, nothing is pushed to GitHub Releases or `gh-pages`.
+A package is released when the top `debian/changelog` version has no
+`debpkg/<pkg>/<ver>` release yet. Nothing else releases anything.
 
 ```bash
 ./scripts/bump-version.sh <pkg> "Description of change."          # production
 ./scripts/bump-version.sh --pre <pkg> "Description of change."    # pre-release channel
 ```
 
-### Duplicate-version protection (three layers)
-
-1. **PR check** — `build-deb.yml` queries for an existing `debpkg/<pkg>/<ver>`
-   release and fails the status check before merge.
-2. **Release tag** — `softprops/action-gh-release` gets HTTP 422 from GitHub
-   if the tag exists.
-3. **`reprepro includedeb`** — refuses to add a package whose name+version is
-   already in the repo; `gh-pages` is only updated when something changed.
+A PR that changes a package without a bump is normal: the change goes to
+`trixie-unstable` only. `validate-packages.sh` fails a PR whose new version
+does not sort above the old one.
 
 ## Packages
 
-All custom `.deb` packages have CI workflows and are published to the repo:
+`packages.yml` builds and publishes every `debpkgs/<pkg>/`:
 
 | Package | Notes |
 | :--- | :--- |
@@ -190,10 +260,12 @@ All custom `.deb` packages have CI workflows and are published to the repo:
 
 ## Adding a new package to OTA
 
-1. Create `debpkgs/<pkg>/` with `build.sh`, `debian/`, and a `debian/changelog` entry.
+1. Create `debpkgs/<pkg>/` with `build.sh`, `debian/`, and a `debian/changelog` entry. `packages.yml` discovers it.
 2. Add the package to `stage2/05-pistomp/02-run.sh`'s `apt-get install` list (factory baseline).
-3. Copy `docs/package-template/build.yml` → `.github/workflows/build-<pkg>.yml`, changing the name, `paths:` filter, and `pkg:` input.
-4. Bump `debian/changelog`, push to `main`, watch the two workflows run.
+
+The first changelog entry has no release, so merging releases it — to
+`trixie-testing` if the version has a `~`, else `trixie`. A stable image skips
+a package with no stable release.
 
 ## Testing a local package build
 
@@ -205,20 +277,6 @@ All custom `.deb` packages have CI workflows and are published to the repo:
 ```
 
 Remove the `.deb` from `overrides/` to revert to the published version.
-
-## Staleness check for branch-pinned packages
-
-Packages pinned to an upstream branch (those with `_BRANCH` or `_REF` in
-`config.sh`) can accumulate new commits silently — the changelog version is
-unchanged, the published `.deb` is cached, and old code ships. Run the
-staleness check manually before deciding whether to cut a new release:
-
-```bash
-./scripts/check-upstream-staleness.sh
-```
-
-This reports the current HEAD SHA of each upstream branch/ref alongside the
-latest published release version. It does not build or push anything.
 
 ## One-time setup (GitHub Pages)
 
@@ -252,4 +310,4 @@ The `trusted=yes` flag skips signature verification. To sign the repo later:
 1. Generate a GPG key and export the public key to `pistomp-archive-keyring.gpg`.
 2. Install the keyring during image build (`stage2/05-pistomp/01-run.sh`).
 3. Change the source line to `signed-by=/usr/share/keyrings/pistomp-archive-keyring.gpg`.
-4. Sign `dists/*/Release` (both suites) in `publish-apt-repo.yml` with `gpg --detach-sign`.
+4. Sign `dists/*/Release` (all three suites) in `publish-apt-repo.yml` with `gpg --detach-sign`.

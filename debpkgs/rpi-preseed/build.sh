@@ -13,13 +13,6 @@ UPSTREAM_DIR="${WORKDIR}/${PKG}-src"
 cache_check
 
 sync_upstream "${RPI_PRESEED_REPO}" "${RPI_PRESEED_REF}" "${UPSTREAM_DIR}"
-# Emit the .built-sha sidecar. Without it check-upstream-staleness.sh can see
-# this package (pkg-sources.sh discovers it) but has nothing to compare against,
-# so it reports a non-fatal WARN forever and upstream drift is never caught.
-# RPI_PRESEED_REF stays a branch on purpose: the gate resolves it with
-# `git ls-remote <repo> <ref>`, which returns nothing for a raw SHA, so pinning
-# to a commit would silently downgrade this to a permanent SKIP.
-record_upstream_sha
 
 # sync_upstream above leaves a clean tree, so the patches below always apply to
 # pristine sources -- a reused UPSTREAM_DIR can no longer re-apply them onto an

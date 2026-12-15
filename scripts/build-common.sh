@@ -31,8 +31,12 @@ cache_check() { :; }
 #   UPSTREAM_DEPTH=<n>|full  history to fetch (default 1; "full" for builds
 #                            whose tooling runs `git describe`)
 #   UPSTREAM_SUBMODULES=1    also init/update submodules
+#   UPSTREAM_PIN=<sha>       fetch this commit instead of <ref>. packages.yml
+#                            sets it to the commit scripts/channels.py hashed,
+#                            so a branch that moves mid-run cannot make the
+#                            .deb differ from its recorded inputs.
 sync_upstream() {
-    local repo="$1" ref="$2" dir="$3"
+    local repo="$1" ref="${UPSTREAM_PIN:-$2}" dir="$3"
     local depth_arg=(--depth "${UPSTREAM_DEPTH:-1}")
     [ "${UPSTREAM_DEPTH:-1}" = "full" ] && depth_arg=()
     if [ ! -d "${dir}/.git" ]; then
@@ -52,16 +56,6 @@ sync_upstream() {
     if [ "${UPSTREAM_SUBMODULES:-0}" = "1" ]; then
         git -C "${dir}" submodule update --init --recursive --depth 1
     fi
-}
-
-# Record the HEAD SHA of the upstream clone so check-dirty-pkgs.sh can detect
-# whether the remote branch has moved since the last build.
-record_upstream_sha() {
-    local dir="${1:-${UPSTREAM_DIR}}"
-    echo ">>>DEBUG record_upstream_sha: CACHE_DIR=${CACHE_DIR} PKG=${PKG} dir=${dir}" >&2
-    git -C "$dir" rev-parse HEAD > "${CACHE_DIR}/${PKG}.built-sha"
-    echo ">>>DEBUG record_upstream_sha: exit=$? target=${CACHE_DIR}/${PKG}.built-sha" >&2
-    ls -la "${CACHE_DIR}/" >&2
 }
 
 # Move built .deb(s) from a parent directory into CACHE_DIR.

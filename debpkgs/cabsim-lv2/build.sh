@@ -12,7 +12,6 @@ UPSTREAM_DIR="${WORKDIR}/Cabinet-Simulator-src"
 cache_check
 
 sync_upstream "${CABSIM_LV2_REPO}" "${CABSIM_LV2_REF}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"

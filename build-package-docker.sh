@@ -79,7 +79,7 @@ ${DOCKER} run --rm ${TTY_FLAG} \
             case " $build_deps " in *" $1 "*|*" $1("*) return 0 ;; *) return 1 ;; esac
         }
 
-        # Install cached debs for build dependencies (mirrors CI build-deb.yml).
+        # Install cached debs for build dependencies (CI: build-package.yml).
         # dpkg -i may fail on conflicts; || true + apt-get -f resolves what it can.
         # Install every override in one dpkg run. One at a time fails as soon as an
         # override depends on another that sorts later (jack2-pistomp needs

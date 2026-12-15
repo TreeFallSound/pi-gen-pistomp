@@ -13,7 +13,6 @@ UPSTREAM_DIR="${WORKDIR}/${PKG}-src"
 cache_check
 
 sync_upstream "${JACKROUTER_REPO}" "${JACKROUTER_REF}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"

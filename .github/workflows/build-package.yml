@@ -1,0 +1,202 @@
+# Builds one debpkgs/<pkg> for packages.yml. Publishes nothing: the .deb and its
+# <pkg>.inputs.json are uploaded as the artifact deb-<channel>-<pkg>, and
+# packages.yml's release job turns artifacts into GitHub Releases.
+
+name: build-package
+
+on:
+  workflow_call:
+    inputs:
+      pkg:
+        required: true
+        type: string
+      kind:
+        description: release | snapshot
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      channel:
+        description: stable | testing | unstable
+        required: true
+        type: string
+      upstream_pin:
+        description: upstream commit to build (branch-tracking packages only)
+        required: false
+        type: string
+        default: ''
+      provenance:
+        description: scripts/channels.py provenance record (JSON)
+        required: true
+        type: string
+
+jobs:
+  build:
+    name: ${{ inputs.kind }} ${{ inputs.version }}
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    env:
+      PKG: ${{ inputs.pkg }}
+      VERSION: ${{ inputs.version }}
+      CHANNEL: ${{ inputs.channel }}
+      PROVENANCE: ${{ inputs.provenance }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            ca-certificates curl wget jq gnupg dpkg-dev devscripts debhelper-compat \
+            build-essential python3-dev git swig
+          # uv — used by debian/rules to build the pi-stomp and pistomp-recovery venvs.
+          # Matches the image build's uv install (stage2/05-pistomp/05-run.sh).
+          curl -LsSf https://astral.sh/uv/install.sh \
+            | env UV_INSTALL_DIR=/usr/local/bin INSTALLER_NO_MODIFY_PATH=1 sh
+
+      # Earlier layers of this run (e.g. hylia before mod-host-pistomp). A build
+      # may only see packages from its own channel or a more stable one, so a
+      # release never links against a snapshot.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deb-*
+          path: /tmp/run-artifacts
+          merge-multiple: false
+
+      - name: apt sources for in-repo build dependencies
+        run: |
+          source config.sh
+          set +a
+          case "${CHANNEL}" in
+            stable)   allowed="stable";          suites="${APT_REPO_SUITE}" ;;
+            testing)  allowed="stable testing";  suites="${APT_REPO_SUITE} ${APT_REPO_TESTING_SUITE}" ;;
+            unstable) allowed="stable testing unstable"
+                      suites="${APT_REPO_SUITE} ${APT_REPO_TESTING_SUITE} ${APT_REPO_UNSTABLE_SUITE}" ;;
+          esac
+
+          for suite in ${suites}; do
+            if curl -fsS --head "${APT_REPO_URL}/dists/${suite}/Release" >/dev/null; then
+              echo "deb [arch=${APT_REPO_ARCH} trusted=yes] ${APT_REPO_URL} ${suite} ${APT_REPO_COMPONENT}" \
+                >> /etc/apt/sources.list.d/pistomp.list
+            fi
+          done
+          # Only a Build-Depends that names one of our packages may come from
+          # our repo; everything else keeps resolving to Debian's.
+          host="$(echo "${APT_REPO_URL}" | sed -E 's|https?://([^/]+).*|\1|')"
+          printf 'Package: *\nPin: origin %s\nPin-Priority: 100\n' "${host}" \
+            > /etc/apt/preferences.d/pistomp
+
+          mkdir -p /tmp/run-debs
+          for dir in /tmp/run-artifacts/deb-*; do
+            [ -d "${dir}" ] || continue
+            ch="$(basename "${dir}" | cut -d- -f2)"
+            case " ${allowed} " in *" ${ch} "*) cp "${dir}"/*.deb /tmp/run-debs/ ;; esac
+          done
+          if ls /tmp/run-debs/*.deb >/dev/null 2>&1; then
+            echo "This run's packages:"; ls /tmp/run-debs
+            (cd /tmp/run-debs && dpkg-scanpackages . /dev/null > Packages)
+            echo "deb [trusted=yes] file:/tmp/run-debs ./" > /etc/apt/sources.list.d/run.list
+            printf 'Package: *\nPin: origin ""\nPin-Priority: 1001\n' > /etc/apt/preferences.d/run
+          fi
+          apt-get update -qq
+
+      - name: Install build dependencies
+        run: |
+          CONTROL="debpkgs/${PKG}/debian/control"
+          mkdir -p "$GITHUB_WORKSPACE/cache"
+
+          # Extract package names from dpkg-checkbuilddeps stderr, stripping
+          # version constraints like (>= 1.0). For binary-only packages (no
+          # Source: stanza), dpkg-checkbuilddeps silently exits 0, so fall back
+          # to parsing Build-Depends directly.
+          get_unmet() {
+            if ! grep -q '^Source:' "$CONTROL"; then
+              { grep '^Build-Depends:' "$CONTROL" || true; } \
+                | sed 's/Build-Depends://' | tr ',' '\n' \
+                | sed 's/([^)]*)//g; s/|.*//; s/ //g' \
+                | { grep -E '^[a-z]' || true; } \
+                | while read -r dep; do
+                    dpkg -s "$dep" &>/dev/null || echo "$dep"
+                  done
+              return
+            fi
+            local raw
+            raw=$(dpkg-checkbuilddeps "$CONTROL" 2>&1 || true)
+            # dpkg-checkbuilddeps prints an alternative group as "a | b". Keep only
+            # the first: installing every alternative in turn lets a later one
+            # replace an earlier one. mod-host-pistomp Build-Depends on
+            # "libjack-jackd2-dev | libjack-dev"; installing both pulled in jack1's
+            # libjack-dev, which removed libjack-jackd2-dev and compiled out
+            # aggregated MIDI mode.
+            echo "$raw" | grep -i 'unmet build dependencies' | \
+              sed 's/.*unmet build dependencies: //i' | \
+              sed 's/([^)]*)//g' | \
+              sed 's/ *| *[^ |]*//g' | \
+              tr ' ' '\n' | \
+              grep -E '^[a-z]' || true
+          }
+
+          for PASS in 1 2 3 4 5; do
+            UNMET=$(get_unmet)
+            [ -z "$UNMET" ] && { echo "All build dependencies satisfied."; break; }
+            [ "$PASS" -eq 5 ] && { echo "ERROR: build deps still unmet: $UNMET" >&2; exit 1; }
+            echo "=== Pass $PASS — unmet: $(echo $UNMET | tr '\n' ' ')"
+            apt-get install -y -qq $UNMET
+          done
+
+          # build.sh scripts read in-repo build dependencies from CACHE_DIR too
+          # (lcd-splash links against an extracted lg-pistomp, mod-host-pistomp
+          # dpkg -i's hylia).
+          for dep in $(jq -r '.inputs.build_deps | keys[]' <<<"${PROVENANCE}"); do
+            (cd "$GITHUB_WORKSPACE/cache" && apt-get download "${dep}")
+          done
+
+      - name: Snapshot changelog entry
+        if: inputs.kind == 'snapshot'
+        run: |
+          CL="debpkgs/${PKG}/debian/changelog"
+          DIST="$(head -1 "$CL" | sed 's/.*) \([^;]*\);.*/\1/')"
+          {
+            printf '%s (%s) %s; urgency=medium\n\n' "$PKG" "$VERSION" "$DIST"
+            printf '  * Snapshot of pi-gen-pistomp %s.\n\n' "${GITHUB_SHA::12}"
+            printf ' -- pi-gen-pistomp <noreply@github.com>  %s\n\n' "$(date -u -R)"
+            cat "$CL"
+          } > "$CL.new"
+          mv "$CL.new" "$CL"
+
+      - name: Build .deb
+        env:
+          UPSTREAM_PIN: ${{ inputs.upstream_pin }}
+        run: |
+          source config.sh
+          set +a
+          WORKDIR=/tmp CACHE_DIR="$GITHUB_WORKSPACE/cache" bash "debpkgs/${PKG}/build.sh"
+
+      - name: Check and stamp the .deb
+        run: |
+          mkdir -p out
+          shopt -s nullglob
+          debs=("$GITHUB_WORKSPACE/cache/${PKG}_"*.deb)
+          if [ "${#debs[@]}" -ne 1 ]; then
+            echo "::error::expected one ${PKG}_*.deb, found ${#debs[@]}: ${debs[*]}"
+            exit 1
+          fi
+          built="$(dpkg-deb -f "${debs[0]}" Version)"
+          if [ "${built}" != "${VERSION}" ]; then
+            echo "::error::${PKG} built as ${built}, plan says ${VERSION}"
+            exit 1
+          fi
+          cp "${debs[0]}" out/
+          jq . <<<"${PROVENANCE}" > "out/${PKG}.inputs.json"
+          bash scripts/stamp-deb.sh "out/$(basename "${debs[0]}")" "out/${PKG}.inputs.json" "${GITHUB_SHA}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ inputs.channel }}-${{ inputs.pkg }}
+          path: out/
+          if-no-files-found: error

@@ -12,11 +12,10 @@ UPSTREAM_DIR="${WORKDIR}/${PKG}-src"
 cache_check
 
 sync_upstream "${PISTOMP_RECOVERY_REPO}" "${PISTOMP_RECOVERY_BRANCH}" "${UPSTREAM_DIR}"
-record_upstream_sha
 
 # Install lg-pistomp (build-time dep for liblgpio headers/library). In the full
-# image build, lg-pistomp.deb is already in CACHE_DIR. In CI, build-deb.yml
-# installs it from GitHub Releases before invoking build.sh.
+# image build, lg-pistomp.deb is already in CACHE_DIR. In CI, build-package.yml
+# installs it from the apt repo (or this run's build) before invoking build.sh.
 if ! dpkg -s lg-pistomp &>/dev/null; then
     dpkg -i "${CACHE_DIR}/lg-pistomp_"*"_arm64.deb"
     apt-get install -f -y -qq
