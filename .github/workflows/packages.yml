@@ -71,6 +71,7 @@ jobs:
 
   build-0:
     needs: plan
+    name: ${{ matrix.pkg }}
     if: needs.plan.outputs.layer0 != '[]'
     strategy:
       fail-fast: false
@@ -87,6 +88,7 @@ jobs:
 
   build-1:
     needs: [plan, build-0]
+    name: ${{ matrix.pkg }}
     # Waits for every layer-0 build, and runs unless one failed: a dependent
     # built against a stale dependency would publish a mismatched pair.
     if: >-

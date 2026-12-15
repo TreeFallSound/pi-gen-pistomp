@@ -33,7 +33,7 @@ on:
 
 jobs:
   build:
-    name: ${{ inputs.pkg }} ${{ inputs.version }}
+    name: ${{ inputs.kind }} ${{ inputs.version }}
     runs-on: ubuntu-24.04-arm
     container:
       image: debian:trixie
