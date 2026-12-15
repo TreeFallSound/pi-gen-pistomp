@@ -1,3 +1,9 @@
+pistomp-audio (1.1.0-4~pre2) trixie; urgency=medium
+
+  * Save the system clock every 10 minutes (pistomp-clock-save.timer) so a boot after an offline session or a pulled plug starts from the last saved time. Save it at shutdown as well, 10 s ahead, so the next boot never starts before its last journal line. Run fstrim, logrotate, dpkg-db-backup and e2scrub_all at idle CPU and I/O priority: after a long power-off the clock steps forward at the first NTP sync and systemd runs every missed timer at once, while pi-stomp is starting.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:21:37 +0000
+
 pistomp-audio (1.1.0-4~pre1) trixie; urgency=medium
 
   * pistomp-pcm-check understands hw:CARD=<id>. It no longer waits 30 s

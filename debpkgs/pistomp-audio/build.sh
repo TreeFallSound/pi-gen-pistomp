@@ -29,6 +29,21 @@ install -m 755 "${SCRIPT_DIR}/files/pistomp-pcm-check.py" \
 install -m 644 "${SCRIPT_DIR}/files/pistomp-pcm-check.service" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-pcm-check.service"
 
+# Clock: keep the saved time current, and keep maintenance timers off the audio path.
+install -m 755 "${SCRIPT_DIR}/files/pistomp-clock-save.sh" \
+    "${DEB_DIR}/usr/lib/pistomp/pistomp-clock-save"
+install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save.service" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save.service"
+install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save.timer" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save.timer"
+install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save-shutdown.service" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save-shutdown.service"
+for unit in fstrim logrotate dpkg-db-backup e2scrub_all; do
+    mkdir -p "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d"
+    install -m 644 "${SCRIPT_DIR}/files/10-pistomp-idle.conf" \
+        "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d/10-pistomp-idle.conf"
+done
+
 # postinst writes /etc/default/rtirq from this template (rtirq-init owns
 # that conffile path; see debian/postinst).
 install -m 644 "${SCRIPT_DIR}/files/rtirq.conf" "${DEB_DIR}/usr/lib/pistomp/rtirq.conf"
