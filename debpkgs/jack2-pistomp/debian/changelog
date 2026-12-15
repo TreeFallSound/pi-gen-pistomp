@@ -1,3 +1,12 @@
+jack2-pistomp (1.9.22-9~pre2) trixie; urgency=medium
+
+  * jack-prep: the HAT (hw:0 or a HAT id) gets a 2x2 loopback when no HAT
+    card is present, so a wrong or missing HAT no longer stops jackd and
+    starts recovery. /run/pistomp/jack-backend gains REASON (absent,
+    hat-missing, or empty when the card runs).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:25:48 -0500
+
 jack2-pistomp (1.9.22-9~pre1) trixie; urgency=medium
 
   * Fall back to a loopback card when JACK_DEVICE=hw:CARD=<id> (or

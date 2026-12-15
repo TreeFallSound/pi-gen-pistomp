@@ -44,6 +44,15 @@ for unit in fstrim logrotate dpkg-db-backup e2scrub_all; do
         "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d/10-pistomp-idle.conf"
 done
 
+# The player's audio choices; pi-stomp runs it with sudo -n.
+mkdir -p "${DEB_DIR}/usr/sbin"
+install -m 755 "${SCRIPT_DIR}/files/pistomp-audio-select.py" "${DEB_DIR}/usr/sbin/pistomp-audio-select"
+for unit in mod-ui mod-ala-pi-stomp; do
+    mkdir -p "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d"
+    install -m 644 "${SCRIPT_DIR}/files/20-pistomp-start-limit.conf" \
+        "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d/20-pistomp-start-limit.conf"
+done
+
 # postinst writes /etc/default/rtirq from this template (rtirq-init owns
 # that conffile path; see debian/postinst).
 install -m 644 "${SCRIPT_DIR}/files/rtirq.conf" "${DEB_DIR}/usr/lib/pistomp/rtirq.conf"

@@ -4,12 +4,15 @@
 # JACK_DEVICE=hw:CARD=<id> (or hw:<id>) names an external interface. When that card is absent, jackd runs on
 # a loopback card (snd-aloop) with the port counts the card had last time, so mod-host and
 # mod-ui still start and the player can edit boards. The loopback runs the ALSA driver, which
-# keeps -X seq (system:midi_*, USB-MIDI); the dummy driver has none. Any other JACK_DEVICE
-# (hw:0, hw:1, plughw:..., ...) goes through untouched. Nothing here restarts jackd.
+# keeps -X seq (system:midi_*, USB-MIDI); the dummy driver has none. The HAT (hw:0, hw:0,<n>
+# or a HAT id) gets a 2x2 loopback when no HAT card is present (a wrong or missing HAT).
+# Any other JACK_DEVICE (hw:1, plughw:..., ...) goes through untouched. Nothing here
+# restarts jackd.
 #
 # Writes, each replaced atomically:
 #   /run/pistomp/jack-backend  KEY=value for pi-stomp: BACKEND (alsa|loopback), EXTERNAL,
-#                              CARD_ID, CARD_NAME, CAPTURE, PLAYBACK
+#                              CARD_ID, CARD_NAME, CAPTURE, PLAYBACK,
+#                              REASON (absent|hat-missing; empty when the card runs)
 #   /run/pistomp/jack-driver   JACK_PCM and JACK_CHANNELS for jackdrc; empty unless looping back
 set -eu
 
@@ -40,37 +43,75 @@ channels() {
         END { if (max) print max }' "$1"
 }
 
+# True when any of the card ids in $1 is present.
+present() {
+    for i in $1; do
+        [ -e "$ASOUND/$i" ] && return 0
+    done
+    return 1
+}
+
+# Wait for one of the ids in $1. Only the first start after power-on waits; a Restart or
+# crash restart does not.
+await() {
+    tries=0
+    [ "$first_start" = 1 ] && tries=$((BOOT_WAIT * 10))
+    while ! present "$1" && [ "$tries" -gt 0 ]; do
+        sleep 0.1
+        tries=$((tries - 1))
+    done
+    present "$1"
+}
+
+# Load the loopback card and point jackd at it with $1 capture and $2 playback ports (2 if empty).
+loopback() {
+    # snd-aloop has at most 32 channels per direction.
+    capture="$(( ${1:-2} > 32 ? 32 : ${1:-2} ))"
+    playback="$(( ${2:-2} > 32 ? 32 : ${2:-2} ))"
+    "$MODPROBE" -q snd-aloop index=7 "id=$LOOPBACK" || true
+    if [ ! -e "$ASOUND/$LOOPBACK" ]; then
+        echo "jack-prep: the loopback card did not load" >&2
+        exit 1
+    fi
+    backend=loopback
+    pcm="hw:CARD=$LOOPBACK,DEV=0"
+    chan="-i $capture -o $playback"
+}
+
 # shellcheck disable=SC1090
 . "$DEFAULTS"
 device="${JACK_DEVICE:-hw:0}"
 id=""
+hat=0
 case "$device" in
     hw:*) id="${device#hw:}"; id="${id%%,*}"; id="${id#CARD=}" ;;
 esac
+[ "$id" = 0 ] && hat=1
 # ALSA ids start with a letter or underscore; hw:1 and hw:CARD=1 are indexes.
 case "$id" in
     "" | [!A-Za-z_]* | *[!A-Za-z0-9_]*) id="" ;;
 esac
-# A HAT named by id is still the HAT: recovery repairs it, a loopback would hide it.
-# pistomp-audio ships a state.<id> section for every supported HAT.
-if [ -n "$id" ] && grep -qs "^state\.$id " "$HAT_STATES"/*.state; then id=""; fi
+# pistomp-audio ships a state.<id> section for every supported HAT. Without them the HAT
+# check is skipped and hw:0 goes through untouched.
+hat_ids="$(sed -n 's/^state\.\([A-Za-z0-9_]*\) .*/\1/p' "$HAT_STATES"/*.state 2> /dev/null || :)"
+# A HAT named by id is still the HAT, not an external card.
+for h in $hat_ids; do
+    [ "$id" = "$h" ] && { id=""; hat=1; }
+done
 
 mkdir -p "$RUN"
 first_start=1
 [ -e "$RUN/jack-prep.seen" ] && first_start=0
 : > "$RUN/jack-prep.seen"
 
-backend=alsa; external=0; name=""; capture=""; playback=""; pcm=""; chan=""
-if [ -n "$id" ]; then
+backend=alsa; external=0; name=""; capture=""; playback=""; pcm=""; chan=""; reason=""
+if [ "$hat" = 1 ] && [ -n "$hat_ids" ] && ! await "$hat_ids"; then
+    reason="hat-missing"
+    loopback 2 2
+    echo "jack-prep: no HAT card; loopback" >&2
+elif [ -n "$id" ]; then
     external=1
-    # Only the first start after power-on waits; a Restart or crash restart does not.
-    tries=0
-    [ "$first_start" = 1 ] && tries=$((BOOT_WAIT * 10))
-    while [ ! -e "$ASOUND/$id" ] && [ "$tries" -gt 0 ]; do
-        sleep 0.1
-        tries=$((tries - 1))
-    done
-
+    await "$id" || :
     cache="$STATE/$id"
     if [ -e "$ASOUND/$id" ]; then
         name="$(sed -n "s/^ *[0-9][0-9]* \[$id *\]: [^ ]* - //p" "$ASOUND/cards" | head -n 1 | tr -cd '[:print:]')"
@@ -81,24 +122,13 @@ if [ -n "$id" ]; then
                 write_atomic "$cache" || echo "jack-prep: cannot cache $id in $STATE" >&2
         fi
     else
-        backend=loopback
-        capture="$(cached CAPTURE)"
-        playback="$(cached PLAYBACK)"
+        reason=absent
         name="$(cached NAME)"
-        # snd-aloop has at most 32 channels per direction.
-        capture="$(( ${capture:-2} > 32 ? 32 : ${capture:-2} ))"
-        playback="$(( ${playback:-2} > 32 ? 32 : ${playback:-2} ))"
-        "$MODPROBE" -q snd-aloop index=7 "id=$LOOPBACK" || true
-        if [ ! -e "$ASOUND/$LOOPBACK" ]; then
-            echo "jack-prep: $id is absent and the loopback card did not load" >&2
-            exit 1
-        fi
-        pcm="hw:CARD=$LOOPBACK,DEV=0"
-        chan="-i $capture -o $playback"
+        loopback "$(cached CAPTURE)" "$(cached PLAYBACK)"
     fi
     echo "jack-prep: $id ${backend}" >&2
 fi
 
-printf 'BACKEND=%s\nEXTERNAL=%s\nCARD_ID=%s\nCARD_NAME=%s\nCAPTURE=%s\nPLAYBACK=%s\n' \
-    "$backend" "$external" "$id" "$name" "$capture" "$playback" | write_atomic "$RUN/jack-backend"
+printf 'BACKEND=%s\nEXTERNAL=%s\nCARD_ID=%s\nCARD_NAME=%s\nCAPTURE=%s\nPLAYBACK=%s\nREASON=%s\n' \
+    "$backend" "$external" "$id" "$name" "$capture" "$playback" "$reason" | write_atomic "$RUN/jack-backend"
 { [ -z "$pcm" ] || printf "JACK_PCM='%s'\nJACK_CHANNELS='%s'\n" "$pcm" "$chan"; } | write_atomic "$RUN/jack-driver"

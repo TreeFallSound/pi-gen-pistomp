@@ -1,3 +1,14 @@
+pistomp-audio (1.1.0-4~pre3) trixie; urgency=medium
+
+  * Add pistomp-audio-select (/usr/sbin), the one writer of the player's
+    audio choices: list the HAT and the usable external cards as JSON, and
+    set the device, sample rate, period or HAT. A device, rate or period
+    change restarts jack (SIGKILL first when the jack unit allows it).
+  * Raise StartLimitBurst on mod-ui and mod-ala-pi-stomp to 6, so three
+    audio changes in a minute do not start recovery.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:25:48 -0500
+
 pistomp-audio (1.1.0-4~pre2) trixie; urgency=medium
 
   * Save the system clock every 10 minutes (pistomp-clock-save.timer) so a boot after an offline session or a pulled plug starts from the last saved time. Save it at shutdown as well, 10 s ahead, so the next boot never starts before its last journal line. Run fstrim, logrotate, dpkg-db-backup and e2scrub_all at idle CPU and I/O priority: after a long power-off the clock steps forward at the first NTP sync and systemd runs every missed timer at once, while pi-stomp is starting.
