@@ -2,19 +2,19 @@ Origin: pistomp
 Label: pistomp
 Suite: trixie-testing
 Codename: trixie-testing
-Date: Mon, 14 Dec 2026 04:55:41 UTC
+Date: Tue, 15 Dec 2026 04:00:05 UTC
 Architectures: arm64
 Components: main
 Description: pi-Stomp custom packages (pre-release channel)
 MD5Sum:
- 1e087298ed27e37217eddd884a9dfb54 3808 main/binary-arm64/Packages
- 96019d10ecf609ae763f7b458f5105c4 1803 main/binary-arm64/Packages.gz
+ 247e17679147800697e2e93b026f3246 5022 main/binary-arm64/Packages
+ bd977b77c905cd357c746880041cbb69 2378 main/binary-arm64/Packages.gz
  cbf45a07229e4bd2467e274ced2be9eb 151 main/binary-arm64/Release
 SHA1:
- 831bb1b3c8a5f05e41a014148891ef6e01869ac7 3808 main/binary-arm64/Packages
- e30a94356ebf7d6d0a12f70651c5fd153274e79b 1803 main/binary-arm64/Packages.gz
+ 36ba247fba38e196aaf60e5c521a6f7443be35d9 5022 main/binary-arm64/Packages
+ 3d637d2e6fbdd19801ffd26ce23f05701cef5db9 2378 main/binary-arm64/Packages.gz
  4bc0db4d662bc4d2694970b9aa83088784a2420d 151 main/binary-arm64/Release
 SHA256:
- 380d4244d477e15c32bbd6c596e7033f915797c054ac014f9f9c5ac3b5ec70f5 3808 main/binary-arm64/Packages
- 77e448f820a8e2fcef6f7a2f7511c11b8bfef38e755603e5bb4839d630c14a8a 1803 main/binary-arm64/Packages.gz
+ d060c83cd4731271c1b36e881b1dc95e6328a21217fbe85840062d36460f9d6e 5022 main/binary-arm64/Packages
+ 0bcf5a1d284f89eb639eb93bd8e6e8dc8dbd3414377ea94ad6c8f21b91afc192 2378 main/binary-arm64/Packages.gz
  0d16da48e2557c9606f5638c13ac1690ccfda705119f36418a4950f899a717e4 151 main/binary-arm64/Release

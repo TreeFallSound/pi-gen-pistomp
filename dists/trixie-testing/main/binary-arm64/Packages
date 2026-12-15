@@ -1,19 +1,19 @@
 Package: jack2-pistomp
-Version: 1.9.22-7~pre1
+Version: 1.9.22-9~pre1
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
-Installed-Size: 2522
+Installed-Size: 2530
 Depends: libasound2t64 (>= 1.0.29), libc6 (>= 2.38), libdb5.3t64, libdbus-1-3 (>= 1.10), libexpat1 (>= 2.0.1), libgcc-s1 (>= 3.0), libopus0 (>= 1.3.1-2~), libsamplerate0 (>= 0.1.7), libstdc++6 (>= 14), libsystemd0, libasound2, libdb5.3
 Conflicts: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
 Replaces: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
 Provides: jackd2, libjack-dev, libjack-jackd2-0 (= 1.9.22~dfsg-4), libjack-jackd2-dev (= 1.9.22~dfsg-4)
 Priority: optional
 Section: sound
-Filename: pool/main/j/jack2-pistomp/jack2-pistomp_1.9.22-7~pre1_arm64.deb
-Size: 452164
-SHA256: 77a6527f2305602cc054d46bcf3e361fb623b9a5b50b6f97e2b68c215095e462
-SHA1: 50b5297caa4e432e424f3beba9e15f9734412220
-MD5sum: 49901f4a1c564297f91b309515253562
+Filename: pool/main/j/jack2-pistomp/jack2-pistomp_1.9.22-9~pre1_arm64.deb
+Size: 455292
+SHA256: 519ccf748a28e49dc30704b524eee1bb5411095b6a04398184b51d350586ee9b
+SHA1: ba84a3145981574a0fafc9f2ee658a9a29d32c80
+MD5sum: 42c3a4ad9c40c766ad0d4df7a17e74fa
 Description: JACK Audio Connection Kit v2 (pi-Stomp build)
  JACK is a low-latency audio server. This build includes the
  pi-controller-reset stability fix and links against libdb 5.3.
@@ -56,6 +56,32 @@ Description: pi-Stomp application — guitar effects pedalboard software
  Ships .git-meta/ (origin URL, branch, built-sha) instead of a .git
  directory. Run util/expand-git.sh on the device to seed a real git repo,
  fetch full history and tags, and enable `git describe --dirty=*`.
+
+Package: pistomp-audio
+Version: 1.1.0-4~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: rtirq-init, python3, alsa-utils
+Priority: optional
+Section: admin
+Filename: pool/main/p/pistomp-audio/pistomp-audio_1.1.0-4~pre1_arm64.deb
+Size: 13104
+SHA256: ad64f1e4397f1ed22f2330cd2f25600053e1aa4da241207763c34e1b8074d0df
+SHA1: 0ae31e25a29265d6ee22ac34724605203020195f
+MD5sum: df3ac43811985035dea0873149d44e8c
+Description: Realtime audio IRQ tuning and PCM bind repair for pi-Stomp
+ Raises the i2s audio DMA interrupt threads to SCHED_FIFO 90 so they sit
+ above jackd. On Pi 3/4 the shipped resolver derives the audio IRQs from
+ the device topology (name matching cannot: every bcm2835 DMA channel
+ shares the label "DMA IRQ"); on Pi 5 it defers to rtirq with the packaged
+ config.
+ .
+ Also repairs a sound card that bound without its dmaengine platform
+ component, which makes every open() of the PCM return EINVAL with nothing
+ in the kernel log. ASoC binds the platform half of a DAI link with no
+ deferred probe, and bcm2835-i2s registers its CPU DAI before that
+ platform, so a machine driver matching by of_node can bind to the wrong
+ component. OTA upgrades take effect at the next boot.
 
 Package: pistomp-bluetooth
 Version: 1.0.0-1~pre2
