@@ -1,3 +1,9 @@
+lcd-splash (1.0-23) trixie; urgency=medium
+
+  * Draw the boot story from an event log: units post stages, a boot-time daemon draws the 1.0 layout, and the app claims the panel with no handoff. Reboot, shutdown and power off screens take the same layout (promotes 1.0-23~pre6).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 23:49:38 +0000
+
 lcd-splash (1.0-23~pre6) trixie; urgency=medium
 
   * First boot keeps its strip: a normal-boot stage posted before firstboot.service (pistomp-pcm-check's card stage) no longer switches the screen to the boot strip for a moment.
