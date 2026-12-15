@@ -1,0 +1,104 @@
+#!/bin/sh
+# Choose the JACK backend before jackd starts. Runs as root (ExecStartPre=+) to load snd-aloop.
+#
+# JACK_DEVICE=hw:CARD=<id> (or hw:<id>) names an external interface. When that card is absent, jackd runs on
+# a loopback card (snd-aloop) with the port counts the card had last time, so mod-host and
+# mod-ui still start and the player can edit boards. The loopback runs the ALSA driver, which
+# keeps -X seq (system:midi_*, USB-MIDI); the dummy driver has none. Any other JACK_DEVICE
+# (hw:0, hw:1, plughw:..., ...) goes through untouched. Nothing here restarts jackd.
+#
+# Writes, each replaced atomically:
+#   /run/pistomp/jack-backend  KEY=value for pi-stomp: BACKEND (alsa|loopback), EXTERNAL,
+#                              CARD_ID, CARD_NAME, CAPTURE, PLAYBACK
+#   /run/pistomp/jack-driver   JACK_PCM and JACK_CHANNELS for jackdrc; empty unless looping back
+set -eu
+
+DEFAULTS="${PISTOMP_JACK_DEFAULTS:-/etc/default/jack}"
+ASOUND="${PISTOMP_ASOUND:-/proc/asound}"
+RUN="${PISTOMP_RUN_DIR:-/run/pistomp}"
+STATE="${PISTOMP_STATE_DIR:-/var/lib/pistomp-jack}"
+MODPROBE="${PISTOMP_MODPROBE:-modprobe}"
+BOOT_WAIT="${PISTOMP_BOOT_WAIT:-8}"
+HAT_STATES="${PISTOMP_HAT_STATES:-/usr/lib/pistomp/alsa}"
+LOOPBACK=Probe
+
+write_atomic() {
+    cat > "$1.tmp"
+    chmod 644 "$1.tmp"
+    mv -f "$1.tmp" "$1"
+}
+
+# Value of KEY $1 in the cache file, empty when there is no cache.
+cached() {
+    sed -n "s/^$1=//p" "$cache" 2> /dev/null || :
+}
+
+# Largest "Channels:" in section $2 (Playback|Capture) of a USB stream file; JACK opens the largest.
+channels() {
+    awk -v s="$2" '/^[A-Za-z]+:/ { sec = $1; sub(/:$/, "", sec); next }
+        sec == s && $1 == "Channels:" && $2 + 0 > max { max = $2 + 0 }
+        END { if (max) print max }' "$1"
+}
+
+# shellcheck disable=SC1090
+. "$DEFAULTS"
+device="${JACK_DEVICE:-hw:0}"
+id=""
+case "$device" in
+    hw:*) id="${device#hw:}"; id="${id%%,*}"; id="${id#CARD=}" ;;
+esac
+# ALSA ids start with a letter or underscore; hw:1 and hw:CARD=1 are indexes.
+case "$id" in
+    "" | [!A-Za-z_]* | *[!A-Za-z0-9_]*) id="" ;;
+esac
+# A HAT named by id is still the HAT: recovery repairs it, a loopback would hide it.
+# pistomp-audio ships a state.<id> section for every supported HAT.
+if [ -n "$id" ] && grep -qs "^state\.$id " "$HAT_STATES"/*.state; then id=""; fi
+
+mkdir -p "$RUN"
+first_start=1
+[ -e "$RUN/jack-prep.seen" ] && first_start=0
+: > "$RUN/jack-prep.seen"
+
+backend=alsa; external=0; name=""; capture=""; playback=""; pcm=""; chan=""
+if [ -n "$id" ]; then
+    external=1
+    # Only the first start after power-on waits; a Restart or crash restart does not.
+    tries=0
+    [ "$first_start" = 1 ] && tries=$((BOOT_WAIT * 10))
+    while [ ! -e "$ASOUND/$id" ] && [ "$tries" -gt 0 ]; do
+        sleep 0.1
+        tries=$((tries - 1))
+    done
+
+    cache="$STATE/$id"
+    if [ -e "$ASOUND/$id" ]; then
+        name="$(sed -n "s/^ *[0-9][0-9]* \[$id *\]: [^ ]* - //p" "$ASOUND/cards" | head -n 1 | tr -cd '[:print:]')"
+        if [ -r "$ASOUND/$id/stream0" ]; then
+            capture="$(channels "$ASOUND/$id/stream0" Capture)"
+            playback="$(channels "$ASOUND/$id/stream0" Playback)"
+            mkdir -p "$STATE" && printf 'CAPTURE=%s\nPLAYBACK=%s\nNAME=%s\n' "$capture" "$playback" "$name" |
+                write_atomic "$cache" || echo "jack-prep: cannot cache $id in $STATE" >&2
+        fi
+    else
+        backend=loopback
+        capture="$(cached CAPTURE)"
+        playback="$(cached PLAYBACK)"
+        name="$(cached NAME)"
+        # snd-aloop has at most 32 channels per direction.
+        capture="$(( ${capture:-2} > 32 ? 32 : ${capture:-2} ))"
+        playback="$(( ${playback:-2} > 32 ? 32 : ${playback:-2} ))"
+        "$MODPROBE" -q snd-aloop index=7 "id=$LOOPBACK" || true
+        if [ ! -e "$ASOUND/$LOOPBACK" ]; then
+            echo "jack-prep: $id is absent and the loopback card did not load" >&2
+            exit 1
+        fi
+        pcm="hw:CARD=$LOOPBACK,DEV=0"
+        chan="-i $capture -o $playback"
+    fi
+    echo "jack-prep: $id ${backend}" >&2
+fi
+
+printf 'BACKEND=%s\nEXTERNAL=%s\nCARD_ID=%s\nCARD_NAME=%s\nCAPTURE=%s\nPLAYBACK=%s\n' \
+    "$backend" "$external" "$id" "$name" "$capture" "$playback" | write_atomic "$RUN/jack-backend"
+{ [ -z "$pcm" ] || printf "JACK_PCM='%s'\nJACK_CHANNELS='%s'\n" "$pcm" "$chan"; } | write_atomic "$RUN/jack-driver"

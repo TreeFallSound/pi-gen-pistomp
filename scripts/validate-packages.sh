@@ -1,30 +1,26 @@
 #!/usr/bin/env bash
 # PR-time validation of the debpkg/CI contract.
 #
-# Catches the landmines that today only surface at image build time,
-# long after a PR has merged:
+# Catches the landmines that otherwise surface 20 minutes into an image build,
+# or after a merge has already published something wrong:
 #
 #   1. A package listed in stage2/05-pistomp/02-run.sh's `apt-get install`
-#      block has no .github/workflows/build-<pkg>.yml — the image's
-#      `apt-get install` will hard-fail because the .deb was never built
-#      (the rpi-preseed landmine).
-#   2. A PR touches debpkgs/<pkg>/** without bumping debian/changelog —
-#      the post-merge duplicate-version gate would silently skip the
-#      publish (build-deb.yml:80-94). Failing at PR time is faster.
-#   3. A PR adds a new debpkgs/<pkg>/ directory but doesn't ship the
-#      corresponding build-<pkg>.yml workflow in the same diff — belt-
-#      and-suspenders to (1) for packages not yet wired into 02-run.sh.
-#   4. A .github/workflows/build-<name>.yml has paths: debpkgs/<pkg>/**
-#      but no debpkgs/<pkg>/ directory exists — typo, or a stale
-#      workflow left after a package was removed.
-#   6. A debpkgs/<pkg>/debian/control carries a Version: field. It is never
-#      read (the version comes from debian/changelog) and drifts:
-#      pistomp-bluetooth's said ~pre1 long after ~pre2 shipped.
-#   5. A PR changes what the RT kernel builds from (rt-kernel/**, or the
+#      block is not built by any debpkgs/<pkg>/ — the image's `apt-get
+#      install` hard-fails (the rpi-preseed landmine).
+#   2. A PR changes a debpkgs/<pkg>/debian/changelog version to one that does
+#      not sort higher. Changing a package WITHOUT a bump is fine: main goes to
+#      trixie-unstable on its own, and a bump is the decision to release.
+#   3. A PR changes what the RT kernel builds from (rt-kernel/**, or the
 #      KERNEL_VERSION / KERNEL_LOCALVERSION / LINUX_RPI_COMMIT pins in
 #      config.sh) without bumping KERNEL_DEB_VERSION — build-kernel.yml
-#      skips the build when that version is already published, so the
-#      image would keep shipping the previous kernel.
+#      skips the build when that version is already published, so the image
+#      would keep shipping the previous kernel.
+#   4. A debpkgs/<pkg>/debian/control carries a Version: field. It is never
+#      read (the version comes from debian/changelog) and drifts:
+#      pistomp-bluetooth's said ~pre1 long after ~pre2 shipped.
+#   5. scripts/channels.py cannot hash a package's inputs: a package names two
+#      upstream repos, or its build dependencies form a cycle or a chain
+#      deeper than packages.yml's build layers.
 #
 # Exits non-zero if any check failed; all failures are reported together
 # so a PR shows every problem in one pass, not just the first.
@@ -39,18 +35,13 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${ROOT_DIR}" || exit 1
 
 INSTALL_LIST="${ROOT_DIR}/stage2/05-pistomp/02-run.sh"
-WORKFLOW_DIR="${ROOT_DIR}/.github/workflows"
 DEBPKGS_DIR="${ROOT_DIR}/debpkgs"
 
-# Packages in stage2/05-pistomp/02-run.sh's apt install lines that should
-# NOT have a .github/workflows/build-<pkg>.yml because they aren't built
-# by this repo:
-#   jack2-pistomp / lg / lg-pistomp — installed earlier in
-#     stage2/00-dummy-packages/01-run.sh via apt-get install, present in
-#     02-run.sh only in a *comment*; harmless if a maintainer ever moves
-#     them into the install block.
-#   jack-example-tools — Trixie-apt, not a custom deb (02-run.sh:42-43).
-ALLOWLIST="jack2-pistomp lg lg-pistomp jack-example-tools"
+# Names in stage2/05-pistomp/02-run.sh's apt install lines that no
+# debpkgs/*/debian/control builds under that name:
+#   lg — a Provides: of lg-pistomp.
+#   jack-example-tools — Trixie-apt, not a custom deb.
+ALLOWLIST="lg jack-example-tools"
 
 # Resolve the base ref for the diff comparison. GITHUB_BASE_REF is set in
 # pull_request events (e.g. "main"); falling back to origin/main covers
@@ -78,7 +69,7 @@ get_changelog_version() {
     fi
 }
 
-# debian/changelog is the only version source, matching build-deb.yml — the
+# debian/changelog is the only version source, matching build-package.yml — the
 # dpkg-deb packages included; their control has no Version: field (Check 6).
 get_pkg_version() {
     local pkg_dir="$1"
@@ -103,7 +94,7 @@ allowlisted() {
 # Check 1 — every package in 02-run.sh's apt install lines has a workflow
 # ---------------------------------------------------------------------------
 
-echo "==> Check 1: every apt-installed package has a .github/workflows/build-<pkg>.yml"
+echo "==> Check 1: every apt-installed package is built by a debpkgs/<pkg>/"
 
 check1_fail=0
 
@@ -153,12 +144,11 @@ while IFS= read -r pkg; do
         echo "  SKIP  ${pkg} (allowlisted: not a custom deb)"
         continue
     fi
-    workflow="${WORKFLOW_DIR}/build-${pkg}.yml"
-    if [ ! -f "${workflow}" ]; then
-        echo "  FAIL  ${pkg} is in ${INSTALL_LIST#${ROOT_DIR}/} install list but has no .github/workflows/build-${pkg}.yml"
-        check1_fail=1
+    if grep -qx "Package: ${pkg}" "${DEBPKGS_DIR}"/*/debian/control 2>/dev/null; then
+        echo "  OK    ${pkg} is built by debpkgs/"
     else
-        echo "  OK    ${pkg} has build-${pkg}.yml"
+        echo "  FAIL  ${pkg} is in ${INSTALL_LIST#${ROOT_DIR}/} install list but no debpkgs/*/debian/control builds it"
+        check1_fail=1
     fi
 done <<< "${installed_pkgs}"
 
@@ -167,7 +157,7 @@ done <<< "${installed_pkgs}"
 # ---------------------------------------------------------------------------
 
 echo ""
-echo "==> Check 2: every modified debpkgs/<pkg>/ has a bumped debian/changelog (vs ${BASE_REF_FOR_DIFF})"
+echo "==> Check 2: a changed debian/changelog version sorts higher (vs ${BASE_REF_FOR_DIFF})"
 
 check2_fail=0
 
@@ -234,123 +224,27 @@ else
         fi
 
         if [ "${head_ver}" = "${base_ver}" ]; then
-            echo "  FAIL  debpkgs/${pkg}/ modified in PR but version unchanged (${head_ver}); run: ./scripts/bump-version.sh ${pkg} \"...\""
-            check2_fail=1
+            echo "  OK    debpkgs/${pkg}/ changed without a bump (${head_ver}): trixie-unstable only"
         elif command -v dpkg >/dev/null 2>&1 \
              && ! dpkg --compare-versions "${head_ver}" gt "${base_ver}"; then
-            # A differing version isn't enough: a downgrade also differs, and it
-            # would sail past the PR check only to be refused by reprepro after
-            # merge (or, worse, publish a version apt will never offer devices,
-            # since '~' sorts below the release it precedes).
+            # A downgrade would be released after merge as a version apt never
+            # offers a device that already has the higher one.
             echo "  FAIL  debpkgs/${pkg}/ version went backwards: ${base_ver} → ${head_ver} (must sort greater)"
             check2_fail=1
         else
-            echo "  OK    debpkgs/${pkg}/ bumped ${base_ver} → ${head_ver}"
+            echo "  OK    debpkgs/${pkg}/ bumped ${base_ver} → ${head_ver} (released on merge)"
         fi
     done <<< "${changed_pkg_dirs}"
 fi
 
 # ---------------------------------------------------------------------------
-# Check 3 — any new debpkgs/<pkg>/ directory in the PR ships its workflow
+# Check 3 — kernel-affecting changes bump KERNEL_DEB_VERSION
 # ---------------------------------------------------------------------------
 
 echo ""
-echo "==> Check 3: new debpkgs/<pkg>/ directories ship a build-<pkg>.yml"
+echo "==> Check 3: rt-kernel/ or kernel pin changes bump KERNEL_DEB_VERSION (vs ${BASE_REF_FOR_DIFF})"
 
 check3_fail=0
-
-if ! git rev-parse --verify "${BASE_REF_FOR_DIFF}" >/dev/null 2>&1; then
-    echo "  SKIP  base ref ${BASE_REF_FOR_DIFF} not resolvable"
-else
-    # From git, symmetrically with base_pkgs below. Globbing the working tree
-    # also catches untracked and gitignored dirs (build output, a package dir
-    # left over from another branch), each of which reads as a new package —
-    # locally only, since CI checks out fresh.
-    head_pkgs="$(
-        git ls-tree --name-only HEAD debpkgs/ \
-            | sed -n 's|^debpkgs/\([^/]*\)$|\1|p' \
-            | sort -u
-    )"
-    base_pkgs="$(
-        git ls-tree --name-only "${BASE_REF_FOR_DIFF}" debpkgs/ \
-            | sed -n 's|^debpkgs/\([^/]*\)$|\1|p' \
-            | sort -u
-    )"
-    new_pkgs="$(comm -23 <(echo "${head_pkgs}") <(echo "${base_pkgs}"))"
-
-    if [ -z "${new_pkgs}" ]; then
-        echo "  OK    no new debpkgs/<pkg>/ directories in PR"
-    fi
-    while IFS= read -r pkg; do
-        [ -z "${pkg}" ] && continue
-        workflow="${WORKFLOW_DIR}/build-${pkg}.yml"
-        if [ ! -f "${workflow}" ]; then
-            echo "  FAIL  new package debpkgs/${pkg}/ has no .github/workflows/build-${pkg}.yml"
-            check3_fail=1
-        else
-            echo "  OK    debpkgs/${pkg}/ ships build-${pkg}.yml in the same PR"
-        fi
-    done <<< "${new_pkgs}"
-fi
-
-# ---------------------------------------------------------------------------
-# Check 4 — every build-<name>.yml workflow's paths: filter points at a real
-# debpkgs/<pkg>/ directory (catches typos and stale workflows after deletion)
-# ---------------------------------------------------------------------------
-
-echo ""
-echo "==> Check 4: every build-*.yml paths: filter names an existing debpkgs/<pkg>/"
-
-check4_fail=0
-
-for wf in "${WORKFLOW_DIR}"/build-*.yml; do
-    [ -e "${wf}" ] || continue
-    wf_name="$(basename "${wf}" .yml)"
-    # The reusable build-deb.yml has no `paths:` filter — skip it (it's
-    # called via workflow_call, never triggered directly).
-    [ "${wf_name}" = "build-deb" ] && continue
-    # build-image.yml has no debpkgs paths — skip it too.
-    [ "${wf_name}" = "build-image" ] && continue
-    # build-kernel.yml builds from rt-kernel/, not debpkgs/ — see check 5.
-    [ "${wf_name}" = "build-kernel" ] && continue
-
-    # First `paths:` filter block: extract package dir from the first
-    # `debpkgs/<pkg>/**` token. We require exactly one package per
-    # workflow; the existing template enforces this.
-    pkg=$(awk '
-        /^[[:space:]]*paths:/ { in_paths = 1; next }
-        in_paths && /^[[:space:]]*-[[:space:]]*'\''debpkgs\// {
-            match($0, /debpkgs\/[^\/'\'')]+/)
-            if (RSTART > 0) {
-                print substr($0, RSTART + length("debpkgs/"), RLENGTH - length("debpkgs/"))
-                exit
-            }
-        }
-        in_paths && /^[[:space:]]*[a-zA-Z]/ { in_paths = 0 }
-    ' "${wf}" | head -1)
-
-    if [ -z "${pkg}" ]; then
-        echo "  FAIL  ${wf_name}: could not parse a debpkgs/<pkg>/** entry from its paths: filter"
-        check4_fail=1
-        continue
-    fi
-
-    if [ ! -d "${DEBPKGS_DIR}/${pkg}" ]; then
-        echo "  FAIL  ${wf_name}: paths: debpkgs/${pkg}/** but no debpkgs/${pkg}/ directory exists"
-        check4_fail=1
-    else
-        echo "  OK    ${wf_name} → debpkgs/${pkg}/"
-    fi
-done
-
-# ---------------------------------------------------------------------------
-# Check 5 — kernel-affecting changes bump KERNEL_DEB_VERSION
-# ---------------------------------------------------------------------------
-
-echo ""
-echo "==> Check 5: rt-kernel/ or kernel pin changes bump KERNEL_DEB_VERSION (vs ${BASE_REF_FOR_DIFF})"
-
-check5_fail=0
 
 # Read a scalar assignment out of a config.sh text blob — the base revision
 # comes from `git show`, and sourcing arbitrary revisions is a foot-gun.
@@ -397,7 +291,7 @@ else
             echo "  OK    no kernel-affecting changes in PR"
         elif [ -z "${head_kver}" ]; then
             echo "  FAIL  could not read KERNEL_DEB_VERSION from config.sh"
-            check5_fail=1
+            check3_fail=1
         elif [ "${head_kver}" = "${base_kver}" ]; then
             # Only suggest a next revision when the version ends in -<digits>.
             if [[ "${head_kver}" =~ ^(.*)-([0-9]+)$ ]]; then
@@ -409,11 +303,11 @@ else
             echo "        build-kernel.yml skips the build when kernel/${head_kver} is already"
             echo "        published, so the image would keep shipping the old kernel."
             echo "        Bump the revision in config.sh (e.g. ${suggestion})."
-            check5_fail=1
+            check3_fail=1
         elif command -v dpkg >/dev/null 2>&1 \
              && ! dpkg --compare-versions "${head_kver}" gt "${base_kver}"; then
             echo "  FAIL  KERNEL_DEB_VERSION went backwards: ${base_kver} → ${head_kver} (must sort greater)"
-            check5_fail=1
+            check3_fail=1
         else
             echo "  OK    kernel changed (${reasons}); KERNEL_DEB_VERSION bumped ${base_kver} → ${head_kver}"
         fi
@@ -421,13 +315,13 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Check 6 — no debian/control carries a Version: field
+# Check 4 — no debian/control carries a Version: field
 # ---------------------------------------------------------------------------
 
 echo ""
-echo "==> Check 6: debian/changelog is the only version source (no Version: in debian/control)"
+echo "==> Check 4: debian/changelog is the only version source (no Version: in debian/control)"
 
-check6_fail=0
+check4_fail=0
 
 for control in "${DEBPKGS_DIR}"/*/debian/control; do
     [ -f "${control}" ] || continue
@@ -435,12 +329,27 @@ for control in "${DEBPKGS_DIR}"/*/debian/control; do
         pkg="$(basename "$(dirname "$(dirname "${control}")")")"
         echo "  FAIL  debpkgs/${pkg}/debian/control carries a Version: field"
         echo "        Remove it — stage_control writes it from debian/changelog."
-        check6_fail=1
+        check4_fail=1
     fi
 done
 
-if [ "${check6_fail}" -eq 0 ]; then
+if [ "${check4_fail}" -eq 0 ]; then
     echo "  OK    no debian/control carries a Version: field"
+fi
+
+# ---------------------------------------------------------------------------
+# Check 5 — every package's inputs can be hashed
+# ---------------------------------------------------------------------------
+
+echo ""
+echo "==> Check 5: scripts/channels.py can hash every package's inputs"
+
+check5_fail=0
+if out="$(python3 "${SCRIPT_DIR}/channels.py" inputs --offline 2>&1 >/dev/null)"; then
+    echo "  OK    input records and build layers resolve"
+else
+    echo "  FAIL  ${out}"
+    check5_fail=1
 fi
 
 # ---------------------------------------------------------------------------
@@ -448,7 +357,7 @@ fi
 # ---------------------------------------------------------------------------
 
 echo ""
-total_fail=$(( check1_fail + check2_fail + check3_fail + check4_fail + check5_fail + check6_fail ))
+total_fail=$(( check1_fail + check2_fail + check3_fail + check4_fail + check5_fail ))
 if [ "${total_fail}" -eq 0 ]; then
     echo "==> All checks passed."
     exit 0

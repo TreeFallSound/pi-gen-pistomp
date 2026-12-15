@@ -57,6 +57,15 @@ Pin-Priority: 1001
 PREF
 fi
 
+# Build only; 05-run.sh removes it. The Raspberry Pi archive's rpi-preseed
+# 0.2.1 outranks the fork and drops Imager's SSH keys (fixed upstream in
+# afdccc8c, not released). OTA needs no pin: rpi-preseed acts only at first boot.
+cat > /etc/apt/preferences.d/pistomp-build-rpi-preseed << 'PREF'
+Package: rpi-preseed
+Pin: release o=pistomp
+Pin-Priority: 990
+PREF
+
 apt-get update -qq
 
 # Install early so later stages can assert their files exist

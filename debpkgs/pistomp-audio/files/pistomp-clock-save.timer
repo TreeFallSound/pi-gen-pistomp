@@ -1,0 +1,10 @@
+[Unit]
+Description=Save the system clock every 10 minutes
+
+[Timer]
+# Monotonic on purpose: a wall-clock timer would fire in a burst when NTP steps the clock.
+OnBootSec=10min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

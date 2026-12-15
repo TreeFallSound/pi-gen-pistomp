@@ -10,16 +10,16 @@ Environment=JACK_PROMISCUOUS_SERVER=jack
 LimitRTPRIO=infinity
 LimitMEMLOCK=infinity
 AmbientCapabilities=CAP_SYS_NICE CAP_IPC_LOCK
-# This branch does not ship jack-prep, so it must not exec it: the unit would fail
-# on every boot. On feat/usb-audio-fallback, where jack-prep exists and is installed
-# by this same debian/rules step, its line goes ABOVE this one (no `-`), so the wait
-# for an absent USB interface is charged to the card stage, not to the engine.
+# jack-prep goes before the engine stage, so the wait for an absent card counts as the card stage.
+ExecStartPre=+/usr/lib/pistomp/jack-prep
 ExecStartPre=-+/usr/bin/lcd-splash stage engine
 ExecStopPost=-+/usr/bin/lcd-splash exited engine
 ExecStart=/usr/lib/pistomp/jackdrc
 User=jack
 Group=jack
 Restart=always
+# A dead driver is replaced with kill -s KILL: a plain stop blocks on it. Not a failure.
+SuccessExitStatus=SIGKILL
 RestartSec=1
 TimeoutStopSec=5
 

@@ -81,6 +81,7 @@ Build process executes ordered stages.
 - **Per-CPU defaults live in `jackdrc`, not `firstboot.sh`.** `firstboot.sh` never bakes a model-derived value (e.g. `JACK_PERIOD`, `JACK_PORT_MAX`) into `/etc/default/jack` — it writes those keys empty unless the user set them in `pistomp.conf`. The per-model default (`grep 'Pi 5' /proc/device-tree/model`) is computed inside `jackdrc` at **every** boot. This is deliberate: `/etc/default/jack` is written once and never touched again, whereas `jackdrc` ships in `jack2-pistomp`. Keeping the defaults in `jackdrc` means (1) updated defaults reach existing devices over OTA, and (2) an SD card moved between Pi models (e.g. Pi 3A+ ↔ Pi 5) picks the right value on the next boot instead of a value frozen at first boot on the other machine. A value explicitly set in `pistomp.conf` is still written through and wins.
 - **`jackdrc` and `jack.service` ship in the `jack2-pistomp` package**, not the image, so JACK startup changes reach existing devices over OTA. `jackdrc` lives at `/usr/lib/pistomp/jackdrc` rather than `/etc` so it is not a dpkg conffile — a conffile prompt would hang the unattended `apt-get install -f -y -qq` that `pistomp-recovery` runs. `dh_installsystemd` is a no-op for the same reason it is in the `pi-stomp` package: an upgrade must not restart JACK and take down mod-host, mod-ui and pi-stomp. `postinst` does a `daemon-reload` and renames a pre-existing `/etc/jackdrc` to `/etc/jackdrc.obsolete`; the new unit takes effect at the next boot.
 - **Both packaged files are overwritten on upgrade. `/etc/default/jack` is not** — no package owns it, so user edits there are permanent. It carries `JACK_SAMPLE_RATE`, `JACK_PERIOD`, `JACK_DEVICE`, `JACK_NPERIODS`, `JACK_RTPRIO`, `JACK_PORT_MAX`, and the `JACK_EXTRA_ARGS` / `JACK_DRIVER_ARGS` escape hatches (server-half and driver-half of the jackd command line, split at the first `-d`). Any key absent or empty falls back to a default inside `jackdrc`, so `/etc/default/jack` files written before a key existed keep working unchanged. To override the unit rather than its arguments, use a drop-in at `/etc/systemd/system/jack.service.d/`.
+- **External USB audio interface.** `JACK_DEVICE=hw:CARD=<id>` (or `hw:<id>`) names an interface by its ALSA card id (recovery writes the first form; `hw:0` is the HAT). An id that is a supported HAT (pistomp-audio ships a `state.<id>` section for each) is resolved to the HAT first, so it never falls back. Index forms (`hw:1`) and plugin forms (`plughw:...`) get no fallback: an absent index has no identity, since a USB card becomes `hw:0` when the HAT is gone. `jack-prep`, run by `jack.service` as root before `jackdrc`, picks the backend. If that card is absent it loads `snd-aloop` (card `Probe`) and jackd runs on it with the card's cached port counts (`/var/lib/pistomp-jack/<id>`, 2x2 if never seen), so mod-host and mod-ui start and boards stay editable. The fallback is a loopback and not the dummy driver because only the ALSA driver provides `-X seq`; without it every `system:midi_*` port vanishes and mod-ui drops the separated-mode MIDI arcs of a board saved in that state. The first start after power-on waits up to 8 s for the card. `/run/pistomp/jack-backend` (`BACKEND` alsa|loopback, `EXTERNAL`, `CARD_ID`, `CARD_NAME`, `CAPTURE`, `PLAYBACK`) tells pi-stomp what runs. **Nothing restarts jackd on its own**: a restart reloads the saved board and can lose unsaved edits. A dead ALSA driver never reattaches and `systemctl restart jack` blocks on it, so the player's Restart is `systemctl kill -s KILL jack` then `systemctl --no-block restart jack`; `SuccessExitStatus=SIGKILL` keeps that out of `OnFailure=`. Needs a Pi 4 or 5. Tests: `debpkgs/jack2-pistomp/tests`, `debpkgs/pistomp-audio/tests`.
 - **JACK shm sizing**: the segment is `sizeof(JackGraphManager) + 33,808 * port_max` bytes, mlocked and fully resident. Each port carries a fixed `BUFFER_SIZE_MAX` (8192-frame) buffer regardless of `JACK_PERIOD`. `jackdrc` passes `--port-max` — 512 on a Pi 5, else 256 — overridable via `JACK_PORT_MAX` in `/etc/default/jack`. Upstream's 2048 default costs 102MB, 22% of RAM on a 512MB Pi 3A+, against the ~42 ports a loaded pedalboard uses. The fixed base is set by `--clients` and `--ports-per-application` at build time (see `debpkgs/jack2-pistomp/debian/rules`); upstream's 256/2048 defaults cost 36MB before any port exists, and 64/512 brings that to 8MB.
 - **SSH host keys: generated at build, replaced at first boot.** The governing rule, learned from two separate lockouts: *the existence of a host key must never depend on a boot-time step succeeding* — only its uniqueness may. `stage2/01-sys-tweaks/01-run.sh` runs `ssh-keygen -A` in the chroot, so every image ships with working keys and sshd can always start. `regenerate-ssh-host-keys.service` then swaps in per-device keys on first boot, ordered `Before=ssh.service ssh.socket` with a `Wants=` (**never** `Requires=`) drop-in on both, so no client ever pins the shared factory key. The script stages new keys in a temp dir under `/etc/ssh` and `mv`s them in — a same-filesystem `rename(2)`, atomic per key — so there is no window with zero keys; on any failure it keeps the factory keys, leaves the stamp, and exits non-zero to land in the journal. Worst case is a shared key, never no key.
 - **SSH lockout guard.** `firstboot.sh` asserts, against `sshd -T` (the only source that resolves `Include`, `sshd_config.d` and defaults the way the daemon does), that sshd will accept *something*: if `PasswordAuthentication no` and UID 1000 has no non-empty authorized-keys file, it drops `/etc/ssh/sshd_config.d/00-pistomp-lockout-guard.conf` re-enabling passwords and says so on the LCD. Deliberately phrased as an invariant over the effective config rather than a check for any particular writer — rpi-preseed, `pistomp.conf` and the image's own `sshd_config` edits can each produce that state, and the interesting failures are the unanticipated ones. The `00-` prefix matters: sshd takes the **first** value it sees for a keyword and Debian `Include`s `sshd_config.d/*.conf` at the top of `sshd_config`, so sorting ahead of every other drop-in is what makes it win.
@@ -88,6 +89,7 @@ Build process executes ordered stages.
 - **lilv is installed via apt** (`python3-lilv liblilv-dev`) — no source build needed on Trixie.
 - **lcd-splash** is a C binary compiled from source in `debpkgs/lcd-splash/src/`. It uses `lgpio` (linked against the extracted `lg.deb` at build time) to drive the ILI9341 SPI LCD directly. It takes `lcd-splash <image.rgb565> [message]` and each boot stage passes its own artwork. The source artwork lives as PNGs in `debpkgs/lcd-splash/images/`; `build.sh` converts each to a raw 320x240 big-endian RGB565 blob with `src/png2rgb565.py` (stdlib only, no Pillow) and ships them at `/usr/share/pistomp/splash/<name>.rgb565`. The message is drawn in light grey in the band below `MSG_REGION_TOP` (y=160), which the artwork leaves empty.
 - **Realtime IRQ tuning** ships in the `pistomp-audio` package (so it reaches deployed devices over OTA), alongside the `rtirq-init` apt package it depends on. `pistomp-audio-irq.service` runs `/usr/lib/pistomp/pistomp-audio-irq.py` (see `docs/audio-dma-irq-inversion.md`): on a Pi 5 the script defers to the init script with the packaged config (postinst writes `/etc/default/rtirq` from `/usr/lib/pistomp/rtirq.conf` — the path is rtirq-init's conffile, so the package cannot own or divert it without a dpkg prompt), exactly as the old `rtirq.service` always did; on a Pi 2/3/4 every bcm2835 DMA channel requests its interrupt with the same label `DMA IRQ`, so name matching cannot tell the audio lines from the SD card and LCD lines — the script instead derives the audio lines from the sysfs `slave` links and the DMA controller's device tree, and raises them itself. The postinst also removes and masks the old stage2-baked `rtirq.service`: rtirq-init's enabled rc links would otherwise let systemd-sysv-generator resurrect it outside the unit's `Before=jack.service` ordering.
+- **The clock has no battery, so it is saved by software.** The Pi 5 RTC reads 1970 after a power loss. systemd restores the time from the mtime of `/var/lib/systemd/timesync/clock`, which timesyncd touches only on a sync or a clean stop; an offline session or a pulled plug leaves it old, and the next boot starts in the past. `pistomp-audio` ships `pistomp-clock-save.timer`, which touches that file every 10 minutes (a monotonic timer, so a clock step cannot make it fire in a burst) and never moves it backwards. `pistomp-clock-save-shutdown.service` saves it once more at shutdown, 10 s ahead of now, so the next boot never starts before its last journal line (journald rotates when it does). When the clock steps forward at the first NTP sync, about 30 s after boot, systemd runs every missed `Persistent=` timer at once. `pistomp-audio` therefore adds vendor drop-ins that run `fstrim`, `logrotate`, `dpkg-db-backup` and `e2scrub_all` at idle CPU and I/O priority. Measured on a Pi 5 with an idle board: the burst took about 4 s and gave no xruns. The journal records the stale time for the first 30 s of such a boot (`dmesg -T` recomputes it), so use `journalctl -o short-monotonic` when you debug a boot.
 - **Networking** matches pistomp-arch exactly: wired NM profile with 15 s DHCP timeout + link-local fallback (`eth0`), wifi power-save off, MAC randomization off, multihome policy routing dispatcher.
 - **WiFi hotspot** is started on demand by `wifi-check.service` (after NM settles), not via rc.local. It only starts if neither WiFi nor ethernet is connected.
 - **The stage2 chroot has no network tools.** At `stage2/00-dummy-packages` the rootfs is a ~11k-file bootstrap — no `wget`, `curl`, or `ca-certificates` (wget arrives ~15s later). Reachability probes belong on the build container, *before* `on_chroot`. A `wget --spider` there silently failed "command not found", skipped the `trixie-testing` source, and shipped stable packages inside a `-rc` image. `scripts/verify-image-packages.sh` now fails the build when installed versions don't match `check-packages.sh`'s pre-flight resolution.
@@ -192,9 +194,10 @@ Custom packages live under `debpkgs/<pkg>/`. Each has:
 **`scripts/build-common.sh`** is sourced by every `build.sh` and provides:
 - Env setup: `source config.sh`, `CACHE_DIR`, `WORKDIR`, `mkdir -p`
 - `cache_check()` — no-op (kept for compatibility; formerly skipped cached builds)
+- `sync_upstream <repo> <ref> <dir>` — clean checkout of the upstream at `<ref>`, or at `UPSTREAM_PIN` when CI sets it
 - `move_to_cache [dir]` — moves `${PKG}_*.deb` from the build parent dir into `CACHE_DIR`
 
-**`debian/changelog` is the version gate.** Nothing is published to GitHub Releases or the apt repo unless the version is bumped. All three duplicate-version gates (PR check, release tag, `reprepro`) key off it.
+**`debian/changelog` is the release gate.** A bump is the only thing that releases a package to `trixie` or `trixie-testing`; every other change on `main` reaches `trixie-unstable` automatically. See "OTA updates" → "Channels".
 
 ```bash
 ./scripts/bump-version.sh <pkg> "Description of change."          # production channel
@@ -203,7 +206,7 @@ Custom packages live under `debpkgs/<pkg>/`. Each has:
 
 `build.sh` reads the version from the changelog via `dpkg-parsechangelog` — no other files need updating.
 
-**No `debian/control` has a `Version:` field.** For the `dpkg-deb --build` packages (`lcd-splash`, `libfluidsynth2-compat`, `pistomp-audio`, `pistomp-usb-automount`, `pistomp-wifi`, `pistomp-bluetooth`), `stage_control()` in `scripts/build-common.sh` writes the binary control. It puts `Version:` from the changelog after `Package:`, and removes `Build-Depends:`. It stops the build if the source control has a `Version:`. Check 6 of `validate-packages.sh` finds one at PR time. A checked-in `Version:` goes stale: `pistomp-bluetooth` showed `1.0.0-1~pre1` while `~pre2` shipped.
+**No `debian/control` has a `Version:` field.** For the `dpkg-deb --build` packages (`lcd-splash`, `libfluidsynth2-compat`, `pistomp-audio`, `pistomp-usb-automount`, `pistomp-wifi`, `pistomp-bluetooth`), `stage_control()` in `scripts/build-common.sh` writes the binary control. It puts `Version:` from the changelog after `Package:`, and removes `Build-Depends:`. It stops the build if the source control has a `Version:`. Check 4 of `validate-packages.sh` finds one at PR time. A checked-in `Version:` goes stale: `pistomp-bluetooth` showed `1.0.0-1~pre1` while `~pre2` shipped.
 
 ### `overrides/` and `cache/` directory structure
 
@@ -249,7 +252,8 @@ Gotchas:
   `rt-kernel/diffconfig` alone silently ships the old kernel. `validate-packages.sh`
   check 5 catches this at PR time.
 - **Don't rename the `kernel/` tag prefix.** `publish-apt-repo.yml` only publishes
-  `debpkg/` tags; that's what keeps `linux-image` out of the OTA apt suite.
+  `debpkg/` tags and the `unstable` release; that's what keeps `linux-image` out of
+  the OTA apt suites.
 - `stage2/05-pistomp/03-run.sh` needs no edit for a version bump (it globs), but
   the `-rpi-v8-rt` flavour is hardcoded there, so changing `KERNEL_LOCALVERSION`
   does require editing it.
@@ -341,78 +345,99 @@ To test a different branch, set `PISTOMP_BRANCH` in `config.sh`.
 
 ## PR-time package validation (`.github/workflows/validate-packages.yml`)
 
-`scripts/validate-packages.sh` runs on every PR as the `validate` job, and is meant to be a **required status check** on `main`. It catches these landmines, which otherwise only occur 20 minutes into an image build:
+`scripts/validate-packages.sh` runs on every PR as the `validate` job, and is meant to be a **required status check** on `main`. It catches these landmines, which otherwise occur 20 minutes into an image build or after a merge has published something wrong:
 
-1. A package in `stage2/05-pistomp/02-run.sh`'s `apt-get install` block has no `.github/workflows/build-<pkg>.yml` — the rpi-preseed landmine (image's `apt-get install` hard-fails).
-2. A PR touches `debpkgs/<pkg>/**` without bumping `debian/changelog` (the post-merge duplicate-version gate would silently skip publishing — failing at PR is faster).
-3. A PR adds a new `debpkgs/<pkg>/` directory but doesn't ship the matching `build-<pkg>.yml` in the same diff.
-4. A `.github/workflows/build-<name>.yml` has `paths: debpkgs/<pkg>/**` but no `debpkgs/<pkg>/` exists (typo or stale workflow after a package's directory was deleted).
-5. A PR changes the kernel source (`rt-kernel/**` or the pins in `config.sh`) but does not bump `KERNEL_DEB_VERSION`.
-6. A `debpkgs/<pkg>/debian/control` has a `Version:` field.
+1. A package in `stage2/05-pistomp/02-run.sh`'s `apt-get install` block is not built by any `debpkgs/*/debian/control` — the rpi-preseed landmine (image's `apt-get install` hard-fails).
+2. A PR changes a `debian/changelog` version to one that does not sort higher. Changing a package **without** a bump is fine: it reaches `trixie-unstable` on its own.
+3. A PR changes the kernel source (`rt-kernel/**` or the pins in `config.sh`) but does not bump `KERNEL_DEB_VERSION`.
+4. A `debpkgs/<pkg>/debian/control` has a `Version:` field.
+5. `scripts/channels.py` cannot hash a package's inputs (two upstream repos in one package, a build-dependency cycle, or a chain deeper than `packages.yml`'s two build layers).
 
-Check 1 reads the `PISTOMP_PACKAGES="..."` block in `02-run.sh`, plus each literal `apt-get install` line. Keep one package name per line.
+The job also runs `scripts/tests/` (unit tests for `channels.py`, including a Debian version comparison checked against `dpkg`).
+
+Check 1 reads the `PISTOMP_PACKAGES="..."` block in `02-run.sh`, plus each literal `apt-get install` line. Keep one package name per line. Names no `debian/control` builds under that name (`lg`, a Provides of `lg-pistomp`; `jack-example-tools`, from Trixie) are in the script's `ALLOWLIST`.
 
 Run locally before pushing a PR: `./scripts/validate-packages.sh` (defaults base ref to `origin/main`; set `GITHUB_BASE_REF` to compare against another branch).
 
 To enable branch protection: merge the workflow, open one throwaway PR to let GitHub discover the check, then read the exact name off the PR's checks list (for reusable-workflow callers GitHub renders `<owner> / <job>`; for an inline job like this one it should be just `validate`, but verify before requiring it — a wrong name silently blocks every PR forever on a pending check). Add it under Settings → Branches → `main` → Require status checks.
 
-When hardcoding the allowlist of non-custom packages — `jack2-pistomp`, `lg`/`lg-pistomp` (installed earlier in `stage2/00-dummy-packages`), and `jack-example-tools` (Trixie apt) — is no longer accurate (those packages move into `02-run.sh` or vice versa), edit `ALLOWLIST` in the script. Any change to the install list that adds a package to `02-run.sh` must add its name to a workflow in the same PR.
-
 ## OTA updates
 
 Custom `.deb` packages ship on a GitHub Pages-hosted apt repository so devices can `apt upgrade` without reflashing. Full design in [`docs/OTA.md`](./docs/OTA.md); this section is the operator/developer cheat sheet.
 
-### Pipeline
+### Channels
+
+Three apt suites on the same gh-pages site. Each is a superset of the one before it: a device lists its suite and every suite below it, and apt installs the highest version.
+
+| Suite | Fed by | Example version | Who follows it |
+| :--- | :--- | :--- | :--- |
+| `trixie` | a `debian/changelog` bump to a plain version | `1.9.22-8` | every device |
+| `trixie-testing` | a bump to a `~` version (`bump-version.sh --pre`) | `1.9.22-9~pre1` | test devices, testing images |
+| `trixie-unstable` | `main` HEAD, built automatically | `1.9.22-9~pre1+snap202612141532` | opt-in only; no image ships it |
+
+**A changelog bump is the only thing that releases.** Merging a change without a bump puts it on `trixie-unstable` and nowhere else. A snapshot's version is the top changelog entry plus `+snap<UTC YYYYMMDDHHMM>`, which sorts above that entry and below the next bump, `~` or not. So cutting a `~preN` or a release supersedes the snapshots, and a `~preN` still sorts below its release, so test devices converge back onto stable.
+
+**What rebuilds.** `scripts/channels.py` hashes each package's inputs: the git tree of `debpkgs/<pkg>`, `scripts/build-common.sh`, the values of every `config.sh` variable the package's files mention, the resolved upstream commit (`git ls-remote`), and the hashes of its in-repo build dependencies (so a `hylia` change rebuilds `mod-host-pistomp`). A package is snapshotted only when that hash differs from both its release's and its current snapshot's, so a push usually builds one or two packages, not 27. The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, pistomp-recovery, ...). Releases made before this existed carry no `.inputs.json`, so those packages stay on `trixie-unstable` until their next release.
+
+**Provenance.** Every `.deb` carries `Pistomp-Inputs`, `Pistomp-Source-Commit` and (for git-backed packages) `Pistomp-Upstream-Commit` control fields — `apt show <pkg>` on a device says what it was built from — and its release carries the full input record as `<pkg>.inputs.json`. GitHub rewrites characters such as `~` in asset filenames (`1.9.22-9~pre1` is uploaded as `1.9.22-9.pre1`), so nothing reads a version from one.
+
+**Stale pre-releases.** A `~` version that stable has passed (or a snapshot that a release has passed) is pruned at publish; no device would ever install it. One still above stable is listed, with its age, in the pinned **"Pre-releases awaiting promotion"** issue, which `packages.yml` rewrites after every run.
+
+**A stable image skips a package it has no release for.** `scripts/check-packages.sh` reads all three suites. A package that is not in `overrides/` or the image's suites, but is in `trixie-testing` or `trixie-unstable`, goes to `deploy/testing-only-packages.txt`. `build-docker.sh` sends that list to the container as `SKIP_PACKAGES`, and `stage2/05-pistomp/02-run.sh` drops those names from `PISTOMP_PACKAGES`, because one unavailable package fails the whole `apt-get install`. A package in **no** suite is still an error — that is the rpi-preseed landmine. Do not change that error into a skip. The script also lists, for information only, packages where `main` is ahead of what the image installs.
+
+**Images** have channels too: `./build-docker.sh --pre` (or `IMG_CHANNEL=testing`, or a `release/<ver>-pre1`-style tag in CI) builds from `trixie` + `trixie-testing` and ships `pistomp-testing.list`, so devices flashed from it follow the pre-release channel, and the CI release is flagged prerelease (excluded from `releases/latest`). A `-rc<N>` tag is *not* this: it builds from the stable suite only and ships no testing sources line — see "Cutting an image release". A `release/<version>` tag on the same commit as a `-pre<N>` tag is a valid promotion, because CI rebuilds from the stable suite; only the built testing `.img.xz` carries `~` packages, so never re-upload that file. Promote the packages first if a package is what you were testing.
+
+### Pipeline (`.github/workflows/packages.yml`)
+
+Runs on every push to `main`, nightly, and on PRs (plan and build only):
 
 ```
-push debpkgs/<pkg>/**  →  build-<pkg>.yml  →  GitHub Release (debpkg/<pkg>/<ver>)
-                                              ↓
-                       publish-apt-repo.yml  →  gh-pages branch (reprepro index)
-                                              ↓
-device /etc/apt/sources.list.d/pistomp.list  →  apt update  →  apt install --only-upgrade <pkg>
+plan       channels.py plan: per package → release | snapshot | skip
+build-0/1  build-package.yml per package, in build-dependency layers
+release    publish-builds.sh: debpkg/<pkg>/<ver> Releases; snapshots → the rolling `unstable` Release
+publish    publish-apt-repo.yml: rebuild all three suites → one force-pushed gh-pages commit
+promotion  rewrite the pinned "awaiting promotion" issue
 ```
 
-### Release channels
+| File | What it does |
+| :--- | :--- |
+| `.github/workflows/packages.yml` | The orchestrator above. One queued run at a time on `main`. |
+| `.github/workflows/build-package.yml` | Builds one package. In-repo build dependencies come from this run's earlier layer or our apt repo — only from the build's own channel or a more stable one, so a release never links against a snapshot. Snapshots get a generated changelog entry; branch-tracking upstreams are fetched at the exact commit the plan hashed (`UPSTREAM_PIN`). Verifies the built version, stamps provenance (`scripts/stamp-deb.sh`). |
+| `.github/workflows/publish-apt-repo.yml` | `scripts/channels.py select` picks each suite's packages from the releases; reprepro builds the repo from scratch; `imager/` is carried forward; the result is force-pushed to `gh-pages` as a single commit, so `.deb`s never accumulate in git history. Shares the `gh-pages` concurrency group with `build-image.yml`'s manifest deploy. Run by hand to rebuild the index alone. |
 
-Two apt suites on the same gh-pages site: `trixie` (production, every device) and `trixie-testing` (pre-releases, opt-in test devices). The channel is decided by the changelog version alone: a `~` in the version (e.g. `1.2-4~pre1`, created with `./scripts/bump-version.sh --pre <pkg> "msg"`) publishes the GitHub Release as a prerelease and routes the `.deb` into `trixie-testing`. Experimental work can therefore merge to `main` freely — production devices never see `~` versions. A plain bump to the final version promotes it (`~` sorts below the release it precedes, so test devices converge back automatically). Release **tags** encode `~` as `_` (git forbids `~` in refnames); everything else keeps the real Debian version. Test devices opt in by adding a second sources line for `trixie-testing`. Details in `docs/OTA.md` "Release channels".
-
-**A stable image skips a package that only the testing suite has.** `scripts/check-packages.sh` reads both suites. If a package is not in `overrides/` and not in the stable suite, but is in the testing suite, the script writes its name to `deploy/testing-only-packages.txt`. `build-docker.sh` sends that list to the container as `SKIP_PACKAGES`. `stage2/05-pistomp/02-run.sh` then removes those names from `PISTOMP_PACKAGES` before `apt-get install`, because one unavailable package fails the full transaction. The script also keeps them out of `deploy/expected-packages.txt`, so the post-build check does not report them. Thus a package can stay in the baseline install list while you develop it on the pre-release channel. A package in **neither** suite is still an error — that is the rpi-preseed landmine. Do not change that error into a skip.
-
-**Images** have channels too: `./build-docker.sh --pre` (or `IMG_CHANNEL=testing`, or a `release/<ver>-pre1`-style tag in CI) builds from both suites and ships `pistomp-testing.list`, so devices flashed from it follow the pre-release channel, and the CI release is flagged prerelease (excluded from `releases/latest`). A `-rc<N>` tag is *not* this: it builds from the stable suite only and ships no testing sources line — see "Cutting an image release". A `release/<version>` tag on the same commit as a `-pre<N>` tag is a valid promotion, because CI rebuilds from the stable suite; only the built testing `.img.xz` carries `~` packages, so never re-upload that file. Promote the packages first if a package is what you were testing.
+A failed build publishes nothing for that package and the run shows red; the next run plans it again. If a layer-0 build fails, layer 1 does not build.
 
 ### Source of truth: `config.sh`
 
 | Var | Meaning |
 | :--- | :--- |
 | `APT_REPO_URL` | Base URL of the Pages site (e.g. `https://treefallsound.github.io/pi-gen-pistomp`). Written to `pistomp.list` by `stage2/00-dummy-packages/01-run.sh`. |
-| `APT_REPO_SUITE` | Debian suite served by the repo (`trixie`). |
-| `APT_REPO_TESTING_SUITE` | Pre-release suite (`trixie-testing`); used only when `IMG_CHANNEL=testing`. |
+| `APT_REPO_SUITE` | Stable suite (`trixie`). |
+| `APT_REPO_TESTING_SUITE` | Pre-release suite (`trixie-testing`); images use it only when `IMG_CHANNEL=testing`. |
+| `APT_REPO_UNSTABLE_SUITE` | `main` HEAD suite (`trixie-unstable`); no image uses it. |
 | `APT_REPO_COMPONENT` | apt component (`main`). |
 | `APT_REPO_ARCH` | apt architecture (`arm64`). |
 
-### Workflows
-
-| File | Trigger | What it does |
-| :--- | :--- | :--- |
-| `.github/workflows/build-deb.yml` | `workflow_call` | Reusable: extract version from `debian/changelog`, install `Build-Depends` from `debian/control` automatically, run `build.sh`, publish a Release tagged `debpkg/<pkg>/<ver>` (`~`→`_` in the tag; `prerelease: true` when the version contains `~`). On PRs, fails if that tag already exists (unbumped version). |
-| `.github/workflows/build-<pkg>.yml` | push/PR on `debpkgs/<pkg>/**` or `config.sh` | Thin wrapper calling `build-deb.yml` with `pkg:`. One per package. Template at `docs/package-template/build.yml`. |
-| `.github/workflows/publish-apt-repo.yml` | `release: published` or `workflow_dispatch` | Downloads every `*_arm64.deb` **and `*_all.deb`** release asset (the selector is `_(arm64|all)\.deb$` — architecture-independent packages like `rpi-preseed` build as `_all.deb` and would be silently skipped by an arm64-only glob), routes it by the release's prerelease flag into `reprepro includedeb trixie` or `trixie-testing` (refuses duplicate name+version), commits `pool/`+`dists/`+`conf/` to `gh-pages`. Self-bootstraps the orphan branch and `conf/distributions` on first run. |
-
-### Duplicate-version gates (three layers)
-
-1. **PR check** — `build-deb.yml` queries for an existing `debpkg/<pkg>/<ver>` release and fails the status check before merge.
-2. **Release tag** — `softprops/action-gh-release` gets HTTP 422 from GitHub if the tag exists.
-3. **`reprepro includedeb`** — refuses to add a package whose name+version is already in the repo; the publish workflow warns and skips it. `gh-pages` is only updated when something actually changed.
-
-To ship a new version you **must** bump `debian/changelog`; all three gates point at it.
+Suite names must match `SUITES` in `scripts/channels.py`.
 
 ### Build-time vs runtime apt sources
 
 `stage2/00-dummy-packages/01-run.sh` writes `pistomp.list` pointing at `APT_REPO_URL` as the primary apt source — the same URL devices use for OTA. On `--pre` builds it also writes `pistomp-testing.list` for the `trixie-testing` suite, which is deliberately kept in the final image. If `overrides/` has locally-built `.deb` overrides, `build-docker.sh` generates `cache/apt-repo/` first and `01-run.sh` adds `pistomp-local.list` (Pin-Priority 1001) so those packages win. `stage2/05-pistomp/05-run.sh` removes `pistomp-local.list` and the preferences pin before finalizing the image. Production devices ship with only `pistomp.list` — no dead `file://` URI.
 
+### Following testing or unstable on a device
+
+```bash
+URL=https://treefallsound.github.io/pi-gen-pistomp
+echo "deb [arch=arm64 trusted=yes] $URL trixie-testing main"  | sudo tee /etc/apt/sources.list.d/pistomp-testing.list
+echo "deb [arch=arm64 trusted=yes] $URL trixie-unstable main" | sudo tee /etc/apt/sources.list.d/pistomp-unstable.list  # unstable also needs testing
+sudo apt-get update && sudo apt-get upgrade
+```
+
+`pistomp-recovery`'s Update packages menu reads every `pistomp*.list`, so it follows the same channels. Leaving a channel is deleting its file; apt does not downgrade, so the device keeps the newer packages until a release passes them.
+
 ### One-time setup (GitHub Pages)
 
-1. Push a `gh-pages` branch (the `publish-apt-repo.yml` workflow creates it on first run; no need to seed manually).
+1. `publish-apt-repo.yml` creates `gh-pages` on its first run; no need to seed it.
 2. Repo Settings → Pages → Source → Deploy from a branch → `gh-pages` / `/(root)`.
 
 ### Upgrading an already-flashed device (one-time, for pre-OTA images)
@@ -433,22 +458,9 @@ If the old `file:/pistomp-cache/apt-repo` source is present from a prior image, 
 sudo rm -f /etc/apt/sources.list.d/pistomp-local.list
 ```
 
-### Adding a new package to OTA
+### Adding a new package
 
-All four steps must land in a single PR.
-
-1. Create `debpkgs/<pkg>/` with `build.sh` and a `debian/` directory (control, rules, postinst as needed).
+1. Create `debpkgs/<pkg>/` with `build.sh` (template in `docs/package-template/`) and a `debian/` directory (control, changelog, rules, postinst as needed). `packages.yml` discovers it; there is no per-package workflow.
 2. Add the package to `stage2/05-pistomp/02-run.sh`'s `apt-get install` list (factory baseline).
-3. Copy `docs/package-template/build.yml` → `.github/workflows/build-<pkg>.yml`, changing the name, `paths:` filter, and `pkg:` input.
-4. Bump `debian/changelog` — this is what creates the initial entry and sets the version:
 
-```bash
-./scripts/bump-version.sh <pkg> "Initial package: <one-line description>."   # production
-./scripts/bump-version.sh --pre <pkg> "Initial pre-release: <description>."  # trixie-testing
-```
-
-Push, open the PR, watch the `validate / validate` check go green, merge.
-
-Two downstream workflows then fire: `build-<pkg>.yml` (calls `build-deb.yml`, publishes `debpkg/<pkg>/<ver>` GitHub Release) and `publish-apt-repo.yml` (routes the `.deb` into `trixie` or `trixie-testing` on `gh-pages`).
-
-Promotion flows for pre-release packages and pre-release images are covered above in "Release channels".
+Its first changelog entry has no release yet, so the merge **releases** it: to `trixie`, or to `trixie-testing` if the version has a `~`. Start at a `~` version (`1.0.0-1~pre1`) to keep it off stable; a stable image skips it until it is released there.

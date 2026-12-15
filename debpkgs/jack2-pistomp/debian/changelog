@@ -4,6 +4,19 @@ jack2-pistomp (1.9.22-9) trixie; urgency=medium
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 
+jack2-pistomp (1.9.22-9~pre1) trixie; urgency=medium
+
+  * Fall back to a loopback card when JACK_DEVICE=hw:CARD=<id> (or
+    hw:<id>) names an interface that is not connected, so the stack still starts and boards
+    can be edited. jack-prep (ExecStartPre) loads snd-aloop with the port
+    counts the card had last time, waits up to 8 s for the card on the
+    first start after power-on, and writes /run/pistomp/jack-backend for
+    pi-stomp. The loopback uses the ALSA driver, so system:midi_* stays.
+    SuccessExitStatus=SIGKILL lets pi-stomp restart a dead driver without
+    starting recovery.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 01:22:41 +0000
+
 jack2-pistomp (1.9.22-8) trixie; urgency=medium
 
   * Ship wait-for-jack.sh; bound each jack_lsp probe with timeout(1)

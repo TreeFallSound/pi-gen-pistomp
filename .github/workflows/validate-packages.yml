@@ -1,21 +1,9 @@
 name: validate-packages
 
-# PR-time validation of the debpkg/CI contract. Catches, *before* merge,
-# the four landmines that today only surface at image build time:
-#
-#   1. A package listed in stage2/05-pistomp/02-run.sh's apt install block
-#      has no .github/workflows/build-<pkg>.yml (the rpi-preseed landmine:
-#      image build's `apt-get install` hard-fails 20 minutes in).
-#   2. A PR touches debpkgs/<pkg>/** without bumping debian/changelog (the
-#      post-merge duplicate-version gate in build-deb.yml:80-94 silently
-#      skips publishing; failing at PR is faster).
-#   3. A PR adds a new debpkgs/<pkg>/ directory without shipping the
-#      matching build-<pkg>.yml in the same diff.
-#   4. A .github/workflows/build-<name>.yml has paths: debpkgs/<pkg>/**
-#      but no debpkgs/<pkg>/ directory exists (typo, or stale workflow
-#      after a package was removed).
-#
-# All logic is in scripts/validate-packages.sh so it can be run locally.
+# PR-time validation of the debpkg/CI contract; the checks are listed at the
+# top of scripts/validate-packages.sh so it can be run locally. Also runs the
+# unit tests for scripts/channels.py, which decides what packages.yml builds
+# and what each apt suite serves.
 #
 # Add this as a required status check on the `main` branch protection rule
 # (Settings → Branches → `main` → Require status checks).
@@ -47,3 +35,6 @@ jobs:
 
       - name: Run validate-packages.sh
         run: ./scripts/validate-packages.sh
+
+      - name: Unit tests for scripts/channels.py
+        run: python3 -m unittest discover -s scripts/tests -v

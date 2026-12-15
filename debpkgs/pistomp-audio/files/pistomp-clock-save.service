@@ -1,0 +1,10 @@
+[Unit]
+Description=Save the system clock for the next boot
+Documentation=file:///usr/lib/pistomp/pistomp-clock-save
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/pistomp/pistomp-clock-save
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle

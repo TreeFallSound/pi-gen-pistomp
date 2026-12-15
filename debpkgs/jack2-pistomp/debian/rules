@@ -29,6 +29,8 @@ override_dh_auto_install:
 	# it is a program, and a conffile prompt would hang an unattended OTA.
 	install -Dm 755 debian/extra/jackdrc \
 		$(CURDIR)/debian/jack2-pistomp/usr/lib/pistomp/jackdrc
+	install -Dm 755 debian/extra/jack-prep \
+		$(CURDIR)/debian/jack2-pistomp/usr/lib/pistomp/jack-prep
 	install -Dm 644 debian/extra/jack.service \
 		$(CURDIR)/debian/jack2-pistomp/usr/lib/systemd/system/jack.service
 	# Stays in /usr/local: three of its five consumers are image-baked units

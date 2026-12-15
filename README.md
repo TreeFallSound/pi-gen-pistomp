@@ -141,15 +141,14 @@ Then rebuild. [build.sh](./build.sh) reads the version from the changelog automa
 
 Custom `.deb` packages are published to a GitHub Pages-hosted apt repository. All images ship with `/etc/apt/sources.list.d/pistomp.list` pointing at it, so `pistomp-recovery`'s "Update packages" menu (or `sudo apt-get update && sudo apt-get install --only-upgrade <pkg>`) works out of the box.
 
-**Nothing is published unless you bump `debian/changelog`.** The CI gates on the version tag — if it already exists, no Release is created and the apt index is unchanged.
+There are three channels: `trixie` (stable), `trixie-testing` (`~` pre-releases) and `trixie-unstable` (`main` HEAD, built automatically). **Only a `debian/changelog` bump releases to stable or testing**; anything merged without one reaches `trixie-unstable` only.
 
 To push a package update over the air:
 
 1. Bump the version: `./scripts/bump-version.sh <pkg> "Description."` (see [Updating a package version](#updating-a-package-version)).
-2. Push to `main`. The per-package workflow builds the `.deb` and publishes a GitHub Release tagged `debpkg/<pkg>/<version>`.
-3. The `publish-apt-repo` workflow rebuilds the `gh-pages` apt index.
+2. Push to `main`. The `packages` workflow builds the `.deb`, publishes a GitHub Release tagged `debpkg/<pkg>/<version>`, and rebuilds the `gh-pages` apt index.
 
-See [`docs/OTA.md`](./docs/OTA.md) for the full pipeline, local override workflow, staleness checks, and pre-OTA device migration.
+See [`docs/OTA.md`](./docs/OTA.md) for the channels, the full pipeline, the local override workflow, and pre-OTA device migration.
 
 ## Architecture
 

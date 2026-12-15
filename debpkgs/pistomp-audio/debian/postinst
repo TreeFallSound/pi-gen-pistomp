@@ -15,10 +15,16 @@ if [ "$1" = configure ]; then
 
     # House style (jack2-pistomp): plain ln -sf, no deb-systemd-helper —
     # an upgrade must never start or restart anything. Runs at next boot.
+    mkdir -p /etc/systemd/system/timers.target.wants
     ln -sf /usr/lib/systemd/system/pistomp-audio-irq.service \
         /etc/systemd/system/multi-user.target.wants/pistomp-audio-irq.service
     ln -sf /usr/lib/systemd/system/pistomp-pcm-check.service \
         /etc/systemd/system/multi-user.target.wants/pistomp-pcm-check.service
+
+    ln -sf /usr/lib/systemd/system/pistomp-clock-save.timer \
+        /etc/systemd/system/timers.target.wants/pistomp-clock-save.timer
+    ln -sf /usr/lib/systemd/system/pistomp-clock-save-shutdown.service \
+        /etc/systemd/system/multi-user.target.wants/pistomp-clock-save-shutdown.service
 
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true

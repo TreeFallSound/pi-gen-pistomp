@@ -46,7 +46,7 @@ python3 "${SRC_DIR}/gen-font-h.py" "${FONT_DIR}/Lat15-Terminus12x6.psf.gz" small
 python3 "${SRC_DIR}/gen-icons.py" "${SCRIPT_DIR}/images" > "${SRC_DIR}/icons.h"
 
 # Extract lg-pistomp .deb for headers and library — not installed into the build
-# container, but downloaded to CACHE_DIR by build-deb.yml's install-deps step.
+# container, but downloaded to CACHE_DIR by build-package.yml's install-deps step.
 LG_DEB="$(find "${CACHE_DIR}" -maxdepth 1 -name 'lg-pistomp_*_arm64.deb' | sort -r | head -1)"
 if [[ -z "${LG_DEB}" ]]; then
     echo "ERROR: lg-pistomp .deb not found in ${CACHE_DIR} — build lg-pistomp first" >&2

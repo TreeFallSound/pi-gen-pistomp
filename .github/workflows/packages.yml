@@ -1,0 +1,162 @@
+# Builds and publishes every debpkgs/<pkg>, for all three apt channels.
+#
+#   plan      scripts/channels.py hashes each package's inputs and decides:
+#               release   the top debian/changelog version has no debpkg/ tag yet
+#                         (stable, or testing when the version has a '~')
+#               snapshot  inputs differ from that release and from the current
+#                         snapshot: build <version>+snap<stamp> for trixie-unstable
+#               skip      nothing changed
+#   build-0/1 one build-package.yml job per package, in build-dependency layers
+#   release   publish-builds.sh: GitHub Releases, and the rolling `unstable` release
+#   publish   publish-apt-repo.yml rebuilds the three suites on gh-pages
+#   promotion keeps the pinned "awaiting promotion" issue current
+#
+# Pull requests run plan and build only, so a PR shows what its merge would build.
+# The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, ...).
+
+name: packages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+concurrency:
+  # One publishing run at a time; GitHub keeps only the newest queued run, so
+  # a burst of pushes collapses into one. PR runs are superseded by new pushes.
+  group: packages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      layer0: ${{ steps.plan.outputs.layer0 }}
+      layer1: ${{ steps.plan.outputs.layer1 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/channels.py plan > plan.json
+          echo "layer0=$(jq -c '[.builds[] | select(.layer == 0)]' plan.json)" >> "$GITHUB_OUTPUT"
+          echo "layer1=$(jq -c '[.builds[] | select(.layer == 1)]' plan.json)" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Package plan"
+            echo
+            if [ "$(jq '.builds | length' plan.json)" -eq 0 ]; then
+              echo "Nothing to build."
+            else
+              echo "| Package | Kind | Version |"
+              echo "| :--- | :--- | :--- |"
+              jq -r '.builds[] | "| `\(.pkg)` | \(.kind) | `\(.version)` |"' plan.json
+            fi
+            echo
+            echo "Snapshots kept: $(jq -r '.keep | join(", ") | if . == "" then "none" else . end' plan.json)"
+            echo
+            echo "Snapshots dropped: $(jq -r '.drop | join(", ") | if . == "" then "none" else . end' plan.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan.json
+
+  build-0:
+    needs: plan
+    name: ${{ matrix.pkg }}
+    if: needs.plan.outputs.layer0 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.layer0) }}
+    uses: ./.github/workflows/build-package.yml
+    with:
+      pkg: ${{ matrix.pkg }}
+      kind: ${{ matrix.kind }}
+      version: ${{ matrix.version }}
+      channel: ${{ matrix.channel }}
+      upstream_pin: ${{ matrix.upstream_pin }}
+      provenance: ${{ matrix.provenance }}
+
+  build-1:
+    needs: [plan, build-0]
+    name: ${{ matrix.pkg }}
+    # Waits for every layer-0 build, and runs unless one failed: a dependent
+    # built against a stale dependency would publish a mismatched pair.
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      needs.plan.outputs.layer1 != '[]' &&
+      (needs.build-0.result == 'success' || needs.build-0.result == 'skipped')
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.layer1) }}
+    uses: ./.github/workflows/build-package.yml
+    with:
+      pkg: ${{ matrix.pkg }}
+      kind: ${{ matrix.kind }}
+      version: ${{ matrix.version }}
+      channel: ${{ matrix.channel }}
+      upstream_pin: ${{ matrix.upstream_pin }}
+      provenance: ${{ matrix.provenance }}
+
+  release:
+    needs: [plan, build-0, build-1]
+    # Publishes whatever built, even when another package failed; the run
+    # still shows red, and the next run retries the failures.
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish releases and snapshots
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/publish-builds.sh artifacts/plan/plan.json artifacts
+
+  publish:
+    needs: release
+    if: always() && needs.release.result != 'skipped' && needs.release.result != 'cancelled'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-apt-repo.yml
+
+  promotion:
+    needs: release
+    if: always() && needs.release.result != 'skipped' && needs.release.result != 'cancelled'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the awaiting-promotion issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/channels.py report > body.md
+          label=awaiting-promotion
+          title="Pre-releases awaiting promotion"
+          gh label create "${label}" --color FBCA04 \
+            --description "Maintained by packages.yml" 2>/dev/null || true
+          number="$(gh issue list --label "${label}" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "${number}" ]; then
+            url="$(gh issue create --title "${title}" --label "${label}" --body-file body.md)"
+            gh issue pin "${url}" || echo "::warning::could not pin ${url}; pin it by hand"
+          else
+            gh issue edit "${number}" --body-file body.md
+          fi

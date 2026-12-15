@@ -124,8 +124,10 @@ MOD_UI_PYTHON_VERSION="3.11"
 # /etc/apt/sources.list.d/pistomp.list is built from this in
 # stage2/05-pistomp/05-run.sh. Must match the Pages URL of the repo that
 # publishes via .github/workflows/publish-apt-repo.yml.
+# Suite names must match SUITES in scripts/channels.py.
 APT_REPO_URL="https://treefallsound.github.io/pi-gen-pistomp"
 APT_REPO_SUITE="trixie"
-APT_REPO_TESTING_SUITE="trixie-testing"  # only used when IMG_CHANNEL=testing
+APT_REPO_TESTING_SUITE="trixie-testing"    # images: only when IMG_CHANNEL=testing
+APT_REPO_UNSTABLE_SUITE="trixie-unstable"  # main HEAD snapshots; no image ships it
 APT_REPO_COMPONENT="main"
 APT_REPO_ARCH="arm64"

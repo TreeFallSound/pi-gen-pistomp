@@ -1,128 +1,115 @@
+# Rebuilds the apt repository on gh-pages from GitHub Release assets:
+#
+#   trixie           newest debpkg/<pkg>/<ver> release that is not a prerelease
+#   trixie-testing   newest prerelease ('~' version), if it is above stable
+#   trixie-unstable  the package's asset on the rolling `unstable` release, if
+#                    it is above both
+#
+# A testing or unstable version that is not above the suite below it is
+# pruned: no device would ever install it. scripts/channels.py select makes
+# these choices.
+#
+# The repo is rebuilt from scratch each time and committed as a single orphan
+# commit, force-pushed. Every .deb ever published used to stay in gh-pages
+# history, and nightly snapshots of the 20-40 MB venv packages would grow that by
+# gigabytes a month. Files outside the apt repo (imager/, .nojekyll) are copied
+# forward from the current gh-pages tip. build-image.yml's manifest deploy
+# shares the gh-pages concurrency group, so the two never race.
+#
+# Called by packages.yml after every publishing run; run it by hand to rebuild
+# the index without building anything.
+
 name: publish-apt-repo
 
 on:
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
-
-concurrency:
-  group: publish-apt-repo
-  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write
-      pages: write
     steps:
-      - name: Checkout gh-pages (or seed empty orphan)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
-          cd repo
-          if git rev-parse --verify origin/gh-pages >/dev/null 2>&1; then
-            git checkout gh-pages
-          else
-            git checkout --orphan gh-pages
-            git rm -rf . 2>/dev/null || true
-          fi
-          # Ensure reprepro config exists (idempotent).
-          # Written with printf (not a heredoc) so the lines can be indented
-          # to keep the YAML block scalar valid while the generated file has
-          # no leading whitespace (Debian control format treats leading
-          # whitespace as a field continuation).
-          # Two suites: 'trixie' is the production channel every device
-          # follows; 'trixie-testing' receives pre-releases (GitHub Releases
-          # with prerelease:true, i.e. Debian '~' versions) and is only in
-          # sources.list on test devices.
-          mkdir -p conf
-          printf '%s\n' \
-            "Origin: pistomp" \
-            "Label: pistomp" \
-            "Suite: trixie" \
-            "Codename: trixie" \
-            "Architectures: arm64" \
-            "Components: main" \
-            "Description: pi-Stomp custom packages" \
-            "" \
-            "Origin: pistomp" \
-            "Label: pistomp" \
-            "Suite: trixie-testing" \
-            "Codename: trixie-testing" \
-            "Architectures: arm64" \
-            "Components: main" \
-            "Description: pi-Stomp custom packages (pre-release channel)" \
-            > conf/distributions
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          touch .nojekyll
-          git add conf/distributions .nojekyll
-          git commit -m "apt: bootstrap reprepro config" || true
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src
 
       - name: Install reprepro
         run: sudo apt-get update -qq && sudo apt-get install -y -qq reprepro
 
-      - name: Download all .deb release assets
-        working-directory: repo
+      - name: Choose each suite's packages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Route each release's assets by its prerelease flag: stable
-          # releases feed the 'trixie' suite, pre-releases 'trixie-testing'.
-          # REST API returns full release objects with .prerelease and
-          # .assets[].browser_download_url. Paginate to cover all releases
-          # (100 per page is the max); stop on the first empty page (a page
-          # of releases with no .deb assets is not the end of the list).
-          mkdir -p incoming/stable incoming/testing
-          PAGE=1
-          while :; do
-            RESP=$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" \
-              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases?per_page=100&page=${PAGE}")
-            if [ "$(echo "$RESP" | jq 'length')" = "0" ]; then
-              break
-            fi
-            echo "$RESP" | jq -r '
-              .[]
-              # Only debpkg/<pkg>/<ver> releases feed the apt repo. Without this
-              # the sweep picks up any release carrying an arm64 .deb — notably
-              # the kernel/<ver> releases that scripts/fetch-assets.sh pulls
-              # from, which would put linux-image into the trixie suite and hand
-              # every device a new kernel on its next apt upgrade.
-              | select(.tag_name | startswith("debpkg/"))
-              | (if .prerelease then "testing" else "stable" end) as $channel
-              | .assets[].browser_download_url
-              | select(test("_(arm64|all)\\.deb$"))
-              | "\($channel) \(.)"' \
-            | while read -r CHANNEL URL; do
-                wget -q -P "incoming/${CHANNEL}/" "$URL"
-              done
-            PAGE=$((PAGE + 1))
-          done
-
-      - name: Add packages to repo (refuses duplicate name+version)
-        working-directory: repo
-        run: |
-          shopt -s nullglob
-          for deb in incoming/stable/*.deb; do
-            reprepro -b . includedeb trixie "$deb" || {
-              echo "::warning::reprepro refused $deb (duplicate name+version, or missing Section/Priority in debian/control)."
-            }
-          done
-          for deb in incoming/testing/*.deb; do
-            reprepro -b . includedeb trixie-testing "$deb" || {
-              echo "::warning::reprepro refused $deb (duplicate name+version, or missing Section/Priority in debian/control)."
-            }
-          done
-
-      - name: Commit and push
-        working-directory: repo
-        run: |
-          git add -A pool/ dists/ conf/ 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "No changes — repo is already up to date."
-            exit 0
+          python3 src/scripts/channels.py select > select.json
+          {
+            echo "### apt suites"
+            echo
+            jq -r '.suites | to_entries[] | "- `\(.key)`: \(.value | length) packages"' select.json
+            echo
+            jq -r 'if (.pruned | length) > 0 then "Pruned (not above the suite below):", (.pruned[] | "- \(.)") else empty end' select.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq '.missing | length' select.json)" -gt 0 ]; then
+            jq -r '.missing[] | "::error::\(.)"' select.json
+            exit 1
           fi
-          git commit -m "apt: rebuild index $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push origin gh-pages
+
+      - name: Build the repository
+        run: |
+          mkdir -p site/conf
+          for suite in $(jq -r '.suites | keys[]' select.json); do
+            case "${suite}" in
+              trixie)          desc="pi-Stomp custom packages" ;;
+              trixie-testing)  desc="pi-Stomp custom packages (pre-release channel)" ;;
+              trixie-unstable) desc="pi-Stomp custom packages (main HEAD snapshots)" ;;
+            esac
+            printf '%s\n' "Origin: pistomp" "Label: pistomp" "Suite: ${suite}" \
+              "Codename: ${suite}" "Architectures: arm64" "Components: main" \
+              "Description: ${desc}" "" >> site/conf/distributions
+          done
+          for suite in $(jq -r '.suites | keys[]' select.json); do
+            mkdir -p "incoming/${suite}"
+            jq -r --arg s "${suite}" '.suites[$s][] | "\(.pkg) \(.url)"' select.json \
+              | while read -r pkg url; do
+                  wget -q -O "incoming/${suite}/${pkg}.deb" "${url}"
+                done
+            # An empty suite still gets a Release file, so apt on a device
+            # that lists it does not fail `apt-get update`.
+            reprepro -b site export "${suite}"
+            for deb in "incoming/${suite}"/*.deb; do
+              [ -f "${deb}" ] || continue
+              reprepro -b site includedeb "${suite}" "${deb}"
+            done
+          done
+          rm -rf site/db site/conf
+
+      - name: Carry forward non-apt files
+        run: |
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" current \
+            || mkdir -p current
+          for entry in current/* current/.nojekyll; do
+            [ -e "${entry}" ] || continue
+            case "$(basename "${entry}")" in
+              dists|pool|conf|db) ;;
+              *) cp -a "${entry}" site/ ;;
+            esac
+          done
+          touch site/.nojekyll
+
+      - name: Force-push a single commit
+        run: |
+          cd site
+          git init -q -b gh-pages
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "apt: rebuild $(date -u +%Y-%m-%dT%H:%M:%SZ) from ${GITHUB_SHA::12}"
+          git push --force \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" \
+            gh-pages:gh-pages
