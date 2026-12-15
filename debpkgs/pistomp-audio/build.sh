@@ -36,6 +36,8 @@ install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save.service" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save.service"
 install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save.timer" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save.timer"
+install -m 644 "${SCRIPT_DIR}/files/pistomp-clock-save-shutdown.service" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-clock-save-shutdown.service"
 for unit in fstrim logrotate dpkg-db-backup e2scrub_all; do
     mkdir -p "${DEB_DIR}/usr/lib/systemd/system/${unit}.service.d"
     install -m 644 "${SCRIPT_DIR}/files/10-pistomp-idle.conf" \

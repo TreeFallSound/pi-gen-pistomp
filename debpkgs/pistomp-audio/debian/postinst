@@ -23,6 +23,8 @@ if [ "$1" = configure ]; then
 
     ln -sf /usr/lib/systemd/system/pistomp-clock-save.timer \
         /etc/systemd/system/timers.target.wants/pistomp-clock-save.timer
+    ln -sf /usr/lib/systemd/system/pistomp-clock-save-shutdown.service \
+        /etc/systemd/system/multi-user.target.wants/pistomp-clock-save-shutdown.service
 
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
