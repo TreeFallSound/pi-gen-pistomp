@@ -1,0 +1,15 @@
+name: test-audio-scripts
+
+on:
+  pull_request:
+    paths: ['debpkgs/jack2-pistomp/**', 'debpkgs/pistomp-audio/**']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -s sh -S warning debpkgs/jack2-pistomp/debian/extra/jack-prep debpkgs/jack2-pistomp/debian/extra/jackdrc debpkgs/jack2-pistomp/tests/test-jack-prep.sh
+      - run: dash debpkgs/jack2-pistomp/tests/test-jack-prep.sh
+      - run: python3 -m unittest discover -s debpkgs/pistomp-audio/tests

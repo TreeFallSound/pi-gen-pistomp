@@ -11,10 +11,13 @@ LimitRTPRIO=infinity
 LimitMEMLOCK=infinity
 AmbientCapabilities=CAP_SYS_NICE CAP_IPC_LOCK
 ExecStartPre=-+/usr/bin/lcd-splash /usr/share/pistomp/splash/splash-jack.rgb565 "Loading audio engine"
+ExecStartPre=+/usr/lib/pistomp/jack-prep
 ExecStart=/usr/lib/pistomp/jackdrc
 User=jack
 Group=jack
 Restart=always
+# A dead driver is replaced with kill -s KILL: a plain stop blocks on it. Not a failure.
+SuccessExitStatus=SIGKILL
 RestartSec=1
 TimeoutStopSec=5
 

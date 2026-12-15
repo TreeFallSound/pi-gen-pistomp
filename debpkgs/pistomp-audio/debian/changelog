@@ -1,3 +1,11 @@
+pistomp-audio (1.1.0-4~pre1) trixie; urgency=medium
+
+  * pistomp-pcm-check understands hw:CARD=<id>. It no longer waits 30 s
+    and fails when JACK_DEVICE names an external interface, and it leaves
+    a present USB card alone.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 01:22:41 +0000
+
 pistomp-audio (1.1.0-3) trixie; urgency=medium
 
   * seed.sh applies the seeded state to the card if it is fitted

@@ -51,11 +51,13 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 DRY = "--dry-run" in sys.argv
 
 JACK_DEFAULTS = "/etc/default/jack"
 DEFAULT_DEVICE = "hw:0"
+HAT_STATES = "/usr/lib/pistomp/alsa"
 SOUND_CLASS = "/sys/class/sound"
 PLATFORM_DRIVERS = "/sys/bus/platform/drivers"
 
@@ -94,10 +96,21 @@ def jack_device():
     return m.group(1).strip()
 
 
-def card_index(device):
-    """Turn a JACK device string (hw:0, hw:0,0, hw:NAME) into a card index."""
+def card_spec(device):
+    """Return the card index or id in a JACK device string (hw:0, hw:NAME, hw:CARD=NAME,DEV=0)."""
     spec = device.split(":", 1)[1] if ":" in device else device
-    spec = spec.split(",")[0].strip()
+    return spec.split(",")[0].strip().removeprefix("CARD=")
+
+
+def names_hat(spec):
+    """True if a card id is a supported HAT: seed.sh ships a state.<id> section for each."""
+    pattern = re.compile(r"^state\.%s " % re.escape(spec), re.M)
+    return any(pattern.search(Path(f).read_text()) for f in glob.glob(HAT_STATES + "/*.state"))
+
+
+def card_index(device):
+    """Turn a JACK device string (hw:0, hw:0,0, hw:NAME, hw:CARD=NAME) into a card index."""
+    spec = card_spec(device)
     if spec.isdigit():
         return int(spec)
     # Named card: match against each card's id file.
@@ -195,6 +208,14 @@ def alsa_restore(idx):
 def main():
     device = jack_device()
     log("JACK device is %s" % device)
+
+    # An external interface: jackdrc waits for it and falls back. A USB card has no
+    # platform driver to rebind.
+    spec = card_spec(device)
+    if not spec.isdigit() and not names_hat(spec):
+        idx = card_index(device)
+        if idx is None or machine_driver(idx) is None:
+            return 0
 
     idx = wait_for_card(device)
     if idx is None:
