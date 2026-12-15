@@ -1,3 +1,11 @@
+pistomp-recovery (0.1.0-37) trixie; urgency=medium
+
+  * Add an update channel switch (Stable, Testing, Unstable) to the main
+    menu. Moving to a more stable channel reinstalls, at that channel's
+    version, every pi-Stomp package newer than anything it offers.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 18:19:16 +0000
+
 pistomp-recovery (0.1.0-35) trixie; urgency=medium
 
   * Adopt the lcd-splash panel on pi-Stomp Core instead of resetting it, so
