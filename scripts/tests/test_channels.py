@@ -1,4 +1,6 @@
+import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,6 +86,28 @@ class PlanSelectTest(unittest.TestCase):
         })
         self.assertEqual(out["keep"], ["d"])
         self.assertEqual(out["drop"], ["a", "gone"])
+
+    def test_adopted_release_drops_its_snapshot(self):
+        p = self.pkg("e", "1.0-1", "h-e")
+        rels = self.releases([rel("debpkg/e/1.0-1")], ["e.inputs.json"])
+        with tempfile.TemporaryDirectory() as d:
+            [(tag, path)] = channels.adopt({"e": p}, rels, ["e"], Path(d))
+            self.assertEqual(tag, "debpkg/e/1.0-1")
+            record = json.loads(path.read_text())
+        self.assertEqual((record["kind"], record["version"], record["hash"]), ("release", "1.0-1", "h-e"))
+
+        self.inputs = {"debpkg/e/1.0-1": {"e": record}, "unstable": {"e": {"hash": "h-e", "base_version": "1.0-1"}}}
+        out = channels.plan({"e": p}, rels, "202612151800", None)
+        self.assertEqual((out["builds"], out["drop"]), ([], ["e"]))
+
+    def test_adopt_refuses_a_missing_or_recorded_release(self):
+        p = self.pkg("e", "1.0-2", "h-e")
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                channels.adopt({"e": p}, self.releases([rel("debpkg/e/1.0-1")]), ["e"], Path(d))
+            recorded = self.releases([rel("debpkg/e/1.0-2", assets=["e.inputs.json"])])
+            with self.assertRaises(SystemExit):
+                channels.adopt({"e": p}, recorded, ["e"], Path(d))
 
     def test_select_prunes_dead_prereleases(self):
         rels = self.releases(
