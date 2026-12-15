@@ -1,3 +1,11 @@
+pistomp-recovery (0.1.0-38) trixie; urgency=medium
+
+  * Updates no longer deletes the Debian and Raspberry Pi package indexes
+    when it refreshes the pi-Stomp repo, so packages with new Debian
+    dependencies install again.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 18:28:57 +0000
+
 pistomp-recovery (0.1.0-37) trixie; urgency=medium
 
   * Add an update channel switch (Stable, Testing, Unstable) to the main
