@@ -1,3 +1,50 @@
+lcd-splash (1.0-23) trixie; urgency=medium
+
+  * Draw the boot story from an event log: units post stages, a boot-time daemon draws the 1.0 layout, and the app claims the panel with no handoff. Reboot, shutdown and power off screens take the same layout (promotes 1.0-23~pre6).
+  * Ship the stage, exited and handoff calls as drop-ins for jack, mod-host, mod-ui, pistomp-pcm-check and pistomp-recovery, so those packages do not depend on lcd-splash.
+  * Ship and enable pistomp-lcd-splash.service and the spidev udev tag it needs, so a device that takes 1.0-23 over the air gets the boot daemon. Images no longer install them.
+  * A frame painted with no daemon running (a restart after the boot) draws the activity bar centred, not frozen mid-sweep.
+  * End the plugin host and web interface stages when their units have started, so a pause before the next stage (such as recovery) does not mark them slow.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 23:49:38 +0000
+
+lcd-splash (1.0-23~pre6) trixie; urgency=medium
+
+  * First boot keeps its strip: a normal-boot stage posted before firstboot.service (pistomp-pcm-check's card stage) no longer switches the screen to the boot strip for a moment.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 06:32:21 +0000
+
+lcd-splash (1.0-23~pre5) trixie; urgency=medium
+
+  * Daemon: hold the panel's DC and CS lines only while a frame is pushed, and stop when another process holds them. The app no longer needs a handoff before it starts, so the splash animates until the app claims the panel.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:49:08 +0000
+
+lcd-splash (1.0-23~pre4) trixie; urgency=medium
+
+  * Reboot, shutdown and power off screens take the strip screens' layout: one icon on the strip row, the label where the words go. The reboot that ends first boot shows the finished first-boot strip, as 1.0 did; any other reboot shows the 1.0 reboot arrow in place of the new 72 px one, and the shutdown power icon is drawn to that arrow's height.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:31:12 +0000
+
+lcd-splash (1.0-23~pre3) trixie; urgency=medium
+
+  * Lay the boot story out as lcd-splash 1.0 did: the 1.0 stage icons in their 1.0 places, with a new card icon in place of the CPU chip. The words are centred under the strip, the boot clock is in the top-right corner (29s, 1h22m, 2d5h22m), and the active icon no longer breathes. The fallback plaque is gone; the amber card icon carries that warning.
+  * Remove the panel reset pulse and the reset line claim: 1.0-22 pulls the line up on pi-Stomp Core.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 05:04:52 +0000
+
+lcd-splash (1.0-23~pre2) trixie; urgency=medium
+
+  * Daemon: refuse an unknown first stage instead of drawing nothing for 15 minutes.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 03:39:18 +0000
+
+lcd-splash (1.0-23~pre1) trixie; urgency=medium
+
+  * Draw the boot story from an event log; amber large-icon plaque replaces the fallback line, and the words are recentred.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:21:01 +0000
+
 lcd-splash (1.0-22) trixie; urgency=medium
 
   * postinst: pull up the panel reset line (GPIO5) on pi-Stomp Core in config.txt. The board has no pull-up, so the line floats low through a reboot and holds the panel in reset, white, until the app drives it.

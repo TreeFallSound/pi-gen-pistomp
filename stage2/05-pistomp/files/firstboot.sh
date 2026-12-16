@@ -5,7 +5,13 @@ set -e
 CONF="/boot/firmware/pistomp.conf"
 LCD="/usr/bin/lcd-splash"
 SPLASH_DIR="/usr/share/pistomp/splash"
-lcd() { "$LCD" "$SPLASH_DIR/$1.rgb565" "$2" 2>/dev/null || true; }
+# First-boot progress is a stage of the same story the daemon is drawing, so it
+# posts an event rather than a picture with a caption.
+# lcd-splash >= 1.0-23~pre1 is a hard dependency of pi-stomp, so `stage` exists.
+# A splash failure must not abort first boot: the progress screen is not the work.
+lcd() { "$LCD" stage "$1" ${2:+"$2"} 2>/dev/null || true; }
+# A FAILED message is an amber warning, not a stage label.
+warn() { "$LCD" warn "$1" "$2" 2>/dev/null || true; }
 
 # ---------- fatal guard: the name of uid 1000 must be pistomp ----------
 # Many parts of the system use the name "pistomp" for uid 1000.
@@ -27,7 +33,7 @@ fi
 
 # ---------- expand root partition to fill SD card ----------
 
-lcd splash-expandfs "Expanding filesystem..."
+lcd fs "Expanding filesystem..."
 if command -v growpart &>/dev/null; then
     ROOT_DEV="$(findmnt -n -o SOURCE /)"
     DISK="/dev/$(lsblk -no PKNAME "${ROOT_DEV}")"
@@ -64,18 +70,18 @@ elif [[ -f "${PRESEED_TOML}" ]]; then
          "Falling back to ${CONF}." >&2
     systemctl status rpi-preseed.service --no-pager >&2 2>&1 || true
 
-    lcd splash-expandfs "Imager setup FAILED"
+    warn fs "Imager setup FAILED"
     sleep 3
-    lcd splash-expandfs "Continuing w/ defaults"
+    lcd fs "Continuing w/ defaults"
     sleep 3
 fi
 
 # ---------- apply pistomp.conf ----------
 
 if [[ "${IMAGER_APPLIED}" == "true" ]]; then
-    lcd splash-firstboot "Applying pi-Stomp settings..."
+    lcd setup "Applying pi-Stomp settings..."
 else
-    lcd splash-firstboot "First boot setup..."
+    lcd setup "First boot setup..."
 fi
 
 if [[ -f "${CONF}" ]]; then
@@ -84,7 +90,7 @@ if [[ -f "${CONF}" ]]; then
 
     # OS-level settings: only apply if Imager/rpi-preseed didn't already handle them
     if [[ "${IMAGER_APPLIED}" != "true" ]]; then
-        lcd splash-wifi "Configuring WiFi..."
+        lcd wifi "Configuring WiFi..."
 
         printf 'options cfg80211 ieee80211_regdom=%s\n' "${WIFI_COUNTRY:-US}" \
             > /etc/modprobe.d/cfg80211.conf
@@ -170,9 +176,9 @@ if command -v sshd &>/dev/null; then
             > /etc/ssh/sshd_config.d/00-pistomp-lockout-guard.conf
         systemctl restart ssh || true
 
-        lcd splash-wifi "SSH key setup FAILED"
+        warn wifi "SSH key setup FAILED"
         sleep 3
-        lcd splash-wifi "Password login enabled"
+        lcd wifi "Password login enabled"
         sleep 3
     fi
 fi
@@ -216,7 +222,7 @@ fi
 
 # ---------- hardware setup ----------
 
-lcd splash-reboot "Finishing setup..."
+lcd finish "Finishing setup..."
 
 chown -R pistomp:pistomp /home/pistomp/
 

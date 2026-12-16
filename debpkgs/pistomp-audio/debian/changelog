@@ -1,4 +1,4 @@
-pistomp-audio (1.1.0-4~pre3) trixie; urgency=medium
+pistomp-audio (1.1.0-5~pre1) trixie; urgency=medium
 
   * Add pistomp-audio-select (/usr/sbin), the one writer of the player's
     audio choices: list the HAT and the usable external cards as JSON, and
@@ -8,6 +8,12 @@ pistomp-audio (1.1.0-4~pre3) trixie; urgency=medium
     audio changes in a minute do not start recovery.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:25:48 -0500
+
+pistomp-audio (1.1.0-4) trixie; urgency=medium
+
+  * Drop the boot splash call from pistomp-pcm-check; lcd-splash ships it as a drop-in.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 
 pistomp-audio (1.1.0-4~pre2) trixie; urgency=medium
 
