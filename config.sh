@@ -66,7 +66,7 @@ PISTOMP_BRANCH="main"
 
 # --- pistomp-recovery ---
 PISTOMP_RECOVERY_REPO="https://github.com/TreeFallSound/pistomp-recovery.git"
-PISTOMP_RECOVERY_BRANCH="main"
+PISTOMP_RECOVERY_BRANCH="sastraxi/panel-release"
 
 # --- JackBridge (netJACK2 DAW recording over Ethernet) ---
 JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"

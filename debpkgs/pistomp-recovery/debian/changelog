@@ -1,3 +1,12 @@
+pistomp-recovery (0.1.0-40) trixie; urgency=medium
+
+  * Resume frees the panel's GPIO lines before it starts the stack, so the
+    boot splash can draw the web interface stage.
+  * Crash recovery names the unit that failed first, not a dependent that
+    systemd stopped while it was still starting.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 16 Dec 2026 00:34:59 +0000
+
 pistomp-recovery (0.1.0-39) trixie; urgency=medium
 
   * Drop the boot splash handoff and the lcd-splash dependency; lcd-splash ships the handoff as a drop-in.
