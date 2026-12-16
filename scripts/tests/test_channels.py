@@ -45,6 +45,39 @@ class VercmpTest(unittest.TestCase):
         self.assertEqual(channels.vercmp("1.0a", "1.0+"), -1)
 
 
+class LayerTest(unittest.TestCase):
+    def pkgs(self, build, runtime=None):
+        runtime = runtime or {}
+        names = set(build) | set(runtime) | {d for ds in [*build.values(), *runtime.values()] for d in ds}
+        return {n: channels.Package(n, "1.0-1", {n}, set(build.get(n, ())), [], None, None, set(runtime.get(n, ()))) for n in names}
+
+    def layers(self, pkgs):
+        channels.assign_layers(pkgs)
+        return {n: p.layer for n, p in pkgs.items()}
+
+    def test_a_build_waits_for_what_its_build_dependency_installs(self):
+        # pi-stomp builds against jack2, and jack2 Depends on splash, which builds against lg.
+        pkgs = self.pkgs({"pi-stomp": {"jack2"}, "splash": {"lg"}}, {"jack2": {"splash"}})
+        self.assertEqual(self.layers(pkgs), {"pi-stomp": 2, "jack2": 0, "splash": 1, "lg": 0})
+
+    def test_runtime_dependencies_alone_do_not_order_builds(self):
+        pkgs = self.pkgs({"splash": {"lg"}}, {"pi-stomp": {"splash"}, "jack2": {"splash"}})
+        self.assertEqual(self.layers(pkgs), {"pi-stomp": 0, "jack2": 0, "splash": 1, "lg": 0})
+
+    def test_runtime_cycles_are_followed_once(self):
+        pkgs = self.pkgs({"app": {"a"}}, {"a": {"b"}, "b": {"a"}})
+        self.assertEqual(self.layers(pkgs)["app"], 1)
+
+    def test_a_build_that_installs_itself_is_not_a_cycle(self):
+        pkgs = self.pkgs({"app": {"lib"}}, {"lib": {"app"}})
+        self.assertEqual(self.layers(pkgs), {"app": 1, "lib": 0})
+
+    def test_a_real_cycle_is_refused(self):
+        pkgs = self.pkgs({"a": {"b"}, "b": {"c"}}, {"c": {"a"}})
+        with self.assertRaises(SystemExit):
+            channels.assign_layers(pkgs)
+
+
 class PlanSelectTest(unittest.TestCase):
     def setUp(self):
         self.inputs = {}

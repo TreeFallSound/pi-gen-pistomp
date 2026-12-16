@@ -190,6 +190,7 @@ class Package:
     config_refs: list[str]
     repo_var: str | None
     ref_var: str | None
+    runtime_deps: set[str] = field(default_factory=set)
     record: dict = field(default_factory=dict)
     hash: str = ""
     layer: int = 0
@@ -204,11 +205,15 @@ def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
         control = show(rev, f"debpkgs/{d}/debian/control") or ""
         paras = control_paragraphs(control)
         binaries = {p["Package"] for p in paras if "Package" in p}
-        bdeps = set()
+        bdeps, rdeps = set(), set()
         for p in paras:
             for k in ("Build-Depends", "Build-Depends-Arch", "Build-Depends-Indep"):
                 if k in p:
                     bdeps |= dep_names(p[k])
+            if "Package" in p:
+                for k in ("Depends", "Pre-Depends"):
+                    if k in p:
+                        rdeps |= dep_names(p[k])
         try:
             words = git("grep", "-I", "-h", "-o", "-E", r"[A-Z][A-Z0-9_]+", rev, "--", f"debpkgs/{d}")
         except subprocess.CalledProcessError:
@@ -226,10 +231,12 @@ def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
             config_refs=refs,
             repo_var=repo_vars[0] if repo_vars else None,
             ref_var=ref_vars[0] if ref_vars else None,
+            runtime_deps=rdeps,
         )
     by_binary = {b: p.name for p in pkgs.values() for b in p.binaries}
     for p in pkgs.values():
         p.build_deps = {by_binary[b] for b in p.build_deps if b in by_binary} - {p.name}
+        p.runtime_deps = {by_binary[b] for b in p.runtime_deps if b in by_binary} - {p.name}
     return pkgs, config
 
 
@@ -246,6 +253,36 @@ def resolve_ref(repo: str, ref: str) -> tuple[str, str]:
     raise SystemExit(f"could not resolve {ref} on {repo}")
 
 
+def installed_with(pkgs: dict[str, Package], name: str) -> set[str]:
+    """name and every in-repo package apt installs with it."""
+    seen, todo = set(), [name]
+    while todo:
+        n = todo.pop()
+        if n not in seen:
+            seen.add(n)
+            todo.extend(pkgs[n].runtime_deps)
+    return seen
+
+
+def assign_layers(pkgs: dict[str, Package]) -> None:
+    """A build runs after every in-repo package its build installs: each build
+    dependency and that dependency's Depends, so this run's copy is there to install."""
+    done: set[str] = set()
+
+    def visit(name: str, stack: tuple[str, ...]) -> int:
+        if name in done:
+            return pkgs[name].layer
+        if name in stack:
+            raise SystemExit(f"build order cycle: {' -> '.join(stack + (name,))}")
+        needs = set().union(*(installed_with(pkgs, d) for d in pkgs[name].build_deps)) - {name}
+        pkgs[name].layer = 1 + max((visit(n, stack + (name,)) for n in sorted(needs)), default=-1)
+        done.add(name)
+        return pkgs[name].layer
+
+    for name in pkgs:
+        visit(name, ())
+
+
 def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Package]:
     pkgs, config = load_packages(rev)
     build_common = object_id(rev, "scripts/build-common.sh")
@@ -258,7 +295,6 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
             raise SystemExit(f"build-dependency cycle: {' -> '.join(stack + (name,))}")
         p = pkgs[name]
         deps = {d: visit(d, stack + (name,)) for d in sorted(p.build_deps)}
-        p.layer = 1 + max((pkgs[d].layer for d in deps), default=-1)
         upstream = None
         if p.repo_var:
             repo, ref = config[p.repo_var], config[p.ref_var]
@@ -278,9 +314,10 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
 
     for name in pkgs:
         visit(name, ())
+    assign_layers(pkgs)
     deepest = max((p.layer for p in pkgs.values()), default=0)
     if deepest >= MAX_LAYERS:
-        raise SystemExit(f"build-dependency chain is {deepest + 1} deep; packages.yml builds {MAX_LAYERS} layers")
+        raise SystemExit(f"build order is {deepest + 1} layers deep (build dependencies and what they install); packages.yml builds {MAX_LAYERS}")
     return pkgs
 
 
