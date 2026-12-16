@@ -8,6 +8,10 @@ if [ "$1" = configure ]; then
     if [ -f "$config" ] && ! grep -q '^gpio=5=pu' "$config"; then
         sed -i -e '/^\[pi3\]/a gpio=5=pu' -e '/^\[pi4\]/a gpio=5=pu' "$config"
     fi
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
 fi
 
 #DEBHELPER#

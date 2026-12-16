@@ -1,6 +1,6 @@
 mod-host-pistomp (0.10.6-9) trixie; urgency=medium
 
-  * Boot splash: wait for JACK before posting the plugin-host stage; post exited on stop.
+  * Drop the boot splash calls from mod-host.service; lcd-splash ships them as a drop-in.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 

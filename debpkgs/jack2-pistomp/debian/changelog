@@ -1,6 +1,6 @@
 jack2-pistomp (1.9.22-9) trixie; urgency=medium
 
-  * Boot splash: post the engine stage from this unit instead of a 1.0 splash image.
+  * Drop the boot splash calls from jack.service; lcd-splash ships them as a drop-in.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 

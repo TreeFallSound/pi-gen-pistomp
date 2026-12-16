@@ -8,9 +8,6 @@ Type=simple
 User=pistomp
 Group=pistomp
 WorkingDirectory=/home/pistomp
-# The daemon owns the GPIO lines until it is told to go: release them before
-# recovery tries to claim them, or every paint fails with "GPIO busy".
-ExecStartPre=-/usr/bin/lcd-splash handoff
 ExecStart=/opt/pistomp/venvs/pistomp-recovery/bin/python -m pistomp_recovery
 Restart=no
 StandardOutput=journal

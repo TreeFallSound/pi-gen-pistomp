@@ -79,6 +79,12 @@ done
 cp "${DEB_DIR}/usr/share/pistomp/splash/splash-start.rgb565" \
     "${DEB_DIR}/usr/share/pistomp/splash.rgb565"
 
+# Each unit's splash calls live here, so the units' packages need no lcd-splash.
+for dir in "${SCRIPT_DIR}"/dropins/*.service.d; do
+    install -Dm 644 "${dir}/50-lcd-splash.conf" \
+        "${DEB_DIR}/usr/lib/systemd/system/$(basename "${dir}")/50-lcd-splash.conf"
+done
+
 # Generate md5sums so dpkg --verify can detect modified files after install.
 (cd "${DEB_DIR}" && find . -type f ! -path './DEBIAN/*' -exec md5sum {} \; \
     | sed 's|^\./||' > DEBIAN/md5sums)

@@ -1,6 +1,7 @@
 lcd-splash (1.0-23) trixie; urgency=medium
 
   * Draw the boot story from an event log: units post stages, a boot-time daemon draws the 1.0 layout, and the app claims the panel with no handoff. Reboot, shutdown and power off screens take the same layout (promotes 1.0-23~pre6).
+  * Ship the stage, exited and handoff calls as drop-ins for jack, mod-host, mod-ui, pistomp-pcm-check and pistomp-recovery, so those packages do not depend on lcd-splash.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 23:49:38 +0000
 

@@ -11,7 +11,6 @@ Standards-Version: 4.6.2
 Package: mod-host-pistomp
 Architecture: arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}, liblilv-0-0, libserd-0-0, libfftw3-single3,
- lcd-splash (>= 1.0-23~pre1),
  liblo7, libreadline8, hylia
 Provides: mod-host
 Conflicts: mod-host

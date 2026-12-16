@@ -16,11 +16,7 @@ Environment=JACK_PROMISCUOUS_SERVER=jack
 # to a hardcoded /data/user-files without this — read it from here. Same value
 # mod-ui sets for its own capture.
 Environment=MOD_USER_FILES_DIR=/home/pistomp/data/user-files
-# wait-for-jack before the splash line, so the time JACK takes to accept clients
-# is charged to the audio engine, not to the plugin host.
 ExecStartPre=/usr/local/bin/wait-for-jack.sh
-ExecStartPre=-/usr/bin/lcd-splash stage plugins
-ExecStopPost=-+/usr/bin/lcd-splash exited plugins
 ExecStart=/usr/bin/stdbuf -oL -eL /usr/bin/mod-host -p 5555 -f 5556
 CPUSchedulingPolicy=fifo
 CPUSchedulingPriority=65

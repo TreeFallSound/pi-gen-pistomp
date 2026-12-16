@@ -14,9 +14,9 @@ Before=shutdown.target
 Type=exec
 # Not SCHED_IDLE: under a busy boot a frozen bar looks like a hang.
 Nice=5
-# The verbs this unit uses are in lcd-splash >= 1.0-23~pre1, which every package
-# that posts here depends on. A missing verb means the image mixed a new splash
-# unit with an old lcd-splash; that is a broken image, not a device to tolerate.
+# The verbs this unit uses are in lcd-splash >= 1.0-23, which ships the drop-ins
+# that post here. A missing verb means the image mixed a new splash unit with an
+# old lcd-splash; that is a broken image, not a device to tolerate.
 #
 # First boot shows the four-step first-boot row, not the five-step normal-boot
 # row, so the very first frame already matches what firstboot.sh draws next

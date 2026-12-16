@@ -9,7 +9,6 @@ Standards-Version: 4.6.2
 Package: mod-ui
 Architecture: arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}, python3,
- lcd-splash (>= 1.0-23~pre1),
  jack2-pistomp, mod-host-pistomp (>= 0.10.6-7),
  mod-midi-merger (>= 1.0-5)
 Description: MOD Web UI — web-based pedalboard interface for pi-Stomp

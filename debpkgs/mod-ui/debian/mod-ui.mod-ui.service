@@ -40,8 +40,6 @@ Environment=PATCHSTORAGE_PLATFORM_ID=8046
 Environment=PATCHSTORAGE_TARGET_ID=8280
 
 AmbientCapabilities=CAP_NET_BIND_SERVICE
-ExecStartPre=-/usr/bin/lcd-splash stage webui
-ExecStopPost=-+/usr/bin/lcd-splash exited webui
 ExecStart=/opt/pistomp/venvs/mod-ui/bin/mod-ui
 # mod-ui answers on its port seconds after it starts; until then the web interface
 # stage is still running, and units ordered after this one must not start.

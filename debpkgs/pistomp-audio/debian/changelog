@@ -1,6 +1,6 @@
 pistomp-audio (1.1.0-4) trixie; urgency=medium
 
-  * Boot splash: post the card stage from pistomp-pcm-check.
+  * Drop the boot splash call from pistomp-pcm-check; lcd-splash ships it as a drop-in.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
 
