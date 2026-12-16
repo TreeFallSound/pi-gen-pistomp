@@ -9,6 +9,14 @@ if [ "$1" = configure ]; then
         sed -i -e '/^\[pi3\]/a gpio=5=pu' -e '/^\[pi4\]/a gpio=5=pu' "$config"
     fi
 
+    # Images built before this package shipped the unit enabled it themselves.
+    deb-systemd-helper unmask pistomp-lcd-splash.service >/dev/null || true
+    if deb-systemd-helper --quiet was-enabled pistomp-lcd-splash.service; then
+        deb-systemd-helper enable pistomp-lcd-splash.service >/dev/null || true
+    else
+        deb-systemd-helper update-state pistomp-lcd-splash.service >/dev/null || true
+    fi
+
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
     fi

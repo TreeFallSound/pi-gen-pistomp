@@ -266,7 +266,7 @@ static void art(uint16_t *fb, const struct art *a, int x, int y, struct rgb c)
     mask(fb, a->m, a->w, a->h, x, y, c);
 }
 
-static void strip(uint16_t *fb, const struct story *s, int64_t now)
+static void strip(uint16_t *fb, const struct story *s, int64_t now, int animate)
 {
     int first = flow_first(s->flow), last = flow_last(s->flow);
     int y0 = strip_y[s->flow];
@@ -324,8 +324,11 @@ static void strip(uint16_t *fb, const struct story *s, int64_t now)
             /* Scanner segment, as the systemd console's "[ *** ]" start job. */
             fill(fb, x, y0 + BAR_DY, ICON, 3, scale(accent[i], 30, 100));
             int seg = 14, span = ICON - seg;
-            int p = (int)(now % 1400) * 2 * span / 1400;
-            if (p > span) p = 2 * span - p;
+            int p = span / 2;
+            if (animate) {
+                p = (int)(now % 1400) * 2 * span / 1400;
+                if (p > span) p = 2 * span - p;
+            }
             fill(fb, x + p, y0 + BAR_DY, seg, 3, accent[i]);
         } else if (st->state == SS_FAILED) {
             fill(fb, x, y0 + BAR_DY, ICON, 3, C_FAIL);
@@ -424,7 +427,7 @@ static const struct art big_warning = { icon_big_warning, ICON_BIG_WARNING_SIZE,
 /* Reboot, shutdown and power off share the strip screens' layout: one icon centred
  * on the strip row, the label where the words go. The reboot that ends first boot
  * shows that flow's strip, finished, as 1.0 did. */
-static void row_screen(uint16_t *fb, const struct story *s, int64_t now)
+static void row_screen(uint16_t *fb, const struct story *s, int64_t now, int animate)
 {
     const struct art *m = &art_reboot;
     struct rgb ic = C_WHITE;
@@ -445,7 +448,7 @@ static void row_screen(uint16_t *fb, const struct story *s, int64_t now)
                 done.st[i].state = SS_DONE;
                 done.st[i].t_end = s->t_final;
             }
-        strip(fb, &done, now);
+        strip(fb, &done, now, animate);
     } else {
         int cy = art_reboot.y + art_reboot.h / 2;
         art(fb, m, (LCD_W - m->w) / 2, cy - m->h / 2, ic);
@@ -496,7 +499,7 @@ static void fatal_screen(uint16_t *fb, const struct story *s)
     if (log) text_c(fb, &F_MID, y + 4, "Log: journalctl -b", C_TEXT2);
 }
 
-void render_story(uint16_t *fb, const struct story *s, int64_t now)
+void render_story(uint16_t *fb, const struct story *s, int64_t now, int animate)
 {
     memset(fb, 0, LCD_PIXELS * sizeof(uint16_t));
     logo(fb);
@@ -504,7 +507,7 @@ void render_story(uint16_t *fb, const struct story *s, int64_t now)
      * says how long the boot took. */
     int64_t clock = s->final != FIN_NONE ? s->t_final : now;
     if (s->final == FIN_REBOOT || s->final == FIN_SHUTDOWN || s->final == FIN_POWEROFF) {
-        row_screen(fb, s, now);
+        row_screen(fb, s, now, animate);
         boot_clock(fb, clock);
         return;
     }
@@ -513,7 +516,7 @@ void render_story(uint16_t *fb, const struct story *s, int64_t now)
         boot_clock(fb, clock);
         return;
     }
-    strip(fb, s, now);
+    strip(fb, s, now, animate);
     words(fb, s);
     boot_clock(fb, clock);
 }

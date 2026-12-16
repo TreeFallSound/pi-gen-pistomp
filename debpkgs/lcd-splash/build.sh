@@ -17,7 +17,8 @@ rm -rf "${DEB_DIR}"
 mkdir -p "${DEB_DIR}/DEBIAN" "${DEB_DIR}/usr/bin" "${DEB_DIR}/usr/share/pistomp"
 stage_control "${SCRIPT_DIR}/debian/control" "${DEB_DIR}/DEBIAN/control"
 cp "${SCRIPT_DIR}/debian/postinst" "${DEB_DIR}/DEBIAN/postinst"
-chmod 755 "${DEB_DIR}/DEBIAN/postinst"
+cp "${SCRIPT_DIR}/debian/postrm" "${DEB_DIR}/DEBIAN/postrm"
+chmod 755 "${DEB_DIR}/DEBIAN/postinst" "${DEB_DIR}/DEBIAN/postrm"
 
 # Generate the font headers from the Terminus console fonts: bold 22px for labels,
 # 16px for the advanced lines, 12px for times under the icons.
@@ -78,6 +79,12 @@ done
 # lcd-splash upgrade landing before theirs must not break the splash.
 cp "${DEB_DIR}/usr/share/pistomp/splash/splash-start.rgb565" \
     "${DEB_DIR}/usr/share/pistomp/splash.rgb565"
+
+# The boot daemon, and the spidev tag that gives it dev-spidev0.0.device.
+install -Dm 644 "${SCRIPT_DIR}/pistomp-lcd-splash.service" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-lcd-splash.service"
+install -Dm 644 "${SCRIPT_DIR}/99-spidev.rules" \
+    "${DEB_DIR}/usr/lib/udev/rules.d/99-spidev.rules"
 
 # Each unit's splash calls live here, so the units' packages need no lcd-splash.
 for dir in "${SCRIPT_DIR}"/dropins/*.service.d; do

@@ -213,24 +213,23 @@ Every 1.0 call site keeps working with no unit change. The image name maps to an
 screen, `splash-poweroff` -> poweroff, first-boot images -> first-boot stages with their
 message. An unknown image is painted as 1.0 did. So the new package alone fixes fault
 (a): the first frame says "Initializing audio card" with the card icon. It does not
-animate until the daemon is enabled.
+animate until the daemon is enabled. A frame painted with no daemon (a restart after
+the boot) draws the activity bar centred, not frozen mid-sweep.
 
 ## 6. Unit changes
 
 All of these are made. They ship together: the daemon must not run before the
 `handoff` in change 2 exists (see section 7).
 
-Every package whose unit calls `daemon`, `stage`, `screen`, `handoff` or `exited`
-**depends on `lcd-splash (>= 1.0-23~pre1)`**, so an image cannot pair a new unit
-with a binary that lacks the verb: apt fails the transaction instead of the panel
-staying black.
+The lcd-splash package ships the daemon unit, the `99-spidev.rules` tag that gives
+it `dev-spidev0.0.device`, and the calls for changes 2 and 4 to 7 as drop-ins
+(`/usr/lib/systemd/system/<unit>.d/50-lcd-splash.conf`). A unit's own package then
+does not depend on lcd-splash, and the drop-in arrives with the binary that has its
+verbs. A drop-in's `ExecStartPre=` runs after the unit's own, so `jack-prep` and
+`wait-for-jack.sh` stay ahead of the stage line. pi-stomp keeps its own `stage app`
+line and depends on `lcd-splash (>= 1.0-23~pre5)`.
 
-`lcd-splash` at that version must be available before an image is built, or
-`apt-get install` in `02-run.sh` fails the whole transaction. Build it into
-`overrides/` with `./build-package-docker.sh lcd-splash` (which needs `lg-pistomp`
-built first).
-
-1. `stage2/05-pistomp/files/services/pistomp-lcd-splash.service`:
+1. `pistomp-lcd-splash.service` (lcd-splash package, enabled by its postinst):
    ```
    [Unit]
    DefaultDependencies=no

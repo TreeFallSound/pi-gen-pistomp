@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ -x /usr/bin/deb-systemd-helper ]; then
+    case "$1" in
+        remove)
+            deb-systemd-helper mask pistomp-lcd-splash.service >/dev/null || true
+            ;;
+        purge)
+            deb-systemd-helper purge pistomp-lcd-splash.service >/dev/null || true
+            deb-systemd-helper unmask pistomp-lcd-splash.service >/dev/null || true
+            ;;
+    esac
+fi

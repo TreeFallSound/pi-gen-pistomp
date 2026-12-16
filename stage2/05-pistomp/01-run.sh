@@ -19,9 +19,6 @@ install -m 644 files/jack-env.sh ${ROOTFS_DIR}/etc/profile.d/
 # Grant audio group access to CPU DMA latency control
 install -Dm 644 files/99-cpu-dma-latency.rules ${ROOTFS_DIR}/etc/udev/rules.d/99-cpu-dma-latency.rules
 
-# Tag spidev so systemd synthesises dev-spidev0.0.device (needed by pistomp-lcd-splash.service)
-install -Dm 644 files/99-spidev.rules ${ROOTFS_DIR}/etc/udev/rules.d/99-spidev.rules
-
 # Pin cpufreq governor to performance, overriding raspberrypi-sys-mods' ondemand
 # rule (ondemand's frequency dips cause periodic JACK XRuns under load).
 install -Dm 644 files/60-ondemand-governor.rules ${ROOTFS_DIR}/etc/udev/rules.d/60-ondemand-governor.rules
@@ -111,7 +108,6 @@ ln -sf /dev/null /etc/systemd/system/regenerate_ssh_host_keys.service
 ln -sf /dev/null /etc/systemd/system/systemd-zram-setup@zram0.service
 
 mkdir -p /etc/systemd/system/sysinit.target.wants
-ln -sf /usr/lib/systemd/system/pistomp-lcd-splash.service /etc/systemd/system/sysinit.target.wants/pistomp-lcd-splash.service
 ln -sf /usr/lib/systemd/system/pistomp-ro-recovery.service /etc/systemd/system/sysinit.target.wants/pistomp-ro-recovery.service
 
 mkdir -p /etc/systemd/system/reboot.target.wants

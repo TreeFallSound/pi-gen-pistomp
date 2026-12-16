@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
     story_apply_buf(&s, buf, len);
 
     static uint16_t fb[LCD_PIXELS];
-    render_story(fb, &s, (int64_t)(atof(argv[2]) * 1000.0));
+    render_story(fb, &s, (int64_t)(atof(argv[2]) * 1000.0), 1);
 
     FILE *o = fopen(argv[3], "wb");
     if (!o) { perror(argv[3]); return 1; }
