@@ -1,3 +1,11 @@
+pi-stomp (3.4.1-0) trixie; urgency=medium
+
+  * 3.4.1: pi-Stomp retries a busy LCD pin claim, which the unit below needs now that it posts no handoff. Depend on lcd-splash (>= 1.0-23~pre5), whose daemon gives the pins up when pi-Stomp claims them.
+  * Boot splash: post the app stage and hand the panel over instead of painting an image.
+  * Boot splash: no handoff before the app starts; the splash animates until the app claims the panel's pins.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
 pi-stomp (3.4.0-0) trixie; urgency=medium
 
   * 3.4.0: the metronome and the Bluetooth menu.

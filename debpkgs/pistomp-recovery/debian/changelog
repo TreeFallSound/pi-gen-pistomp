@@ -1,3 +1,10 @@
+pistomp-recovery (0.1.0-39) trixie; urgency=medium
+
+  * Drop the boot splash handoff and the lcd-splash dependency; lcd-splash ships the handoff as a drop-in.
+  * Add the pull-up on the panel reset line (gpio=5=pu) to config.txt: recovery adopts the panel without a reset.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:45 +0000
+
 pistomp-recovery (0.1.0-38) trixie; urgency=medium
 
   * Updates no longer deletes the Debian and Raspberry Pi package indexes

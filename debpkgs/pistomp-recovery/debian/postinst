@@ -9,4 +9,13 @@ find "$VENV/bin" -type f -executable \
 
 chown -R pistomp:pistomp "$VENV" 2>/dev/null || true
 
+if [ "$1" = configure ]; then
+    # Recovery adopts the panel without a reset. pi-Stomp Core has no pull-up on the
+    # reset line (GPIO5): it floats low through a reboot and holds the panel white.
+    config=/boot/firmware/config.txt
+    if [ -f "$config" ] && ! grep -q '^gpio=5=pu' "$config"; then
+        sed -i -e '/^\[pi3\]/a gpio=5=pu' -e '/^\[pi4\]/a gpio=5=pu' "$config"
+    fi
+fi
+
 #DEBHELPER#
