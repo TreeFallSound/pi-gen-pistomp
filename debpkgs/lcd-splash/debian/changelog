@@ -4,6 +4,7 @@ lcd-splash (1.0-23) trixie; urgency=medium
   * Ship the stage, exited and handoff calls as drop-ins for jack, mod-host, mod-ui, pistomp-pcm-check and pistomp-recovery, so those packages do not depend on lcd-splash.
   * Ship and enable pistomp-lcd-splash.service and the spidev udev tag it needs, so a device that takes 1.0-23 over the air gets the boot daemon. Images no longer install them.
   * A frame painted with no daemon running (a restart after the boot) draws the activity bar centred, not frozen mid-sweep.
+  * End the plugin host and web interface stages when their units have started, so a pause before the next stage (such as recovery) does not mark them slow.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 23:49:38 +0000
 
