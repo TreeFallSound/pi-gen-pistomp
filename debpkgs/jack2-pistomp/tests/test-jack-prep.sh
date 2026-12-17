@@ -13,6 +13,7 @@ check() { # name expected actual
 new_case() {
     C="$ROOT/$1"; A="$C/asound"; R="$C/run"; S="$C/state"
     mkdir -p "$A" "$C/bin" "$C/hats"
+    : > "$C/hat-fallback"
     printf 'state.IQaudIOCODEC {\n}\n' > "$C/hats/iqaudiocodec.state"
     printf 'JACK_SAMPLE_RATE="48000"\nJACK_DEVICE="%s"\n' "$2" > "$C/jack"
     printf '#!/bin/sh\necho "$*" >> %s/modprobe.log\n[ "${FAKE_MODPROBE_FAILS:-0}" = 1 ] && exit 1\nmkdir -p %s/card7; ln -sfn card7 %s/Probe\n' \
@@ -35,7 +36,7 @@ add_hat() {
 
 prep() {
     PISTOMP_JACK_DEFAULTS="$C/jack" PISTOMP_ASOUND="$A" PISTOMP_RUN_DIR="$R" PISTOMP_STATE_DIR="$S" \
-        PISTOMP_HAT_STATES="$C/hats" PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
+        PISTOMP_HAT_STATES="$C/hats" PISTOMP_HAT_FALLBACK="$C/hat-fallback" PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
 }
 
 get() { sed -n "s/^$1=//p" "$R/jack-backend"; }
@@ -72,6 +73,11 @@ check "usb card at index 0" "loopback hat-missing" "$(get BACKEND) $(get REASON)
 
 # Without pistomp-audio's HAT states there is no HAT check.
 new_case nostates hw:0; rm -r "$C/hats"; prep; untouched "no HAT states"
+
+# Without a pi-stomp that handles hat-missing, a missing HAT goes through: jackd fails, recovery starts.
+for dev in hw:0 hw:CARD=IQaudIOCODEC; do
+    new_case nomarker "$dev"; rm "$C/hat-fallback"; prep; untouched "[$dev] no hat-fallback marker"
+done
 
 # The HAT that appears during the first start's wait is used.
 new_case hatwait hw:0

@@ -5,8 +5,9 @@
 # a loopback card (snd-aloop) with the port counts the card had last time, so mod-host and
 # mod-ui still start and the player can edit boards. The loopback runs the ALSA driver, which
 # keeps -X seq (system:midi_*, USB-MIDI); the dummy driver has none. The HAT (hw:0, hw:0,<n>
-# or a HAT id) gets a 2x2 loopback when no HAT card is present (a wrong or missing HAT).
-# Any other JACK_DEVICE (hw:1, plughw:..., ...) goes through untouched. Nothing here
+# or a HAT id) gets a 2x2 loopback when no HAT card is present (a wrong or missing HAT), but
+# only once pi-stomp ships $HAT_FALLBACK: that pi-stomp tells the player the HAT is missing.
+# Without it jackd fails on the HAT and recovery starts, as before. Any other JACK_DEVICE (hw:1, plughw:..., ...) goes through untouched. Nothing here
 # restarts jackd.
 #
 # Writes, each replaced atomically:
@@ -23,6 +24,7 @@ STATE="${PISTOMP_STATE_DIR:-/var/lib/pistomp-jack}"
 MODPROBE="${PISTOMP_MODPROBE:-modprobe}"
 BOOT_WAIT="${PISTOMP_BOOT_WAIT:-8}"
 HAT_STATES="${PISTOMP_HAT_STATES:-/usr/lib/pistomp/alsa}"
+HAT_FALLBACK="${PISTOMP_HAT_FALLBACK:-/opt/pistomp/pi-stomp/capabilities/hat-fallback}"
 LOOPBACK=Probe
 
 write_atomic() {
@@ -91,9 +93,11 @@ esac
 case "$id" in
     "" | [!A-Za-z_]* | *[!A-Za-z0-9_]*) id="" ;;
 esac
-# pistomp-audio ships a state.<id> section for every supported HAT. Without them the HAT
-# check is skipped and hw:0 goes through untouched.
+# pistomp-audio ships a state.<id> section for every supported HAT. Without them, or without
+# a pi-stomp that handles hat-missing, the HAT check is skipped and hw:0 goes through untouched.
 hat_ids="$(sed -n 's/^state\.\([A-Za-z0-9_]*\) .*/\1/p' "$HAT_STATES"/*.state 2> /dev/null || :)"
+hat_check="$hat_ids"
+[ -e "$HAT_FALLBACK" ] || hat_check=""
 # A HAT named by id is still the HAT, not an external card.
 for h in $hat_ids; do
     [ "$id" = "$h" ] && { id=""; hat=1; }
@@ -105,7 +109,7 @@ first_start=1
 : > "$RUN/jack-prep.seen"
 
 backend=alsa; external=0; name=""; capture=""; playback=""; pcm=""; chan=""; reason=""
-if [ "$hat" = 1 ] && [ -n "$hat_ids" ] && ! await "$hat_ids"; then
+if [ "$hat" = 1 ] && [ -n "$hat_check" ] && ! await "$hat_check"; then
     reason="hat-missing"
     loopback 2 2
     echo "jack-prep: no HAT card; loopback" >&2
