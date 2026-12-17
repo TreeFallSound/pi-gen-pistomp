@@ -7,6 +7,9 @@
 # (50-pistomp-journal-persistent.conf) to override Storage=persistent, or
 # removes it to fall back to volatile.
 #
+# SyncIntervalSec is short because a power loss drops every line since the last
+# sync; the default (5m) only forces a sync for crit and above.
+#
 # Usage: ./journal-toggle.sh [on|off]
 #   on  — persist logs across reboots (capped at 50M on disk)
 #   off — RAM-only, lost on reboot (default)
@@ -34,6 +37,7 @@ case "$1" in
 [Journal]
 Storage=persistent
 SystemMaxUse=50M
+SyncIntervalSec=10s
 EOF
         echo "==> Restart journald to apply: systemctl restart systemd-journald"
         ;;
