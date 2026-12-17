@@ -36,13 +36,9 @@ import re
 import struct
 import subprocess
 import sys
-import time
 
 DRY = "--dry-run" in sys.argv
 PRIO = 90
-# The sound card allocates its channels when it probes, at boot, before
-# jack.service. The retry loop only guards against a slow probe.
-RETRY_SECONDS = 30
 
 DMA_CLASS = "/sys/class/dma"  # dmaengine class directory
 I2S_SUFFIX = ".i2s"  # sysfs slave-link target of an i2s device
@@ -87,17 +83,14 @@ def chan_index(chan):
     return int(chan.rsplit(CHANNEL_SEP, 1)[1])
 
 
-def wait_for_audio_channels():
-    """Find the i2s DMA channels. Wait for a slow sound-card probe."""
-    audio = {}
-    for attempt in range(RETRY_SECONDS + 1):
-        audio = find_audio_channels()
-        if len(audio) == 2:
-            return audio
-        if attempt == 0:
-            log("waiting for the i2s DMA channels to appear...")
-        time.sleep(1)
-    die("expected two .i2s channels, found %d: %r" % (len(audio), sorted(audio)))
+def audio_channels():
+    """Find the i2s DMA channels. No wait: this unit runs after pistomp-pcm-check,
+    which waits for the HAT's card, and the i2s device holds its channels before the
+    card can bind. No card (no HAT, or no overlay) leaves nothing to raise."""
+    audio = find_audio_channels()
+    if len(audio) != 2:
+        die("expected two .i2s channels, found %d: %r" % (len(audio), sorted(audio)))
+    return audio
 
 
 def controller_node(channels):
@@ -276,7 +269,7 @@ def raise_thread(tid, comm):
 
 def main():
     """Resolve the audio DMA interrupts. Raise their IRQ threads."""
-    audio = wait_for_audio_channels()
+    audio = audio_channels()
     log("audio channels (sysfs slave links):", audio)
     node = controller_node(audio)
     log("DMA controller DT node:", node)

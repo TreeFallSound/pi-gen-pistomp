@@ -2,12 +2,15 @@
 
 import importlib.util
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent.parent / "files" / "pistomp-pcm-check.py"
+# pcm-check imports pistomp_hat from its own directory, as it does when installed.
+sys.path.insert(0, str(SCRIPT.parent))
 
 
 class PcmCheck(unittest.TestCase):
@@ -80,6 +83,29 @@ class PcmCheck(unittest.TestCase):
     def test_an_absent_hat_named_by_id_keeps_the_wait_and_the_failure(self):
         with self.assertRaises(SystemExit):
             self.main("hw:IQaudIOCODEC")
+
+    def test_a_failed_hat_ends_the_wait_after_two_readings(self):
+        self.enterContext(mock.patch.object(self.m, "CARD_WAIT_SECONDS", 30))
+        self.enterContext(mock.patch.object(self.m.time, "sleep"))
+        failure = self.enterContext(mock.patch.object(
+            self.m.pistomp_hat, "failure", return_value="the overlay's pcm5122 at 1-004d did not answer"))
+        with self.assertRaises(SystemExit):
+            self.main("hw:0")
+        self.assertEqual(failure.call_count, 2)
+
+    def test_a_pending_hat_keeps_waiting(self):
+        self.enterContext(mock.patch.object(self.m, "CARD_WAIT_SECONDS", 30))
+        readings = ["failed", None, "failed", None]
+        failure = self.enterContext(mock.patch.object(
+            self.m.pistomp_hat, "failure", side_effect=lambda: readings.pop(0) if readings else None))
+
+        def tick(_):
+            if not readings:
+                self.card(0, "IQaudIOCODEC", "platform")
+        self.enterContext(mock.patch.object(self.m.time, "sleep", side_effect=tick))
+        with mock.patch.object(self.m, "probe_pcm", return_value="ok"):
+            self.assertEqual(self.main("hw:0"), 0)
+        self.assertEqual(failure.call_count, 4)
 
     def test_a_missing_index_card_still_fails(self):
         self.card(0, "IQaudIOCODEC", "platform")
