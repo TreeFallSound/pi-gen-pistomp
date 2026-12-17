@@ -26,6 +26,8 @@ install -m 644 "${SCRIPT_DIR}/files/pistomp-audio-irq.service" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-audio-irq.service"
 install -m 755 "${SCRIPT_DIR}/files/pistomp-pcm-check.py" \
     "${DEB_DIR}/usr/lib/pistomp/pistomp-pcm-check.py"
+# Imported by pcm-check from its own directory; jack-prep (jack2-pistomp) runs it.
+install -m 755 "${SCRIPT_DIR}/files/pistomp_hat.py" "${DEB_DIR}/usr/lib/pistomp/pistomp_hat.py"
 install -m 644 "${SCRIPT_DIR}/files/pistomp-pcm-check.service" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-pcm-check.service"
 

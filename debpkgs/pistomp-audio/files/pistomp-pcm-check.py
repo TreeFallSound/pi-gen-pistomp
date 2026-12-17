@@ -53,6 +53,8 @@ import sys
 import time
 from pathlib import Path
 
+import pistomp_hat
+
 DRY = "--dry-run" in sys.argv
 
 JACK_DEFAULTS = "/etc/default/jack"
@@ -62,8 +64,11 @@ SOUND_CLASS = "/sys/class/sound"
 PLATFORM_DRIVERS = "/sys/bus/platform/drivers"
 
 # The card is bound during udev coldplug, long before this unit runs. The
-# wait only guards against a slow probe.
+# wait only guards against a slow probe, and ends early once pistomp_hat sees
+# that the HAT's probe failed (a wrong overlay or no HAT).
 CARD_WAIT_SECONDS = 30
+# Failed readings in a row, a second apart, before giving up on the HAT.
+HAT_FAILED_READINGS = 2
 # The repair is deterministic once both components are registered, so a
 # second attempt only covers an unusually slow i2s probe. Every rebind
 # leaks one device_node reference in the machine driver (it calls
@@ -125,14 +130,20 @@ def card_index(device):
 
 
 def wait_for_card(device):
-    """Wait for the card named by `device` to appear. Return its index."""
+    """Wait for the card named by `device` to appear. Return its index, or None
+    and why not."""
     deadline = time.time() + CARD_WAIT_SECONDS
+    failed = 0
     while True:
         idx = card_index(device)
         if idx is not None and os.path.exists("%s/card%d" % (SOUND_CLASS, idx)):
-            return idx
+            return idx, None
         if time.time() >= deadline:
-            return None
+            return None, "after %ds" % CARD_WAIT_SECONDS
+        reason = pistomp_hat.failure()
+        failed = failed + 1 if reason else 0
+        if failed >= HAT_FAILED_READINGS:
+            return None, "(%s)" % reason
         time.sleep(1)
 
 
@@ -217,9 +228,9 @@ def main():
         if idx is None or machine_driver(idx) is None:
             return 0
 
-    idx = wait_for_card(device)
+    idx, why = wait_for_card(device)
     if idx is None:
-        fail("no sound card for %s after %ds" % (device, CARD_WAIT_SECONDS))
+        fail("no sound card for %s %s" % (device, why))
     log("card%d found" % idx)
 
     state = probe_pcm(idx)
@@ -250,9 +261,9 @@ def main():
         time.sleep(SETTLE_SECONDS)
 
         # The card number can change across a rebind, so resolve it again.
-        idx = wait_for_card(device)
+        idx, why = wait_for_card(device)
         if idx is None:
-            log("card did not come back; retrying")
+            log("card did not come back %s; retrying" % why)
             continue
 
         state = probe_pcm(idx)

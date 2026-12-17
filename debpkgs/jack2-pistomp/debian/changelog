@@ -7,6 +7,9 @@ jack2-pistomp (1.9.22-10~pre1) trixie; urgency=medium
     tells the player the HAT is missing; until then recovery starts as
     before. /run/pistomp/jack-backend gains REASON (absent, hat-missing, or
     empty when the card runs).
+  * jack-prep: the first start's wait for the HAT ends as soon as
+    pistomp-audio's pistomp_hat.py reports that the HAT's probe failed,
+    instead of after 8 s.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:25:48 -0500
 

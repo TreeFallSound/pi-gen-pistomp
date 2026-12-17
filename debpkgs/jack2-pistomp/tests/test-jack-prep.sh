@@ -36,7 +36,7 @@ add_hat() {
 
 prep() {
     PISTOMP_JACK_DEFAULTS="$C/jack" PISTOMP_ASOUND="$A" PISTOMP_RUN_DIR="$R" PISTOMP_STATE_DIR="$S" \
-        PISTOMP_HAT_STATES="$C/hats" PISTOMP_HAT_FALLBACK="$C/hat-fallback" PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
+        PISTOMP_HAT_STATES="$C/hats" PISTOMP_HAT_FALLBACK="$C/hat-fallback" PISTOMP_MODPROBE="$C/bin/modprobe" PISTOMP_BOOT_WAIT="${WAIT:-0}" PISTOMP_HAT_PROBE="${PROBE:-$C/no-probe}" sh "$HERE/../debian/extra/jack-prep" 2> /dev/null
 }
 
 get() { sed -n "s/^$1=//p" "$R/jack-backend"; }
@@ -84,6 +84,26 @@ new_case hatwait hw:0
 ( sleep 1; add_hat ) &
 WAIT=5 prep; wait
 check "HAT found during wait" "alsa " "$(get BACKEND) $(get REASON)"
+
+# A HAT whose probe failed (pistomp-audio's probe says so) ends the first start's wait early;
+# one that is still probing keeps it.
+new_case hatfailed hw:0
+printf '#!/bin/sh\necho x >> %s/probe.log\nexit 0\n' "$C" > "$C/probe"; chmod +x "$C/probe"
+t0=$(date +%s); WAIT=8 PROBE="$C/probe" prep; t1=$(date +%s)
+check "failed HAT falls back" "loopback hat-missing" "$(get BACKEND) $(get REASON)"
+check "failed HAT does not wait out the timer" yes "$([ $((t1 - t0)) -le 2 ] && echo yes || echo no)"
+check "failed HAT read twice" 2 "$(wc -l < "$C/probe.log" | tr -d ' ')"
+new_case hatpending hw:0
+printf '#!/bin/sh\nexit 1\n' > "$C/probe"; chmod +x "$C/probe"
+( sleep 1; add_hat ) &
+WAIT=5 PROBE="$C/probe" prep; wait
+check "pending HAT found during wait" "alsa " "$(get BACKEND) $(get REASON)"
+# An external card's wait never asks the HAT probe.
+new_case extprobe hw:CARD=UR22C
+printf '#!/bin/sh\necho x >> %s/probe.log\nexit 0\n' "$C" > "$C/probe"; chmod +x "$C/probe"
+( sleep 1; add_card ) &
+WAIT=5 PROBE="$C/probe" prep; wait
+check "external wait ignores the HAT probe" "alsa no" "$(get BACKEND) $([ -e "$C/probe.log" ] && echo yes || echo no)"
 
 # Every spelling of the id names the same external card.
 for dev in hw:CARD=UR22C hw:CARD=UR22C,DEV=0 hw:UR22C hw:UR22C,0; do

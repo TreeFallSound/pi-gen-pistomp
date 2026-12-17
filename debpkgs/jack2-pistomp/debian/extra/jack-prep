@@ -25,6 +25,8 @@ MODPROBE="${PISTOMP_MODPROBE:-modprobe}"
 BOOT_WAIT="${PISTOMP_BOOT_WAIT:-8}"
 HAT_STATES="${PISTOMP_HAT_STATES:-/usr/lib/pistomp/alsa}"
 HAT_FALLBACK="${PISTOMP_HAT_FALLBACK:-/opt/pistomp/pi-stomp/capabilities/hat-fallback}"
+# pistomp-audio's probe: exits 0 once the HAT's probe has failed (a wrong overlay or no HAT).
+HAT_PROBE="${PISTOMP_HAT_PROBE:-/usr/lib/pistomp/pistomp_hat.py}"
 LOOPBACK=Probe
 
 write_atomic() {
@@ -54,11 +56,17 @@ present() {
 }
 
 # Wait for one of the ids in $1. Only the first start after power-on waits; a Restart or
-# crash restart does not.
+# crash restart does not. With $2 = hat the wait ends after two failed readings of
+# $HAT_PROBE, half a second apart.
 await() {
     tries=0
+    failed=0
     [ "$first_start" = 1 ] && tries=$((BOOT_WAIT * 10))
     while ! present "$1" && [ "$tries" -gt 0 ]; do
+        if [ "${2:-}" = hat ] && [ $((tries % 5)) = 0 ] && [ -x "$HAT_PROBE" ]; then
+            if "$HAT_PROBE" > /dev/null 2>&1; then failed=$((failed + 1)); else failed=0; fi
+            [ "$failed" -ge 2 ] && break
+        fi
         sleep 0.1
         tries=$((tries - 1))
     done
@@ -109,7 +117,7 @@ first_start=1
 : > "$RUN/jack-prep.seen"
 
 backend=alsa; external=0; name=""; capture=""; playback=""; pcm=""; chan=""; reason=""
-if [ "$hat" = 1 ] && [ -n "$hat_check" ] && ! await "$hat_check"; then
+if [ "$hat" = 1 ] && [ -n "$hat_check" ] && ! await "$hat_check" hat; then
     reason="hat-missing"
     loopback 2 2
     echo "jack-prep: no HAT card; loopback" >&2
