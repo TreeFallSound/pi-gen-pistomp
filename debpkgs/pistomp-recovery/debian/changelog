@@ -1,3 +1,18 @@
+pistomp-recovery (0.1.0-41~pre1) trixie; urgency=medium
+
+  * The Audio menu offers "Reset to internal audio" when jack is set to an
+    external interface and pistomp-audio-select is installed. Its confirm
+    and the main menu's Audio row name the interface.
+  * Recovery no longer holds the HAT while it runs (SDL_AUDIODRIVER=dummy),
+    so jack can start on the HAT from inside recovery.
+  * Restart jack sends SIGKILL first when the jack unit counts it as
+    success, so a dead ALSA driver cannot block the restart.
+  * pistomp-stamp stamp --facet stamps only the named facets. Stamping a
+    pedalboard bundle or a plugin stamps only that, not boot, config and
+    packages too.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 23:22:30 +0000
+
 pistomp-recovery (0.1.0-40) trixie; urgency=medium
 
   * Resume frees the panel's GPIO lines before it starts the stack, so the
