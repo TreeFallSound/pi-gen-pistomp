@@ -7,3 +7,9 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	install -Dm755 amidithru $(CURDIR)/debian/amidithru/usr/bin/amidithru
+	install -Dm 644 debian/amidithru.mod-amidithru.service \
+		$(CURDIR)/debian/amidithru/usr/lib/systemd/system/mod-amidithru.service
+
+override_dh_installsystemd:
+	# Enablement is handled by stage2/05-pistomp/01-run.sh ln -sf;
+	# debian/postinst migrates old links.

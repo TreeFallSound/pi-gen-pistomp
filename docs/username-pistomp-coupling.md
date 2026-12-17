@@ -42,7 +42,7 @@ hostname/SSID (`pistomp.local`, `pistomp-hotspot`), Python module name, and the 
 | " | 190 | `chown -R pistomp:pistomp /home/pistomp/` |
 | " | 195,197,201 | `runuser -u pistomp -- /home/pistomp/pi-stomp/util/{modify_version,pi5_eeprom_update}.sh` |
 | `stage2/05-pistomp/files/pistomp-nopasswd.sudoers` | 1-3 | `pistomp ALL=(ALL) NOPASSWD: ALL` |
-| `stage2/05-pistomp/files/services/mod-amidithru.service` | 7 | `User=pistomp` |
+| `debpkgs/amidithru/debian/amidithru.mod-amidithru.service` | 7 | `User=pistomp` |
 | `stage2/05-pistomp/files/ps-run` | 3 | `exec sudo … /home/pistomp/pi-stomp/modalapistomp.py` |
 | `stage3/01-pistomp/files/extras/swap-pedalboards.sh` | 49,65 | `chown -R pistomp:pistomp "$PB_DIR"`, `chown pistomp:pistomp "$DATA_DIR/banks.json"` |
 | `stage2/05-pistomp/02-run.sh` | 59-83 | Build-time validator greps `^User=pistomp` across installed units (asserts against the literal `pistomp` user) |
@@ -50,7 +50,7 @@ hostname/SSID (`pistomp.local`, `pistomp-hotspot`), Python module name, and the 
 
 ### 1b. Hardcoded `/home/pistomp` home paths (B)
 
-- `stage2/05-pistomp/files/services/ttymidi.service:7-8` — `Environment=HOME=/home/pistomp`, `WorkingDirectory=/home/pistomp`
+- `debpkgs/mod-ttymidi/debian/mod-ttymidi.ttymidi.service:7-8` — `Environment=HOME=/home/pistomp`, `WorkingDirectory=/home/pistomp`
 - `stage3/01-pistomp/01-run.sh:220` — writes `/home/pistomp/.osbuild` (hardcoded even though the rest of the script is parameterized)
 - `stage3/01-pistomp/files/banks.json:6,10,14,23,27,31,35` — pedalboard bundle paths `/home/pistomp/data/.pedalboards/…`
 - `stage3/01-pistomp/files/display-pistomp-logo:32` — `OSBUILD="/home/pistomp/.osbuild"`
@@ -156,7 +156,7 @@ that would actually break if the user were renamed (as opposed to docs/tests):
 
 1. **`pi-gen-pistomp/config:21`** — the origin. Stage scripts mostly honor
    `${FIRST_USER_NAME}`, but `firstboot.sh`, `banks.json`, `.osbuild` writes, the extras
-   scripts, the sudoers file, and `mod-amidithru.service` hardcode `pistomp` and would
+   scripts and the sudoers file hardcode `pistomp` and would
    **not** follow a change to `FIRST_USER_NAME`.
 2. **All `debpkgs/**` service units + postinst chowns** — fully hardcoded; packages are
    built independently of `FIRST_USER_NAME`.

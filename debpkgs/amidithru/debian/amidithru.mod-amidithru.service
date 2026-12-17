@@ -13,4 +13,4 @@ RestartSec=1
 TimeoutStopSec=5
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=jack.service
