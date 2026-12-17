@@ -206,7 +206,7 @@ Custom packages live under `debpkgs/<pkg>/`. Each has:
 
 `build.sh` reads the version from the changelog via `dpkg-parsechangelog` — no other files need updating.
 
-**No `debian/control` has a `Version:` field.** For the `dpkg-deb --build` packages (`lcd-splash`, `libfluidsynth2-compat`, `pistomp-audio`, `pistomp-usb-automount`, `pistomp-wifi`, `pistomp-bluetooth`, `pistomp-zram`), `stage_control()` in `scripts/build-common.sh` writes the binary control. It puts `Version:` from the changelog after `Package:`, and removes `Build-Depends:`. It stops the build if the source control has a `Version:`. Check 4 of `validate-packages.sh` finds one at PR time. A checked-in `Version:` goes stale: `pistomp-bluetooth` showed `1.0.0-1~pre1` while `~pre2` shipped.
+**No `debian/control` has a `Version:` field.** For the `dpkg-deb --build` packages (`lcd-splash`, `libfluidsynth2-compat`, `pistomp-audio`, `pistomp-usb-automount`, `pistomp-wifi`, `pistomp-bluetooth`, `pistomp-memory`), `stage_control()` in `scripts/build-common.sh` writes the binary control. It puts `Version:` from the changelog after `Package:`, and removes `Build-Depends:`. It stops the build if the source control has a `Version:`. Check 4 of `validate-packages.sh` finds one at PR time. A checked-in `Version:` goes stale: `pistomp-bluetooth` showed `1.0.0-1~pre1` while `~pre2` shipped.
 
 ### `overrides/` and `cache/` directory structure
 

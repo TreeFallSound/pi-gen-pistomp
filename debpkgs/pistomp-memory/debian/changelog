@@ -1,0 +1,10 @@
+pistomp-memory (1.0.0-1) trixie; urgency=medium
+
+  * Initial release. Extracted from stage2/05-pistomp so the memory setup
+    reaches already-deployed devices via OTA, not just new images: ship the
+    pi-Stomp zram swap unit and scripts, disable rpi-swap's generated zram0
+    swap unit and writeback timer, keep vm.page-cluster=0, and compact memory
+    once before mod-ala-pi-stomp opens spidev (v2 Pi 3 can fail its 256 KB
+    spidev buffer allocation with ENOMEM after fragmentation).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 17:15:00 -0500

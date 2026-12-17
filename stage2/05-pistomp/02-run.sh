@@ -29,7 +29,7 @@ PISTOMP_PACKAGES="
     pistomp-usb-automount
     pistomp-bluetooth
     pistomp-wifi
-    pistomp-zram
+    pistomp-memory
     jackbridge
     ffmpeg-pistomp
     cabsim-lv2
