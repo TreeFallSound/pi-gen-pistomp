@@ -33,11 +33,6 @@ for helper in ps-restart ps-stop ps-run ps-journal mod-restart mod-ui-journal mo
     install -m 755 files/${helper} ${ROOTFS_DIR}/usr/local/bin/${helper}
 done
 
-# zram compressed swap (256M) — enabled before JACK to prevent OOM on low-RAM Pi models
-install -d "${ROOTFS_DIR}/usr/lib/pistomp"
-install -m 755 files/zram-start.sh ${ROOTFS_DIR}/usr/lib/pistomp/zram-start.sh
-install -m 755 files/zram-stop.sh ${ROOTFS_DIR}/usr/lib/pistomp/zram-stop.sh
-
 # read-only rootfs recovery — detects ext4 errors and reboots to trigger fsck
 install -m 755 files/pistomp-ro-recovery.sh ${ROOTFS_DIR}/usr/lib/pistomp/pistomp-ro-recovery.sh
 
@@ -92,7 +87,6 @@ ln -sf /usr/lib/systemd/system/ttymidi.service /etc/systemd/system/multi-user.ta
 ln -sf /usr/lib/systemd/system/wifi-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/wifi-mac-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/firstboot.service /etc/systemd/system/multi-user.target.wants
-ln -sf /usr/lib/systemd/system/zram.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/pistomp-audio-irq.service /etc/systemd/system/multi-user.target.wants
 # mask rtirq.service: rtirq-init's enabled rc links would otherwise let
 # systemd-sysv-generator synthesize one outside our Before=jack.service
@@ -103,9 +97,6 @@ ln -sf /dev/null /etc/systemd/system/rtirq.service
 # image before; ours is gated on a self-clearing stamp. Two mechanisms racing to
 # rewrite /etc/ssh is strictly worse than one.
 ln -sf /dev/null /etc/systemd/system/regenerate_ssh_host_keys.service
-
-# mask the base image's rpi-swap-generated zram0 unit in favour of our own
-ln -sf /dev/null /etc/systemd/system/systemd-zram-setup@zram0.service
 
 mkdir -p /etc/systemd/system/sysinit.target.wants
 ln -sf /usr/lib/systemd/system/pistomp-ro-recovery.service /etc/systemd/system/sysinit.target.wants/pistomp-ro-recovery.service

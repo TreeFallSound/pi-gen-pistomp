@@ -1,0 +1,10 @@
+Package: pistomp-zram
+Section: admin
+Priority: optional
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Description: Zram compressed swap for pi-Stomp
+ Ships the pi-Stomp zram swap unit and scripts, disables Raspberry Pi OS's
+ duplicate rpi-swap zram0 setup, and keeps zram swap readahead off
+ (vm.page-cluster=0). The unit starts before JACK so low-RAM Pi models get
+ swap before the audio stack allocates.
