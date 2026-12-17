@@ -1,3 +1,30 @@
+mod-ui (3.1-1) trixie; urgency=medium
+
+  * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
+    pi-Stomp divergences it superseded (TreeFallSound/mod-ui#16).
+  * PatchStorage pedalboard sharing: install, update, upload, and the plugin
+    pedalboard hub on the P button (TreeFallSound/mod-ui#17).
+  * Keep the Tone3000 browse/download entry off (T3K_ENABLED=0): it needs a
+    publishable key, a registered redirect_uri and a TONE3000 commercial
+    agreement, and its upstream splash still credits MOD and Starless.
+  * Broadcast pedalboard_edited and snapshot_edited, so pi-Stomp can tell an
+    unsaved edit from a footswitch press; a save keeps the current snapshot's
+    values (TreeFallSound/mod-ui#22).
+  * Keep the wiring of an input-only MIDI device across replugs
+    (TreeFallSound/mod-ui#19).
+  * Keep the wiring of an absent MIDI device in the board: it is saved, it
+    no longer leaks into the next board, and it survives another device
+    taking its port number (TreeFallSound/mod-ui#20).
+  * MIDI devices left unchecked no longer feed the board. They are cut from
+    mod-host at load, at plug-in, when mod-host connects them and after a
+    switch back from aggregated mode. Midi Through, which carries the
+    footswitch MIDI, stays connected (TreeFallSound/mod-ui#3).
+  * Follow serial (DIN) MIDI ports that appear or disappear while mod-ui
+    runs, and keep their wiring while they are absent
+    (TreeFallSound/mod-ui#23).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 20:00:00 +0000
+
 mod-ui (3.0-18) trixie; urgency=medium
 
   * Drop the boot splash calls from mod-ui.service; lcd-splash ships them as a drop-in.

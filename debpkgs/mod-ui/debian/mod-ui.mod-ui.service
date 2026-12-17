@@ -34,10 +34,29 @@ Environment=MOD_HTML_DIR=/opt/pistomp/mod-ui/html
 Environment=MOD_DEFAULT_PEDALBOARD=/opt/pistomp/mod-ui/default.pedalboard
 Environment=JACK_PROMISCUOUS_SERVER=jack
 Environment=PYTHONUNBUFFERED=1
+# PatchStorage: the plugin store and pedalboard sharing. Every value is set here rather
+# than left to mod/settings.py, whose fallbacks are the long-deleted 5027/5037 taxonomy
+# and a localhost API. That makes this unit the one place the store is configured; a
+# plain `python3 server.py` outside systemd gets the code defaults, which are not usable.
 Environment=PATCHSTORAGE_ENABLED=1
 Environment=PATCHSTORAGE_API_URL=https://patchstorage.com/api/beta/patches
+# plugins: platform "LV2 Plugins", target "rpi-aarch64"
 Environment=PATCHSTORAGE_PLATFORM_ID=8046
 Environment=PATCHSTORAGE_TARGET_ID=8280
+# pedalboards: platform "pi-stomp", no tag filter
+Environment=PATCHSTORAGE_PEDALBOARD_PLATFORM_ID=12520
+Environment=PATCHSTORAGE_PEDALBOARD_TAG_ID=
+# upload credentials, kept next to the rest of the user data
+Environment=PATCHSTORAGE_AUTH_FILE=/home/pistomp/data/patchstorage-auth.json
+Environment=PATCHSTORAGE_SHARE_CATEGORY_ID=372
+Environment=PATCHSTORAGE_SHARE_DEFAULT_TAGS=pedalboard, pi-stomp
+# Tone3000: upstream's browse/download entry inside the NAM and cabinet/IR file selectors.
+# Offering it needs a publishable key, a redirect_uri registered with TONE3000, and a
+# commercial agreement for a company's hardware; none of those exist yet. With no key the
+# server would already drop the entry, so this is the second lock: it keeps the entry off
+# even after a key is added, until the feature is reviewed and the upstream splash (which
+# still credits MOD and Starless) is rebranded. See TreeFallSound/pi-stomp#264.
+Environment=T3K_ENABLED=0
 
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 ExecStart=/opt/pistomp/venvs/mod-ui/bin/mod-ui
