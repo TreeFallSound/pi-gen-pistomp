@@ -11,12 +11,15 @@ so, instead of running out their timers.
 Once udev's queue is empty (coldplug has loaded every driver it will), the HAT has
 failed when:
 
+- there is no sound device: no HAT overlay is enabled. The firmware applies overlays
+  before Linux starts, and the kernel creates their devices early in boot, so none can
+  appear later;
 - the sound device is unbound and not deferred: its own probe returned an error; or
 - the sound device is deferred and a codec's I2C client is unbound and not deferred:
   the codec's probe failed.
 
-Anything else is pending, and the caller keeps its timer: a bound card, no sound
-device, udev still busy, or no devices_deferred to read (no debugfs, or not root).
+Anything else is pending, and the caller keeps its timer: a bound card, udev still
+busy, or, with a sound device, no devices_deferred to read (no debugfs, or not root).
 A device being re-probed drops off the deferred list for a moment, so callers act only
 on two failed readings in a row.
 
@@ -60,10 +63,12 @@ def udev_settled():
 def failure():
     """Why the HAT's sound card can never appear, or None while it still might."""
     sound = sorted(glob.glob(PLATFORM_DEVICES + "/*:sound"))
-    if not sound or any(bound(dev) for dev in sound):
+    if any(bound(dev) for dev in sound) or not udev_settled():
         return None
+    if not sound:
+        return "no HAT overlay is enabled"
     waiting = deferred()
-    if waiting is None or not udev_settled():
+    if waiting is None:
         return None
     for dev in sound:
         name = os.path.basename(dev)

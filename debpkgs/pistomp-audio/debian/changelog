@@ -6,9 +6,10 @@ pistomp-audio (1.1.0-5~pre1) trixie; urgency=medium
     change restarts jack (SIGKILL first when the jack unit allows it).
   * Raise StartLimitBurst on mod-ui and mod-ala-pi-stomp to 6, so three
     audio changes in a minute do not start recovery.
-  * pistomp-pcm-check stops waiting for the HAT's card as soon as the
-    kernel shows that its probe failed (a wrong overlay or no HAT), instead
-    of after 30 s. The check is pistomp_hat.py, which jack-prep also runs.
+  * pistomp-pcm-check and pistomp-audio-irq stop waiting for the HAT as
+    soon as the kernel shows it cannot appear (a wrong overlay, no HAT, or
+    no HAT overlay), instead of after 30 s each. The check is
+    pistomp_hat.py, which jack-prep also runs.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:25:48 -0500
 

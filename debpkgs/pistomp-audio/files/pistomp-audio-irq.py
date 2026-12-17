@@ -38,11 +38,16 @@ import subprocess
 import sys
 import time
 
+import pistomp_hat
+
 DRY = "--dry-run" in sys.argv
 PRIO = 90
 # The sound card allocates its channels when it probes, at boot, before
-# jack.service. The retry loop only guards against a slow probe.
+# jack.service. The retry loop only guards against a slow probe, and ends early
+# once pistomp_hat sees that the HAT failed (no overlay leaves no i2s at all).
 RETRY_SECONDS = 30
+# Failed readings in a row, a second apart, before giving up on the HAT.
+HAT_FAILED_READINGS = 2
 
 DMA_CLASS = "/sys/class/dma"  # dmaengine class directory
 I2S_SUFFIX = ".i2s"  # sysfs slave-link target of an i2s device
@@ -90,12 +95,17 @@ def chan_index(chan):
 def wait_for_audio_channels():
     """Find the i2s DMA channels. Wait for a slow sound-card probe."""
     audio = {}
+    failed = 0
     for attempt in range(RETRY_SECONDS + 1):
         audio = find_audio_channels()
         if len(audio) == 2:
             return audio
         if attempt == 0:
             log("waiting for the i2s DMA channels to appear...")
+        reason = pistomp_hat.failure()
+        failed = failed + 1 if reason else 0
+        if failed >= HAT_FAILED_READINGS:
+            die("no i2s DMA channels: %s" % reason)
         time.sleep(1)
     die("expected two .i2s channels, found %d: %r" % (len(audio), sorted(audio)))
 

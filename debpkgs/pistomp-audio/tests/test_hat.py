@@ -68,7 +68,12 @@ class HatProbe(unittest.TestCase):
         self.defer("soc:sound")
         self.assertIsNone(self.m.failure())
 
-    def test_no_sound_device_is_pending(self):
+    def test_no_sound_device_means_no_overlay(self):
+        self.deferred.unlink()  # not needed to tell
+        self.assertEqual(self.m.failure(), "no HAT overlay is enabled")
+
+    def test_no_sound_device_while_udev_is_busy_is_pending(self):
+        self.settled.return_value = False
         self.assertIsNone(self.m.failure())
 
     def test_udev_still_busy_is_pending(self):
