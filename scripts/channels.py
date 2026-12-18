@@ -714,8 +714,35 @@ def upstream_drift(rev: str, token: str | None) -> list[dict]:
     return out
 
 
+# The rolling branch .github/workflows/update-submodules.yml pushes its PR from.
+UPDATER_BRANCH = "chore/update-submodules"
+
+
+def updater_pr(repo: str, paths: list[str], token: str | None) -> dict | None:
+    """The open update-submodules PR, with the pin it sets for each of paths.
+
+    None when there is no open PR, or when GitHub cannot be asked: the
+    report then lists every unpinned commit itself, which is the safe side.
+    """
+    owner = repo.split("/")[0]
+    try:
+        prs = _get(f"https://api.github.com/repos/{repo}/pulls?state=open&head={owner}:{UPDATER_BRANCH}", token)
+        if not prs:
+            return None
+        pr = prs[0]
+        pins = {}
+        for path in paths:
+            entry = _get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={pr['head']['sha']}", token)
+            if isinstance(entry, dict) and entry.get("type") == "submodule":
+                pins[path] = entry["sha"]
+        return {"number": pr["number"], "url": pr["html_url"], "pins": pins}
+    except (OSError, KeyError, ValueError) as e:
+        print(f"warning: could not read the {UPDATER_BRANCH} PR: {e}", file=sys.stderr)
+        return None
+
+
 def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha: str,
-           drift: list[dict] = (), commits=package_commits, commit_of=tag_commit) -> str:
+           drift: list[dict] = (), pr: dict | None = None, commits=package_commits, commit_of=tag_commit) -> str:
     """The pinned "pending" issue: what each stage has that the next one does not.
 
     Section 1: testing pre-releases above stable. Section 2: unstable
@@ -723,7 +750,9 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
     between the two (`commit_of` resolves a release tag) and, for git-backed
     packages, the upstream compare between the two pinned commits.
     Section 3: tracked submodule branches ahead of their pin (`drift`, from
-    upstream_drift), which no channel carries yet.
+    upstream_drift), which no channel carries yet. A row the open updater
+    PR (`pr`, from updater_pr) already pins at the tip links that PR instead
+    of repeating its commits.
     """
     names = {t.split("/")[1] for t in rels.by_tag}
     names |= {a["name"][: -len(".inputs.json")] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
@@ -822,6 +851,8 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
         "or the daily `update-submodules` workflow's PR.",
         "",
     ]
+    if pr:
+        lines += [f"Open update PR: [#{pr['number']}]({pr['url']}).", ""]
     if not drift:
         lines += ["Nothing pending.", ""]
     else:
@@ -837,9 +868,15 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
                 parts.append(f"{d['ahead']} commit{'s' * (d['ahead'] != 1)}")
             if d["error"]:
                 parts.append(d["error"])
+            pr_pin = (pr or {}).get("pins", {}).get(d["path"])
+            in_pr = bool(pr_pin) and pr_pin == d["tip"]
+            if in_pr:
+                parts.append(f"pinned at the tip in [#{pr['number']}]({pr['url']})")
+            elif pr_pin and pr_pin != d["pin"]:
+                parts.append(f"[#{pr['number']}]({pr['url']}) pins `{pr_pin[:12]}`, behind the tip")
             tip = f"`{d['tip'][:12]}`" if d["tip"] else "—"
             lines.append(f"| `{pkg}` | `{d['path']}` | `{d['branch']}` | `{d['pin'][:12]}` | {tip} | {' · '.join(parts)} |")
-            if d["commits"] and gh:
+            if d["commits"] and gh and not in_pr:
                 n = len(d["commits"])
                 details.append(f"<details><summary><code>{pkg}</code>: {n} commit{'s' * (n != 1)} not pinned</summary>\n")
                 for sha, subject in d["commits"][:REPORT_MAX_COMMITS]:
@@ -918,8 +955,10 @@ def main(argv: list[str]) -> int:
     elif args.cmd == "select":
         json.dump(select(rels, token), sys.stdout, indent=2)
     elif args.cmd == "report":
+        drift = upstream_drift(args.rev, token)
+        pr = updater_pr(args.repo, [d["path"] for d in drift], token) if drift else None
         sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip(),
-                                drift=upstream_drift(args.rev, token)))
+                                drift=drift, pr=pr))
         return 0
     elif args.cmd == "adopt":
         for tag, path in adopt(compute_inputs(args.rev), rels, args.pkgs, args.out):

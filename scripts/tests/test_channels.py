@@ -222,6 +222,23 @@ class PlanSelectTest(unittest.TestCase):
         self.assertIn("- [`dddddddd`](https://github.com/o/r/commit/" + "d" * 40 + ") Merge pull request #12", upstream)
         self.assertIn("| `x` | `debpkgs/x/src` | `main` | `cccccccccccc` | — | could not resolve `main`: boom |", upstream)
 
+        # The updater PR already pins r at the tip: link it, drop the commit list.
+        pr = {"number": 7, "url": "https://github.com/o/sp/pull/7", "pins": {"debpkgs/r": "b" * 40}}
+        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
+                               drift=drift, pr=pr, commits=lambda *a: [], commit_of=lambda tag: None)
+        upstream = body.split("## Upstream → pinned")[1]
+        self.assertIn("Open update PR: [#7](https://github.com/o/sp/pull/7).", upstream)
+        self.assertIn("2 commits · pinned at the tip in [#7](https://github.com/o/sp/pull/7) |", upstream)
+        self.assertNotIn("dddddddd", upstream)
+
+        # A stale PR (behind the tip) is linked, and the commits stay listed.
+        pr["pins"]["debpkgs/r"] = "9" * 40
+        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
+                               drift=drift, pr=pr, commits=lambda *a: [], commit_of=lambda tag: None)
+        upstream = body.split("## Upstream → pinned")[1]
+        self.assertIn("[#7](https://github.com/o/sp/pull/7) pins `999999999999`, behind the tip |", upstream)
+        self.assertIn("dddddddd", upstream)
+
 
 class SubmoduleInputsTest(unittest.TestCase):
     """Package discovery and hashing through gitlinks."""
