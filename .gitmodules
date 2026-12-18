@@ -9,3 +9,4 @@
 [submodule "debpkgs/pi-stomp"]
 	path = debpkgs/pi-stomp
 	url = https://github.com/TreeFallSound/pi-stomp.git
+	branch = main
