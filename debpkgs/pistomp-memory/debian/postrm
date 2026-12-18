@@ -1,5 +1,29 @@
 #!/bin/bash
 set -e
-systemctl daemon-reload 2>/dev/null || true
+
+case "$1" in
+    remove|purge)
+        # Undo what postinst set up, but only links that are still ours. With
+        # the swap.conf.d drop-in gone, rpi-swap's own zram0 setup takes over
+        # from the next boot, so it must not stay masked. Removal never stops
+        # anything: the swap and a running spidev-hold stay until reboot.
+        wants=/etc/systemd/system/multi-user.target.wants/zram.service
+        if [ "$(readlink "$wants" 2>/dev/null)" = /usr/lib/systemd/system/zram.service ]; then
+            rm -f "$wants"
+        fi
+        hold=/etc/systemd/system/multi-user.target.wants/spidev-hold.service
+        if [ "$(readlink "$hold" 2>/dev/null)" = /usr/lib/systemd/system/spidev-hold.service ]; then
+            rm -f "$hold"
+        fi
+        mask=/etc/systemd/system/systemd-zram-setup@zram0.service
+        if [ "$(readlink "$mask" 2>/dev/null)" = /dev/null ]; then
+            rm -f "$mask"
+        fi
+        ;;
+esac
+
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload 2>/dev/null || true
+fi
 
 #DEBHELPER#

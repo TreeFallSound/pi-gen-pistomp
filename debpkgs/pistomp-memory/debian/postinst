@@ -8,6 +8,8 @@ if [ "$1" = configure ]; then
     ln -sf /usr/lib/systemd/system/zram.service \
         /etc/systemd/system/multi-user.target.wants/zram.service
     ln -sf /dev/null /etc/systemd/system/systemd-zram-setup@zram0.service
+    ln -sf /usr/lib/systemd/system/spidev-hold.service \
+        /etc/systemd/system/multi-user.target.wants/spidev-hold.service
 
     # Drop the stale files rpi-swap-generator wrote directly into /run before
     # the drop-in existed; daemon-reload does not remove them. The swap itself
