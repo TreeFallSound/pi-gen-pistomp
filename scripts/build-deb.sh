@@ -5,8 +5,9 @@
 # build, or a fetch from config.sh) or the default standard-Debian build:
 #
 #   source root = package root, except src/ when src is a gitlink (submodule)
-#   packaging   = the source root's debian/, or debpkgs/<pkg>/debian/ overlaid
-#                 into a copy of the source root when the source root has none
+#   packaging   = debpkgs/<pkg>/debian/; with a src/ gitlink it is copied over
+#                 the source's own debian/ (ours wins per file, upstream extras
+#                 stay), as every `cp -r debian <upstream>` build.sh does
 #   then        dpkg-buildpackage -b -us -uc
 #
 # Packaging may live in the superproject or in a submodule checked out at
@@ -36,24 +37,18 @@ if [ ! -f "${PKG_DIR}/debian/changelog" ]; then
     exit 1
 fi
 
-# Source root is the package root, unless src/ is a gitlink (a nested source
-# submodule, for packaging kept in the superproject). The owning git repo is
-# the superproject for a normal package dir, or the submodule itself for a
-# fully-packaged dependency.
-PKG_TOP="$(git -C "${PKG_DIR}" rev-parse --show-toplevel 2>/dev/null || true)"
+# Source root is the package root, unless src/ is a submodule (a source pin,
+# for packaging kept in the superproject). Decided from the filesystem, not
+# git: in a container the repo's .git may point at a host path (a worktree),
+# so git commands cannot be trusted here. An initialized submodule always has
+# src/.git; an ordinary src/ directory (lcd-splash) never does. An
+# uninitialized submodule is an empty src/.
 SRC_DIR="${PKG_DIR}"
-if [ -n "${PKG_TOP}" ]; then
-    PKG_TOP_REAL="$(cd "${PKG_TOP}" && pwd -P)"
-    PKG_DIR_REAL="$(cd "${PKG_DIR}" && pwd -P)"
-    if [ "${PKG_DIR_REAL}" = "${PKG_TOP_REAL}" ]; then
-        SRC_REL="src"
-    else
-        SRC_REL="${PKG_DIR_REAL#"${PKG_TOP_REAL}/"}/src"
-    fi
-    MODE="$(git -C "${PKG_TOP_REAL}" ls-files -s -- "${SRC_REL}" 2>/dev/null | awk 'NR == 1 { print $1 }')"
-    if [ "${MODE}" = "160000" ]; then
-        SRC_DIR="${PKG_DIR}/src"
-    fi
+if [ -e "${PKG_DIR}/src/.git" ]; then
+    SRC_DIR="${PKG_DIR}/src"
+elif [ -d "${PKG_DIR}/src" ] && [ -z "$(ls -A "${PKG_DIR}/src")" ]; then
+    echo "ERROR: debpkgs/${PKG}/src is empty (submodule not initialized?)" >&2
+    exit 1
 fi
 
 if [ ! -d "${SRC_DIR}" ]; then
@@ -75,8 +70,9 @@ rm -rf "${BUILD_DIR}"
 cp -a "${SRC_DIR}" "${BUILD_DIR}"
 rm -rf "${BUILD_DIR}/.git"
 
-if [ ! -d "${BUILD_DIR}/debian" ]; then
-    cp -a "${PKG_DIR}/debian" "${BUILD_DIR}/debian"
+if [ "${SRC_DIR}" != "${PKG_DIR}" ]; then
+    mkdir -p "${BUILD_DIR}/debian"
+    cp -a "${PKG_DIR}/debian/." "${BUILD_DIR}/debian/"
 fi
 
 cd "${BUILD_DIR}"

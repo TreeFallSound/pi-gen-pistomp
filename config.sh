@@ -40,9 +40,7 @@ MOD_UI_BRANCH="main"
 BROWSEPY_REPO="https://github.com/micahvdm/browsepy.git"
 BROWSEPY_REF="master"
 
-# --- amidithru ---
-AMIDITHRU_REPO="https://github.com/BlokasLabs/amidithru.git"
-AMIDITHRU_REF="master"
+# amidithru: source pinned by the debpkgs/amidithru/src submodule.
 
 # --- touchosc2midi ---
 TOUCHOSC2MIDI_REPO="https://github.com/BlokasLabs/touchosc2midi.git"
