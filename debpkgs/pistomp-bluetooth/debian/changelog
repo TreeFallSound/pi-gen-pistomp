@@ -1,3 +1,9 @@
+pistomp-bluetooth (1.0.0-4) trixie; urgency=medium
+
+  * Rebuild with the changelog-derived build version (#96); package contents unchanged.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 04:27:36 +0000
+
 pistomp-bluetooth (1.0.0-3) trixie; urgency=medium
 
   * Remove the pre-1.0.0-1 /etc drop-in on upgrade. dpkg never owned that file as a conffile, so it survived, and /etc shadows /usr/lib for the same unit name: an upgraded device kept the stale ExecStart without -P policy and the app reported the package as unusable.
