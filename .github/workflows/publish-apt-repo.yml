@@ -76,7 +76,8 @@ jobs:
             mkdir -p "incoming/${suite}"
             jq -r --arg s "${suite}" '.suites[$s][] | "\(.pkg) \(.url)"' select.json \
               | while read -r pkg url; do
-                  wget -q -O "incoming/${suite}/${pkg}.deb" "${url}"
+                  # wget's defaults wait 900 s on a stalled read, and the release-asset CDN stalls.
+                  wget -nv --timeout=30 --tries=5 --waitretry=2 -O "incoming/${suite}/${pkg}.deb" "${url}"
                 done
             # An empty suite still gets a Release file, so apt on a device
             # that lists it does not fail `apt-get update`.
