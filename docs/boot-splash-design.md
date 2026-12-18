@@ -81,8 +81,7 @@ sit apart, in the two top corners.
 | | hint, Terminus 16x8 | 4 px under the advanced line |
 | corner | boot clock, Terminus 12x6, 6 px from the top and right edges | 6-17 |
 | | same clock on the final screens, stopped | 6-17 |
-| corner | pi-stomp version, Terminus 12x6, clock grey, 6 px from the top and left edges | 6-17 |
-| | `TESTING` or `UNSTABLE`, same type, in the channel colour (testing and unstable only) | 19-30 |
+| corner | pi-stomp version, Terminus 12x6, 6 px from the top and left edges; clock grey, or the channel colour | 6-17 |
 
 The logo and the strip sit where the 1.0 artwork drew them: same icon size, same
 row, the same gaps between icons. A boot with nothing to report then looks like the
@@ -102,12 +101,13 @@ never left with one word on the second line, and anything past the second line e
 an ellipsis rather than being dropped.
 
 **The release corner says what the pedal runs** (issue #75). The top-left corner
-mirrors the clock: the installed `pi-stomp` version, and on a device that follows a
-pre-release apt channel, the channel under it in its colour: violet `TESTING`, pink
-`UNSTABLE`. Amber is not used: it already means slow or warning. A snapshot version
+mirrors the clock: the installed `pi-stomp` version, in the clock's grey on a stable
+device. On a device that follows a pre-release apt channel the same line takes the
+channel's colour: violet for testing, pink for unstable. Amber is not used: it already
+means slow or warning. A channel name was tried on a second line and dropped: the
+colour, with a `~pre` version or a date, already says it. A snapshot version
 (`3.4.2-0~pre1+snap202612141532`) is shown as its build date, `2026-12-14`; the full
-string does not fit and the date is what tells one snapshot from the next. A stable
-device shows only the version. The corner is on every screen, so a photograph of a
+string does not fit and the date is what tells one snapshot from the next. The corner is on every screen, so a photograph of a
 failed boot says what it ran. `src/release.c` reads it once per process, with no
 `dpkg-query` fork in early boot: the channel is the presence of
 `/etc/apt/sources.list.d/pistomp-unstable.list` (checked first) or

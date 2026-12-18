@@ -4,7 +4,7 @@
  * Layout (y): the logo and icon strip where lcd-splash 1.0 drew them (the logo
  * 4 px lower, to clear the release corner), the activity bar and times under the
  * strip, the words centred in the space left below, the boot clock in the
- * top-right corner and the version and apt channel in the top-left one.
+ * top-right corner and the version, coloured by apt channel, in the top-left one.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -427,25 +427,18 @@ static void boot_clock(uint16_t *fb, int64_t clock)
 }
 
 /* The release corner mirrors the clock: same type, same margin, top-left. The
- * version (a snapshot's date) in the clock's grey; under it, on a testing or
- * unstable device, the channel in its colour. A stable device shows only the
- * version. The corner is drawn on every screen, so a photograph of a failed
- * boot says what it ran. */
+ * version (a snapshot's date) in the clock's grey on a stable device, in the
+ * channel's colour on a testing or unstable one. It is drawn on every screen, so
+ * a photograph of a failed boot says what it ran. */
 static void release_corner(uint16_t *fb, const struct release *rel)
 {
-    if (!rel)
+    if (!rel || !rel->version[0])
         return;
     char v[40];
-    int y = CLOCK_M;
-    if (rel->version[0]) {
-        snprintf(v, sizeof(v), "%.36s", rel->version);  /* stops short of the clock */
-        text(fb, &F_SMALL, CLOCK_M, y, v, C_CLOCK);
-        y += F_SMALL.h + 1;
-    }
-    if (rel->channel == CH_TESTING)
-        text(fb, &F_SMALL, CLOCK_M, y, "TESTING", C_TESTING);
-    else if (rel->channel == CH_UNSTABLE)
-        text(fb, &F_SMALL, CLOCK_M, y, "UNSTABLE", C_UNSTABLE);
+    struct rgb c = rel->channel == CH_UNSTABLE ? C_UNSTABLE
+                 : rel->channel == CH_TESTING  ? C_TESTING : C_CLOCK;
+    snprintf(v, sizeof(v), "%.36s", rel->version);      /* stops short of the clock */
+    text(fb, &F_SMALL, CLOCK_M, CLOCK_M, v, c);
 }
 
 static const struct art big_check = { icon_big_check, ICON_BIG_CHECK_SIZE, ICON_BIG_CHECK_SIZE, 0, 0 };

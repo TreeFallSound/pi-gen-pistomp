@@ -1,6 +1,6 @@
 lcd-splash (1.0-25~pre1) trixie; urgency=medium
 
-  * Show the pi-stomp version in the top-left corner of every screen, and under it TESTING or UNSTABLE when the device follows that apt channel; a snapshot shows its build date. The logo moves 4 px down to make room.
+  * Show the pi-stomp version in the top-left corner of every screen, in violet when the device follows the testing apt channel and pink for unstable; a snapshot shows its build date. The logo moves 4 px down to make room.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 05:32:52 +0000
 
