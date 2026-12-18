@@ -31,7 +31,8 @@ fi
 
 PKG="$1"
 MSG="$2"
-CHANGELOG="${ROOT_DIR}/debpkgs/${PKG}/debian/changelog"
+PKG_DIR="${ROOT_DIR}/debpkgs/${PKG}"
+CHANGELOG="${PKG_DIR}/debian/changelog"
 
 if [ ! -f "${CHANGELOG}" ]; then
     echo "Error: ${CHANGELOG} not found." >&2
@@ -108,3 +109,17 @@ mv "${CHANGELOG}.tmp" "${CHANGELOG}"
 
 echo "==> ${PKG}: ${CURRENT_VER} → ${NEW_VER}"
 echo "    ${CHANGELOG}"
+
+# Packaging in a submodule (a fully-packaged dependency at debpkgs/<pkg>):
+# the edit lives in the dependency repo and releases when the superproject
+# advances the gitlink. Source-only deps keep packaging in the superproject,
+# so the ordinary single-repo commit is all that is needed.
+OWNER_TOP="$(git -C "${PKG_DIR}" rev-parse --show-toplevel 2>/dev/null || true)"
+ROOT_TOP="$(cd "${ROOT_DIR}" && git rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -n "${OWNER_TOP}" ] && [ -n "${ROOT_TOP}" ] \
+   && [ "$(cd "${OWNER_TOP}" && pwd -P)" != "$(cd "${ROOT_TOP}" && pwd -P)" ]; then
+    echo ""
+    echo "    packaging for ${PKG} lives in the submodule debpkgs/${PKG}:"
+    echo "      git -C debpkgs/${PKG} commit -am '${PKG}: ${MSG}'"
+    echo "      git add debpkgs/${PKG} && git commit -m '${PKG}: bump to ${NEW_VER}'"
+fi

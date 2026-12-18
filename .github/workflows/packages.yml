@@ -41,6 +41,8 @@ jobs:
       layer1: ${{ steps.plan.outputs.layer1 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Plan
         id: plan
         env:
@@ -120,6 +122,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/download-artifact@v4
         with:
           path: artifacts

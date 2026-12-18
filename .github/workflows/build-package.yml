@@ -47,6 +47,8 @@ jobs:
       PROVENANCE: ${{ inputs.provenance }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install base tools
         run: |
@@ -175,7 +177,7 @@ jobs:
         run: |
           source config.sh
           set +a
-          WORKDIR=/tmp CACHE_DIR="$GITHUB_WORKSPACE/cache" bash "debpkgs/${PKG}/build.sh"
+          WORKDIR=/tmp CACHE_DIR="$GITHUB_WORKSPACE/cache" bash scripts/build-deb.sh "${PKG}"
 
       - name: Check and stamp the .deb
         run: |

@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -173,6 +174,160 @@ class PlanSelectTest(unittest.TestCase):
         body = channels.report(rels, datetime(2026, 12, 15, tzinfo=timezone.utc))
         self.assertIn("| `j` | `1.9.22-9~pre1` | `1.9.22-8` | 14 d |", body)
         self.assertNotIn("`p`", body)
+
+
+class SubmoduleInputsTest(unittest.TestCase):
+    """Package discovery and hashing through gitlinks."""
+
+    def _git(self, cwd, *args):
+        return subprocess.run(
+            ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def _repo(self, path):
+        path.mkdir(parents=True, exist_ok=True)
+        self._git(path, "init", "-q")
+        self._git(path, "config", "user.name", "Test")
+        self._git(path, "config", "user.email", "test@example.com")
+        return path
+
+    def _write(self, path, content):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+
+    def _commit(self, repo, message):
+        self._git(repo, "add", "-A")
+        self._git(repo, "commit", "-q", "-m", message)
+        return self._git(repo, "rev-parse", "HEAD")
+
+    def _package_files(self, repo, pkg, version="1.0-1"):
+        self._write(
+            repo / "debian/changelog",
+            f"{pkg} ({version}) trixie; urgency=medium\n\n  * test.\n\n"
+            " -- Test <test@example.com>  Mon, 01 Jan 2024 00:00:00 +0000\n",
+        )
+        self._write(
+            repo / "debian/control",
+            f"Source: {pkg}\nSection: misc\nPriority: optional\n\n"
+            f"Package: {pkg}\nArchitecture: all\nDescription: test\n",
+        )
+
+    def _super(self, root):
+        self._git(root, "init", "-q")
+        self._git(root, "config", "user.name", "Test")
+        self._git(root, "config", "user.email", "test@example.com")
+        self._write(root / "config.sh", 'TEST_VAR="1"\n')
+        self._write(root / "scripts/build-common.sh", "#!/bin/bash\n")
+        old = channels.ROOT
+        channels.ROOT = root
+        self.addCleanup(setattr, channels, "ROOT", old)
+
+    def test_submodule_package_pin_is_the_input(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            dep = self._repo(base / "dep")
+            self._package_files(dep, "subpkg")
+            sha1 = self._commit(dep, "v1")
+
+            superproject = self._repo(base / "super")
+            self._super(superproject)
+            self._write(
+                superproject / ".gitmodules",
+                '[submodule "subpkg"]\n'
+                "\tpath = debpkgs/subpkg\n"
+                "\turl = https://example.invalid/dep.git\n"
+                "\tbranch = main\n",
+            )
+            sub = superproject / "debpkgs/subpkg"
+            sub.parent.mkdir(parents=True)
+            self._git(base, "clone", "-q", str(dep), str(sub))
+            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},debpkgs/subpkg")
+            self._commit(superproject, "add submodule package")
+
+            pkgs, _ = channels.load_packages("HEAD")
+            self.assertEqual(set(pkgs), {"subpkg"})
+            self.assertEqual(pkgs["subpkg"].version, "1.0-1")
+            self.assertEqual(pkgs["subpkg"].gitlink, sha1)
+
+            pinned = channels.compute_inputs("HEAD", offline=True)
+            record = pinned["subpkg"].record
+            self.assertEqual(record["tree"], sha1)
+            self.assertEqual(record["upstream"]["sha"], sha1)
+            self.assertEqual(record["upstream"]["kind"], "submodule")
+            h1 = pinned["subpkg"].hash
+
+            # A new commit in the dependency repo changes the pin and the hash.
+            self._write(sub / "extra.txt", "changed\n")
+            sha2 = self._commit(sub, "v2")
+            self._git(superproject, "update-index", "--cacheinfo", f"160000,{sha2},debpkgs/subpkg")
+            self._git(superproject, "commit", "-q", "-m", "advance submodule")
+            moved = channels.compute_inputs("HEAD", offline=True)
+            self.assertEqual(moved["subpkg"].record["upstream"]["sha"], sha2)
+            self.assertNotEqual(moved["subpkg"].hash, h1)
+
+    def test_uninitialized_submodule_is_an_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            dep = self._repo(base / "dep")
+            self._package_files(dep, "subpkg")
+            sha = self._commit(dep, "v1")
+
+            superproject = self._repo(base / "super")
+            self._super(superproject)
+            self._write(
+                superproject / ".gitmodules",
+                '[submodule "subpkg"]\n\tpath = debpkgs/subpkg\n\turl = https://example.invalid/dep.git\n',
+            )
+            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha},debpkgs/subpkg")
+            self._git(superproject, "add", ".gitmodules", "config.sh", "scripts/build-common.sh")
+            self._git(superproject, "commit", "-q", "-m", "add uninitialized submodule")
+
+            with self.assertRaises(SystemExit) as cm:
+                channels.load_packages("HEAD")
+            self.assertIn("not initialized", str(cm.exception))
+
+    def test_source_only_dependency_pin_is_hashed_under_package(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            dep = self._repo(base / "dep")
+            self._write(dep / "source.c", "int main(void){return 0;}\n")
+            # An upstream debian/control inside src/ must not become a package.
+            self._package_files(dep, "upstream")
+            sha1 = self._commit(dep, "source v1")
+
+            superproject = self._repo(base / "super")
+            self._super(superproject)
+            self._package_files(superproject / "debpkgs/srcpkg", "srcpkg")
+            self._write(
+                superproject / ".gitmodules",
+                '[submodule "srcpkg-src"]\n'
+                "\tpath = debpkgs/srcpkg/src\n"
+                "\turl = https://example.invalid/dep.git\n",
+            )
+            src = superproject / "debpkgs/srcpkg/src"
+            self._git(base, "clone", "-q", str(dep), str(src))
+            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},debpkgs/srcpkg/src")
+            self._commit(superproject, "packaging with source pin")
+
+            pkgs, _ = channels.load_packages("HEAD")
+            self.assertEqual(set(pkgs), {"srcpkg"})
+            inputs = channels.compute_inputs("HEAD", offline=True)
+            record = inputs["srcpkg"].record
+            self.assertEqual(record["upstream"]["sha"], sha1)
+            self.assertEqual(record["upstream"]["kind"], "submodule")
+            self.assertEqual(
+                record["submodules"],
+                [{"path": "src", "sha": sha1, "url": "https://example.invalid/dep.git"}],
+            )
+            h1 = inputs["srcpkg"].hash
+
+            self._write(src / "source.c", "int main(void){return 1;}\n")
+            sha2 = self._commit(src, "source v2")
+            self._git(superproject, "update-index", "--cacheinfo", f"160000,{sha2},debpkgs/srcpkg/src")
+            self._commit(superproject, "advance source pin")
+            moved = channels.compute_inputs("HEAD", offline=True)
+            self.assertEqual(moved["srcpkg"].record["upstream"]["sha"], sha2)
+            self.assertNotEqual(moved["srcpkg"].hash, h1)
 
 
 if __name__ == "__main__":

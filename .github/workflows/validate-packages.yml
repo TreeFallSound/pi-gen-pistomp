@@ -27,6 +27,7 @@ jobs:
           # Check 2/3 diff against origin/$GITHUB_BASE_REF — needs full
           # history of the base branch, not a shallow single commit.
           fetch-depth: 0
+          submodules: recursive
 
       - name: Install dpkg-dev (for dpkg-parsechangelog)
         run: |
