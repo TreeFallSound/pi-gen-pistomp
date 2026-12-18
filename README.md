@@ -109,7 +109,7 @@ Continue by following the [Quick start](#quick-start) instructions above.
 | `config.sh` | All upstream URLs, branches, and version pins for custom packages (software sources) |
 | `stage2/05-pistomp/files/pistomp.conf` | Template copied onto the image's boot partition — the runtime user config above |
 
-To change which pi-stomp branch is baked in, edit `PISTOMP_BRANCH` in `config.sh`. All variables in `config.sh` are exported into the build environment and every `debian/rules` subprocess.
+To change which pi-stomp commit is baked in, move the `debpkgs/pi-stomp` submodule pin (`./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`). All variables in `config.sh` are exported into the build environment and every `debian/rules` subprocess.
 
 ## Customization
 
@@ -122,14 +122,21 @@ To change which pi-stomp branch is baked in, edit `PISTOMP_BRANCH` in `config.sh
 
 ## Workflow for pi-stomp code changes
 
-1. Push changes to `TreeFallSound/pi-stomp` on the `main` branch.
-2. Run `./build-docker.sh -f && ./compress-img.sh` — Stage 3 clones the branch fresh at build time.
+`debpkgs/pi-stomp` is a submodule pinned to a pi-stomp commit; pi-stomp owns its packaging.
 
-To use a different branch (or fork) during development, see [config.sh](./config.sh).
+1. Merge changes to `TreeFallSound/pi-stomp` `main`. The daily `chore/update-submodules` PR
+   moves the pin; merging it publishes a `trixie-unstable` snapshot.
+2. To release, cut it in pi-stomp with `tools/release.py` (see its `docs/architecture.md`,
+   "Shipping a new version"), then pin the tag it makes in a PR of its own:
+   `./scripts/update-submodules.sh debpkgs/pi-stomp v3.4.3`.
+3. Run `./build-docker.sh -f && ./compress-img.sh` to build an image from the pinned commit.
+
+To build from a different branch or fork, pin it: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`.
 
 ## Updating a package version
 
-Package versions are owned by `debian/changelog` in each `debpkgs/<pkg>/` directory. To bump:
+Package versions are owned by `debian/changelog` in each `debpkgs/<pkg>/` directory, except
+pi-stomp's, which its own `tools/release.py` writes. To bump:
 
 ```bash
 ./scripts/bump-version.sh <pkg> "Description of change."

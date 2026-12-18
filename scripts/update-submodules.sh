@@ -93,4 +93,11 @@ if git diff --cached --quiet; then
 else
     echo "==> Staged submodule updates:"
     git diff --cached --name-only
+    releases="$("${ROOT_DIR}/scripts/pin-releases.sh")"
+    if [ -n "${releases}" ]; then
+        echo "==> Merging these pins releases:"
+        while read -r pkg old new; do
+            echo "    ${pkg} ${old} -> ${new}"
+        done <<< "${releases}"
+    fi
 fi

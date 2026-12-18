@@ -80,6 +80,8 @@ input-record shape and hashes.
 - packaging in a submodule: edits the changelog inside the submodule and
   prints the two commits needed (submodule commit, then superproject gitlink
   commit).
+- a repo with its own `tools/release.py` (pi-stomp): refuses, since that
+  repo generates its `debian/changelog` and its CI rejects a hand-written entry.
 
 `scripts/update-submodules.sh` handles pins, for both fully-packaged
 `debpkgs/<pkg>` gitlinks and source-only `debpkgs/<pkg>/src` gitlinks:
@@ -108,6 +110,14 @@ Release semantics:
   snapshot;
 - for source-only dependencies, the superproject's `debian/changelog` remains
   the release gate.
+
+`scripts/pin-releases.sh` lists the releases the staged pins would publish (a
+fully packaged gitlink whose top `debian/changelog` version changed), and
+`update-submodules.sh` prints them. The updater PR's title starts with
+`Release <pkg> <ver>` when its pins include one, so a release never passes for
+a routine pin bump. To release on purpose, pin the dependency's release tag in a
+PR of its own (pi-stomp tags `vX.Y.Z` on its `main`), which also keeps commits
+that landed after the release out of it.
 
 ## CI and tooling
 

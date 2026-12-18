@@ -6,3 +6,7 @@
 	path = debpkgs/amidithru/src
 	url = https://github.com/BlokasLabs/amidithru.git
 	branch = master
+[submodule "debpkgs/pi-stomp"]
+	path = debpkgs/pi-stomp
+	url = https://github.com/TreeFallSound/pi-stomp.git
+	branch = main

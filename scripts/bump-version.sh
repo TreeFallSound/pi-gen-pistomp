@@ -39,6 +39,12 @@ if [ ! -f "${CHANGELOG}" ]; then
     exit 1
 fi
 
+# Its debian/changelog is generated, and that repo's CI rejects a hand-written entry.
+if [ -f "${PKG_DIR}/tools/release.py" ]; then
+    echo "Error: debpkgs/${PKG} cuts its releases with its own tools/release.py; run it in that repo." >&2
+    exit 1
+fi
+
 # Portable RFC 2822 date (works on macOS and GNU/Linux)
 if date --version >/dev/null 2>&1; then
     DATESTAMP="$(date -u -R)"
