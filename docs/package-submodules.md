@@ -109,6 +109,14 @@ Release semantics:
 - for source-only dependencies, the superproject's `debian/changelog` remains
   the release gate.
 
+`scripts/pin-releases.sh` lists the releases the staged pins would publish (a
+fully packaged gitlink whose top `debian/changelog` version changed), and
+`update-submodules.sh` prints them. The updater PR's title starts with
+`Release <pkg> <ver>` when its pins include one, so a release never passes for
+a routine pin bump. To release on purpose, pin the dependency's release tag in a
+PR of its own (pi-stomp tags `vX.Y.Z` on its `main`), which also keeps commits
+that landed after the release out of it.
+
 ## CI and tooling
 
 - Every checkout that reads `debpkgs/` uses `actions/checkout` with

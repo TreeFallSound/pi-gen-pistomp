@@ -42,6 +42,17 @@ jobs:
             exit 0
           fi
           changed="$(git diff --cached --name-only | tr '\n' ' ')"
+          # A pin that crosses an unreleased debian/changelog version is a
+          # release; say so in the title, so it is never merged as routine.
+          releases="$(./scripts/pin-releases.sh)"
+          title="chore: advance tracked submodules"
+          body="Advances submodules whose .gitmodules entry declares a tracked branch (manual pins are untouched). Merging triggers the normal plan/build/release pipeline. Updated: ${changed}"
+          if [ -n "${releases}" ]; then
+            list="$(while read -r pkg old new; do printf -- '- %s %s → %s\n' "${pkg}" "${old}" "${new}"; done <<< "${releases}")"
+            names="$(while read -r pkg _ new; do printf '%s %s, ' "${pkg}" "${new}"; done <<< "${releases}")"
+            title="Release ${names%, } + advance tracked submodules"
+            body="$(printf '**Merging this releases:**\n\n%s\n\nTo release on purpose, pin the release tag in its own PR instead (scripts/update-submodules.sh <path> <tag>).\n\n%s' "${list}" "${body}")"
+          fi
           # scripts/channels.py (UPDATER_BRANCH) finds the PR by this branch.
           branch="chore/update-submodules"
           git config user.name "github-actions[bot]"
@@ -50,8 +61,10 @@ jobs:
           git commit -m "chore: advance tracked submodules" -m "${changed}"
           # One rolling branch: today's pins replace yesterday's unmerged ones.
           git push --force origin "${branch}"
-          if [ -z "$(gh pr list --head "${branch}" --state open --json number -q '.[].number')" ]; then
-            gh pr create --base main --head "${branch}" \
-              --title "chore: advance tracked submodules" \
-              --body "Advances submodules whose .gitmodules entry declares a tracked branch (manual pins are untouched). Merging triggers the normal plan/build/release pipeline. Updated: ${changed}"
+          # The title and body follow today's pins, so an open PR is edited too.
+          pr="$(gh pr list --head "${branch}" --state open --json number -q '.[].number')"
+          if [ -z "${pr}" ]; then
+            gh pr create --base main --head "${branch}" --title "${title}" --body "${body}"
+          else
+            gh pr edit "${pr}" --title "${title}" --body "${body}"
           fi

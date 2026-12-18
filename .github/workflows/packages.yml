@@ -14,7 +14,8 @@
 #             tracked submodule branches ahead of their pin
 #
 # Pull requests run plan and build only, so a PR shows what its merge would build.
-# The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, ...).
+# The nightly run picks up upstream branches that moved (mod-ui, ...). A submodule
+# package (pi-stomp, pistomp-recovery) moves only when its pin does.
 
 name: packages
 

@@ -341,9 +341,11 @@ Then re-run the build normally. The cacher will restart clean and rebuild its in
 `debpkgs/pi-stomp` is a submodule: pi-stomp owns its `debian/` and `build.sh`, and cuts
 its releases with its own `tools/release.py` (see `docs/package-submodules.md`).
 
-1. Land changes on `TreeFallSound/pi-stomp` `main`.
-2. Advance the pin: `./scripts/update-submodules.sh debpkgs/pi-stomp` (or merge the daily
-   `chore/update-submodules` PR).
+1. Land changes on `TreeFallSound/pi-stomp` `main`. The daily `chore/update-submodules`
+   PR advances the pin; merging it publishes a `trixie-unstable` snapshot.
+2. To release, cut it in pi-stomp (`tools/release.py cut X.Y.Z`); its CI tags `vX.Y.Z` on
+   `main`. Then pin the tag in a PR of its own and merge it:
+   `./scripts/update-submodules.sh debpkgs/pi-stomp vX.Y.Z`.
 3. Run `./build-package-docker.sh pi-stomp` for a local `.deb`, or `./build-docker.sh -f`.
 
 To test a different branch, pin it: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`.
