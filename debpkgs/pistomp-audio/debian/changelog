@@ -1,3 +1,9 @@
+pistomp-audio (1.1.0-5~pre2) trixie; urgency=medium
+
+  * Use dpkg-parsechangelog for the package version in build.sh.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 21:35:13 +0000
+
 pistomp-audio (1.1.0-5~pre1) trixie; urgency=medium
 
   * Add pistomp-audio-select (/usr/sbin), the one writer of the player's
