@@ -188,9 +188,9 @@ Runtime configuration copied to `/boot/pistomp.conf` on the image. Contains `JAC
 
 ## Package Management
 
-Custom packages live under `debpkgs/<pkg>/`. Each has:
-- `build.sh` — sets `PKG`/`VERSION`/`UPSTREAM_DIR`, sources `scripts/build-common.sh`, clones/downloads source, calls `dpkg-buildpackage` (or `dpkg-deb` for `lcd-splash` and `libfluidsynth2-compat`)
+Custom packages live at `debpkgs/<pkg>`: an ordinary directory, or a git submodule checked out at that path whose repo owns its own packaging (`pistomp-recovery`). See [`docs/package-submodules.md`](./docs/package-submodules.md). `scripts/build-deb.sh <pkg>` builds any of them. Each has:
 - `debian/` — standard Debian packaging directory; `debian/rules` uses exported config.sh vars for any fallback git clone
+- `build.sh` (optional) — sets `PKG`/`VERSION`/`UPSTREAM_DIR`, sources `scripts/build-common.sh`, clones/downloads source, calls `dpkg-buildpackage` (or `dpkg-deb` for `lcd-splash` and `libfluidsynth2-compat`). Without one, `build-deb.sh` runs `dpkg-buildpackage` on the package's own tree, or on a source submodule at `debpkgs/<pkg>/src` with `debian/` overlaid.
 
 **`scripts/build-common.sh`** is sourced by every `build.sh` and provides:
 - Env setup: `source config.sh`, `CACHE_DIR`, `WORKDIR`, `mkdir -p`
@@ -205,7 +205,7 @@ Custom packages live under `debpkgs/<pkg>/`. Each has:
 ./scripts/bump-version.sh --pre <pkg> "Description of change."    # pre-release channel (trixie-testing)
 ```
 
-`build.sh` reads the version from the changelog via `dpkg-parsechangelog` — no other files need updating.
+The build reads the version from the changelog via `dpkg-parsechangelog` — no other files need updating. When the changelog lives in a submodule, `bump-version.sh` edits it there and prints the two commits to make: one in the submodule, then the gitlink in this repo.
 
 **No `debian/control` has a `Version:` field.** For the `dpkg-deb --build` packages (`lcd-splash`, `libfluidsynth2-compat`, `pistomp-audio`, `pistomp-usb-automount`, `pistomp-wifi`, `pistomp-bluetooth`, `pistomp-memory`), `stage_control()` in `scripts/build-common.sh` writes the binary control. It puts `Version:` from the changelog after `Package:`, and removes `Build-Depends:`. It stops the build if the source control has a `Version:`. Check 4 of `validate-packages.sh` finds one at PR time. A checked-in `Version:` goes stale: `pistomp-bluetooth` showed `1.0.0-1~pre1` while `~pre2` shipped.
 
@@ -378,7 +378,7 @@ Three apt suites on the same gh-pages site. Each is a superset of the one before
 
 **A changelog bump is the only thing that releases.** Merging a change without a bump puts it on `trixie-unstable` and nowhere else. A snapshot's version is the top changelog entry plus `+snap<UTC YYYYMMDDHHMM>`, which sorts above that entry and below the next bump, `~` or not. So cutting a `~preN` or a release supersedes the snapshots, and a `~preN` still sorts below its release, so test devices converge back onto stable.
 
-**What rebuilds.** `scripts/channels.py` hashes each package's inputs: the git tree of `debpkgs/<pkg>`, `scripts/build-common.sh`, the values of every `config.sh` variable the package's files mention, the resolved upstream commit (`git ls-remote`), and the hashes of its in-repo build dependencies (so a `hylia` change rebuilds `mod-host-pistomp`). A package is snapshotted only when that hash differs from both its release's and its current snapshot's, so a push usually builds one or two packages, not 27. The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, pistomp-recovery, ...). Releases made before this existed carry no `.inputs.json`, so those packages stay on `trixie-unstable` until their next release.
+**What rebuilds.** `scripts/channels.py` hashes each package's inputs: the git tree of `debpkgs/<pkg>` (a gitlink pin when the package is a submodule; nested source gitlinks are included), `scripts/build-common.sh`, the values of every `config.sh` variable the package's files mention, the resolved upstream commit (`git ls-remote`), and the hashes of its in-repo build dependencies (so a `hylia` change rebuilds `mod-host-pistomp`). A package is snapshotted only when that hash differs from both its release's and its current snapshot's, so a push usually builds one or two packages, not 27. The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, ...); submodule pins move through `scripts/update-submodules.sh` (manual or the scheduled `update-submodules` workflow). Releases made before this existed carry no `.inputs.json`, so those packages stay on `trixie-unstable` until their next release. See `docs/package-submodules.md` for the package layout forms.
 
 **Provenance.** Every `.deb` carries `Pistomp-Inputs`, `Pistomp-Source-Commit` and (for git-backed packages) `Pistomp-Upstream-Commit` control fields — `apt show <pkg>` on a device says what it was built from — and its release carries the full input record as `<pkg>.inputs.json`. GitHub rewrites characters such as `~` in asset filenames (`1.9.22-9~pre1` is uploaded as `1.9.22-9.pre1`), so nothing reads a version from one.
 
@@ -461,7 +461,7 @@ sudo rm -f /etc/apt/sources.list.d/pistomp-local.list
 
 ### Adding a new package
 
-1. Create `debpkgs/<pkg>/` with `build.sh` (template in `docs/package-template/`) and a `debian/` directory (control, changelog, rules, postinst as needed). `packages.yml` discovers it; there is no per-package workflow.
+1. Create `debpkgs/<pkg>/` with a `debian/` directory (control, changelog, rules, postinst as needed) and, if it needs a custom build or fetches upstream from `config.sh`, a `build.sh` (template in `docs/package-template/`). A standard Debian source tree builds with the default recipe; a dependency repo can own the whole `debpkgs/<pkg>` as a git submodule, and a source-only dependency can pin upstream at `debpkgs/<pkg>/src` (see `docs/package-submodules.md`). `packages.yml` discovers it; there is no per-package workflow.
 2. Add the package to `stage2/05-pistomp/02-run.sh`'s `apt-get install` list (factory baseline).
 
 Its first changelog entry has no release yet, so the merge **releases** it: to `trixie`, or to `trixie-testing` if the version has a `~`. Start at a `~` version (`1.0.0-1~pre1`) to keep it off stable; a stable image skips it until it is released there.

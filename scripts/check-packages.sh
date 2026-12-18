@@ -25,6 +25,18 @@ source "${ROOT_DIR}/config.sh"
 OVERRIDES_DIR="${OVERRIDES_DIR:-${ROOT_DIR}/overrides}"
 IMG_CHANNEL="${IMG_CHANNEL:-stable}"
 
+# One package per debpkgs/<pkg> entry. Deliberately not `find -name control`:
+# a source-only dependency has a gitlink at debpkgs/<pkg>/src, and an upstream
+# repo's own debian/control must never be mistaken for one of our packages.
+list_controls() {
+    local control
+    for control in "${ROOT_DIR}"/debpkgs/*/debian/control; do
+        if [ -f "${control}" ]; then
+            printf '%s\n' "${control}"
+        fi
+    done
+}
+
 # --- packages available in overrides/ (local overrides): name -> version ---
 declare -A cached_ver
 for deb in "${OVERRIDES_DIR}"/*.deb; do
@@ -179,7 +191,7 @@ while IFS= read -r control_file; do
              sed '1s/^Depends://' | sed '/^[A-Z][a-zA-Z-]*:/d' |
              tr ',' '\n' | sed 's/^ *//;s/ *$//' |
              grep -v '^$' | grep -v '^\${')
-done < <(find "${ROOT_DIR}/debpkgs" -name control -path "*/debian/control" | sort)
+done < <(list_controls | sort)
 
 if [ "${#missing[@]}" -gt 0 ]; then
     echo "ERROR: the following packages are not available from the repo or overrides/:" >&2
@@ -281,7 +293,7 @@ while IFS= read -r control_file; do
     pkg_names+=("$pkg")
     pkg_versions+=("$ver")
     pkg_dirs+=("$pkg_dir")
-done < <(find "${ROOT_DIR}/debpkgs" -name control -path "*/debian/control" | sort)
+done < <(list_controls | sort)
 
 echo "Packages (versions the image will install, from the live repo):"
 for i in "${!pkg_names[@]}"; do

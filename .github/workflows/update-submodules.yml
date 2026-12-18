@@ -1,0 +1,56 @@
+# Advances submodules whose .gitmodules entry declares `branch = ...` and
+# keeps one PR (branch chore/update-submodules) up to date when pins move.
+# Pinned submodules (no branch) are left for manual updates via
+# scripts/update-submodules.sh <path> [ref].
+#
+# Merging the PR triggers the normal packages.yml plan/build/release run.
+#
+# PRs pushed/opened with the default GITHUB_TOKEN trigger no workflows, so
+# the PR would get no validate/plan checks. Set SUBMODULE_UPDATE_TOKEN (a
+# token with contents + pull-requests write) to get them.
+
+name: update-submodules
+
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_UPDATE_TOKEN || github.token }}
+
+      - name: Advance tracked submodules
+        run: ./scripts/update-submodules.sh --all
+
+      - name: Open or update the PR when pins moved
+        env:
+          GH_TOKEN: ${{ secrets.SUBMODULE_UPDATE_TOKEN || github.token }}
+        run: |
+          if git diff --cached --quiet; then
+            echo "No tracked submodule changes."
+            exit 0
+          fi
+          changed="$(git diff --cached --name-only | tr '\n' ' ')"
+          branch="chore/update-submodules"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${branch}"
+          git commit -m "chore: advance tracked submodules" -m "${changed}"
+          # One rolling branch: today's pins replace yesterday's unmerged ones.
+          git push --force origin "${branch}"
+          if [ -z "$(gh pr list --head "${branch}" --state open --json number -q '.[].number')" ]; then
+            gh pr create --base main --head "${branch}" \
+              --title "chore: advance tracked submodules" \
+              --body "Advances submodules whose .gitmodules entry declares a tracked branch (manual pins are untouched). Merging triggers the normal plan/build/release pipeline. Updated: ${changed}"
+          fi

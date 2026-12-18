@@ -64,9 +64,8 @@ RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
 PISTOMP_REPO="https://github.com/TreeFallSound/pi-stomp.git"
 PISTOMP_BRANCH="main"
 
-# --- pistomp-recovery ---
-PISTOMP_RECOVERY_REPO="https://github.com/TreeFallSound/pistomp-recovery.git"
-PISTOMP_RECOVERY_BRANCH="main"
+# pistomp-recovery is a submodule at debpkgs/pistomp-recovery (it owns its
+# own packaging); its pin is the gitlink, not a config.sh URL/ref.
 
 # --- JackBridge (netJACK2 DAW recording over Ethernet) ---
 JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"

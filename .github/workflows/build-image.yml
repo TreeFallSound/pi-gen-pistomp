@@ -44,6 +44,7 @@ jobs:
       with:
         fetch-depth: 1
         clean: true
+        submodules: recursive
 
     - name: Determine image version
       id: version

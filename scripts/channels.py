@@ -131,6 +131,40 @@ def object_id(rev: str, path: str) -> str:
     return git("rev-parse", f"{rev}:{path}").strip()
 
 
+def git_at(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], check=True, capture_output=True, text=True
+    ).stdout
+
+
+def ls_tree_entries(text: str) -> list[tuple[str, str, str, str]]:
+    """Parse `git ls-tree` output into (mode, type, oid, path) tuples."""
+    entries = []
+    for line in text.splitlines():
+        meta, sep, path = line.partition("\t")
+        if not sep:
+            continue
+        mode, kind, oid = meta.split()
+        entries.append((mode, kind, oid, path))
+    return entries
+
+
+def gitmodules(rev: str) -> dict[str, dict[str, str]]:
+    """Parse .gitmodules at rev, keyed by submodule path."""
+    text = show(rev, ".gitmodules") or ""
+    sections: dict[str, dict[str, str]] = {}
+    cur = None
+    for line in text.splitlines():
+        s = line.strip()
+        m = re.fullmatch(r'\[submodule\s+"([^"]+)"\]', s)
+        if m:
+            cur = sections.setdefault(m.group(1), {})
+        elif cur is not None and "=" in s and not s.startswith("#"):
+            k, v = s.split("=", 1)
+            cur[k.strip()] = v.strip()
+    return {v["path"]: {"name": name, **v} for name, v in sections.items() if "path" in v}
+
+
 def config_values(rev: str) -> dict[str, str]:
     text = show(rev, "config.sh") or ""
     names = sorted(set(re.findall(r"^\s*([A-Z][A-Z0-9_]*)=", text, re.M)))
@@ -191,18 +225,105 @@ class Package:
     repo_var: str | None
     ref_var: str | None
     runtime_deps: set[str] = field(default_factory=set)
+    gitlink: str | None = None
+    gitlinks: list[dict] = field(default_factory=list)
+    upstream: dict | None = None
     record: dict = field(default_factory=dict)
     hash: str = ""
     layer: int = 0
 
 
+@dataclass
+class PackageTree:
+    """Where a package's files are read from.
+
+    `repo`/`rev`/`prefix` read the superproject tree for a normal directory;
+    a submodule package reads its own git object store at the pinned commit.
+    """
+
+    name: str
+    repo: Path
+    rev: str
+    prefix: str
+    submodule: bool = False
+    pin: str | None = None
+
+    def show(self, path: str) -> str | None:
+        rel = f"{self.prefix}{path}"
+        try:
+            if self.submodule:
+                return git_at(self.repo, "show", f"{self.pin}:{rel}")
+            return show(self.rev, rel)
+        except subprocess.CalledProcessError:
+            return None
+
+    def grep_words(self, pattern: str) -> str:
+        try:
+            if self.submodule:
+                return git_at(self.repo, "grep", "-I", "-h", "-o", "-E", pattern, self.pin, "--", ".")
+            return git("grep", "-I", "-h", "-o", "-E", pattern, self.rev, "--", self.prefix.rstrip("/"))
+        except subprocess.CalledProcessError:
+            return ""
+
+
 def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
-    listing = git("ls-tree", "-r", "--name-only", rev, "debpkgs/")
-    dirs = sorted({p.split("/")[1] for p in listing.splitlines() if p.count("/") == 2 and p.endswith("/build.sh")})
     config = config_values(rev)
+    modules = gitmodules(rev)
     pkgs = {}
-    for d in dirs:
-        control = show(rev, f"debpkgs/{d}/debian/control") or ""
+    entries = ls_tree_entries(git("ls-tree", rev, "debpkgs/"))
+    for mode, _kind, oid, path in entries:
+        if not path.startswith("debpkgs/") or path.count("/") != 1:
+            continue
+        d = path.split("/", 1)[1]
+        gitlink = None
+        gitlinks: list[dict] = []
+        pkg_upstream = None
+
+        if mode == "160000":
+            sub = ROOT / "debpkgs" / d
+            if not (sub / ".git").exists():
+                raise SystemExit(
+                    f"{d}: submodule at debpkgs/{d} is not initialized; "
+                    "run git submodule update --init --recursive"
+                )
+            try:
+                git_at(sub, "cat-file", "-e", f"{oid}^{{commit}}")
+            except subprocess.CalledProcessError:
+                raise SystemExit(
+                    f"{d}: gitlink {oid} is not present in debpkgs/{d}; "
+                    f"fetch it with: git -C debpkgs/{d} fetch origin {oid}"
+                )
+            tree = PackageTree(d, sub, rev, "", submodule=True, pin=oid)
+            if tree.show("debian/changelog") is None:
+                raise SystemExit(f"{d}: submodule at debpkgs/{d} has no debian/changelog")
+            gitlink = oid
+            url = modules.get(f"debpkgs/{d}", {}).get("url")
+            pkg_upstream = {"repo": url, "ref": oid, "sha": oid, "kind": "submodule"}
+        elif mode == "040000":
+            tree = PackageTree(d, ROOT, rev, f"debpkgs/{d}/")
+            if tree.show("debian/changelog") is None:
+                if tree.show("build.sh") is not None or tree.show("debian/control") is not None:
+                    raise SystemExit(f"{d}: no debian/changelog — it is the only version source")
+                continue
+            for lmode, _lkind, loid, lpath in ls_tree_entries(
+                git("ls-tree", "-r", rev, f"debpkgs/{d}")
+            ):
+                if lmode == "160000":
+                    relp = lpath[len(f"debpkgs/{d}/"):]
+                    url = modules.get(f"debpkgs/{d}/{relp}", {}).get("url")
+                    gitlinks.append({"path": relp, "sha": loid, "url": url})
+            if gitlinks:
+                primary = next((g for g in gitlinks if g["path"] == "src"), gitlinks[0])
+                pkg_upstream = {
+                    "repo": primary["url"],
+                    "ref": primary["sha"],
+                    "sha": primary["sha"],
+                    "kind": "submodule",
+                }
+        else:
+            continue
+
+        control = tree.show("debian/control") or ""
         paras = control_paragraphs(control)
         binaries = {p["Package"] for p in paras if "Package" in p}
         bdeps, rdeps = set(), set()
@@ -214,24 +335,26 @@ def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
                 for k in ("Depends", "Pre-Depends"):
                     if k in p:
                         rdeps |= dep_names(p[k])
-        try:
-            words = git("grep", "-I", "-h", "-o", "-E", r"[A-Z][A-Z0-9_]+", rev, "--", f"debpkgs/{d}")
-        except subprocess.CalledProcessError:
-            words = ""
+        words = tree.grep_words(r"[A-Z][A-Z0-9_]+")
         refs = sorted({w.split(":")[-1] for w in words.split()} & config.keys())
         repo_vars = [v for v in refs if v.endswith("_REPO")]
         ref_vars = [v for v in refs if re.search(r"_(REF|BRANCH|TAG)$", v)]
         if len(repo_vars) > 1 or len(ref_vars) > 1 or bool(repo_vars) != bool(ref_vars):
             raise SystemExit(f"{d}: expected one *_REPO and one *_REF/_BRANCH/_TAG, found {repo_vars + ref_vars}")
+        if pkg_upstream is not None and repo_vars:
+            raise SystemExit(f"{d}: has both a source submodule and config upstream refs {repo_vars + ref_vars}")
         pkgs[d] = Package(
             name=d,
-            version=changelog_version(show(rev, f"debpkgs/{d}/debian/changelog") or ""),
+            version=changelog_version(tree.show("debian/changelog") or ""),
             binaries=binaries,
             build_deps=bdeps,
             config_refs=refs,
             repo_var=repo_vars[0] if repo_vars else None,
             ref_var=ref_vars[0] if ref_vars else None,
             runtime_deps=rdeps,
+            gitlink=gitlink,
+            gitlinks=gitlinks,
+            upstream=pkg_upstream,
         )
     by_binary = {b: p.name for p in pkgs.values() for b in p.binaries}
     for p in pkgs.values():
@@ -295,7 +418,7 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
             raise SystemExit(f"build-dependency cycle: {' -> '.join(stack + (name,))}")
         p = pkgs[name]
         deps = {d: visit(d, stack + (name,)) for d in sorted(p.build_deps)}
-        upstream = None
+        upstream = p.upstream
         if p.repo_var:
             repo, ref = config[p.repo_var], config[p.ref_var]
             sha, kind = (None, None) if offline else resolve_ref(repo, ref)
@@ -307,6 +430,8 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
             "upstream": upstream,
             "build_deps": deps,
         }
+        if p.gitlinks:
+            p.record["submodules"] = p.gitlinks
         blob = json.dumps(p.record, sort_keys=True, separators=(",", ":")).encode()
         p.hash = hashlib.sha256(blob).hexdigest()[:16]
         done[name] = p.hash

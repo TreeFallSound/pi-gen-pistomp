@@ -59,6 +59,8 @@ from its release's and from its current snapshot's. `scripts/channels.py`
 computes the hash from:
 
 - the git tree of `debpkgs/<pkg>` and of `scripts/build-common.sh`;
+- for a submodule package, its pinned commit SHA (or the pins of source
+  gitlinks under the package directory); see `docs/package-submodules.md`;
 - the values of the `config.sh` variables the package's files mention,
   scraped, so nobody maintains a list;
 - the upstream commit its ref resolves to (`git ls-remote`), so the nightly run
@@ -226,7 +228,9 @@ does not sort above the old one.
 
 ## Packages
 
-`packages.yml` builds and publishes every `debpkgs/<pkg>/`:
+`packages.yml` builds and publishes every `debpkgs/<pkg>` — an ordinary
+directory or a git submodule checked out at the same path (see
+`docs/package-submodules.md`):
 
 | Package | Notes |
 | :--- | :--- |

@@ -22,13 +22,17 @@ PKG="$1"
 DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 if [ ! -d "${DIR}/debpkgs/${PKG}" ]; then
-    echo "Error: debpkgs/${PKG} not found."
+    echo "Error: debpkgs/${PKG} not found (submodule initialized?)."
     exit 1
 fi
 
-if [ ! -f "${DIR}/debpkgs/${PKG}/build.sh" ]; then
-    echo "Error: debpkgs/${PKG}/build.sh not found."
+if [ ! -f "${DIR}/debpkgs/${PKG}/build.sh" ] && [ ! -f "${DIR}/debpkgs/${PKG}/debian/changelog" ]; then
+    echo "Error: debpkgs/${PKG} has neither build.sh nor debian/changelog."
     exit 1
+fi
+
+if git -C "${DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "${DIR}" submodule update --init --recursive
 fi
 
 DOCKER=${DOCKER:-docker}
@@ -110,7 +114,7 @@ ${DOCKER} run --rm ${TTY_FLAG} \
             fi
             echo "Skipped: $dep (not a build dependency of '"${PKG}"')"
         done
-        exec bash /pistomp/debpkgs/'"${PKG}"'/build.sh
+        exec bash /pistomp/scripts/build-deb.sh '"${PKG}"'
     '
 
 echo "==> Done. Package is in overrides/."

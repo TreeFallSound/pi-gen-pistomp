@@ -4,6 +4,13 @@ set -eu
 
 DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
+# debpkgs/* entries may be submodules (fully-packaged deps at debpkgs/<pkg>,
+# or source pins at debpkgs/<pkg>/src). The image build context needs their
+# files present before Docker copies the repo.
+if git -C "${DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+	git -C "${DIR}" submodule update --init --recursive
+fi
+
 BUILD_OPTS="$*"
 FORCE=0
 
