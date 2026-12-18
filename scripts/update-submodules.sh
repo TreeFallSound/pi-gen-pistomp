@@ -9,8 +9,8 @@
 # to the tip of that branch. Pinned submodules (no branch) are left alone;
 # use the explicit form for those:
 #
-#   ./scripts/update-submodules.sh debpkgs/pi-stomp v3.4.0
-#   ./scripts/update-submodules.sh debpkgs/mod-ui/src         # tracked branch
+#   ./scripts/update-submodules.sh debpkgs/pistomp-recovery 0a1b2c3
+#   ./scripts/update-submodules.sh debpkgs/<pkg>/src           # tracked branch
 #
 # The updated gitlink is staged in the superproject, not committed. A fully
 # packaged submodule lives at debpkgs/<pkg>; a source-only dependency keeps

@@ -84,15 +84,20 @@ input-record shape and hashes.
 `debpkgs/<pkg>` gitlinks and source-only `debpkgs/<pkg>/src` gitlinks:
 
 ```bash
-./scripts/update-submodules.sh debpkgs/pi-stomp          # tracked branch tip
-./scripts/update-submodules.sh debpkgs/pi-stomp v3.4.0   # explicit ref
-./scripts/update-submodules.sh --all                     # every tracked branch
+./scripts/update-submodules.sh debpkgs/pistomp-recovery          # tracked branch tip
+./scripts/update-submodules.sh debpkgs/pistomp-recovery 0a1b2c3  # explicit ref
+./scripts/update-submodules.sh --all                             # every tracked branch
 ```
 
 A `.gitmodules` entry with `branch = <name>` is auto-tracked; no branch means
-a manual pin. The `update-submodules` workflow runs `--all` on a schedule and
-opens a PR when pins move. It only stages gitlink updates; merging the PR
-goes through the normal plan/build/release pipeline.
+a manual pin. The `update-submodules` workflow runs `--all` daily and keeps a
+single PR (branch `chore/update-submodules`) up to date with the moved pins.
+Merging it goes through the normal plan/build/release pipeline.
+
+PRs opened with the default `GITHUB_TOKEN` do not trigger other workflows, so
+that PR would get no `validate` or `plan` run. Set the repository secret
+`SUBMODULE_UPDATE_TOKEN` (a fine-grained token or GitHub App token with
+contents and pull-requests write) and the workflow uses it instead.
 
 Release semantics:
 
@@ -108,8 +113,11 @@ Release semantics:
 - Every checkout that reads `debpkgs/` uses `actions/checkout` with
   `submodules: recursive`: `packages.yml` plan and release, `build-package.yml`,
   `validate-packages.yml`, and `build-image.yml`.
-- `build-package.yml`, `build-package-docker.sh`, and `build-deb.sh` run
+- `build-package.yml` and `build-package-docker.sh` run
   `scripts/build-deb.sh <pkg>` instead of assuming `debpkgs/<pkg>/build.sh`.
+- Jobs that run in a container (`build-package.yml` uses `debian:trixie`)
+  must install `git` before `actions/checkout`. Without it, checkout falls
+  back to the REST API tarball, which cannot fetch submodules.
 - `build-docker.sh` and `build-package-docker.sh` initialize submodules before
   using the package tree or starting Docker.
 - `scripts/check-packages.sh` and `validate-packages.sh` discover package
@@ -135,6 +143,16 @@ channels, or the `02-run.sh` install list:
    optional `build.sh` at the repo root.
 3. Unpinned third-party deps can stay on `config.sh` fetching until they are
    worth pinning; nothing forces a migration.
+
+A migration changes the package's input hash (its tree becomes a pin, its
+upstream record gains `kind: "submodule"`), so the merge produces one
+`trixie-unstable` snapshot of the same version. `trixie` and `trixie-testing`
+do not change until the next changelog bump. For `pistomp-recovery`, the old
+and new builds had identical control fields, maintainer scripts and file
+lists. The only content differences came from the build directory's name:
+the venv paths in shebangs, `activate` and `direct_url.json`, the `RECORD`
+hashes of those scripts, and the debug-link build IDs of two compiled
+extensions. `postinst` rewrites the shebangs on the device.
 
 Limits: one package per `debpkgs/<pkg>` entry (no submodule containing
 multiple `debpkgs/*`), and the updater only advances gitlinks listed in the
