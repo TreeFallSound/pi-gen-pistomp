@@ -339,7 +339,8 @@ Then re-run the build normally. The cacher will restart clean and rebuild its in
 ## Workflow for pi-stomp code changes
 
 `debpkgs/pi-stomp` is a submodule: pi-stomp owns its `debian/` and `build.sh`, and cuts
-its releases with its own `tools/release.py` (see `docs/package-submodules.md`).
+its releases with its own `tools/release.py` (steps: pi-stomp's `docs/architecture.md`,
+"Shipping a new version"; the submodule model: `docs/package-submodules.md`).
 
 1. Land changes on `TreeFallSound/pi-stomp` `main`. The daily `chore/update-submodules`
    PR advances the pin; merging it publishes a `trixie-unstable` snapshot.
