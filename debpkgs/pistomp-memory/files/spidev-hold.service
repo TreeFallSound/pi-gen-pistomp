@@ -1,0 +1,31 @@
+[Unit]
+Description=Keep the pi-Stomp SPI buffers allocated
+# Starts in early boot, while memory is unfragmented. It runs alongside the
+# boot splash: whichever opens spidev0.0 first allocates, and the other reuses
+# the buffers. Nothing in early boot is ordered after it, and it is pulled in
+# by multi-user.target, not sysinit.target: a late device delays only this
+# unit, not the splash or the boot. DefaultDependencies=no still starts it as
+# soon as the devices appear. See /usr/lib/pistomp/spidev-hold.
+DefaultDependencies=no
+After=dev-spidev0.0.device dev-spidev0.1.device
+Requires=dev-spidev0.0.device dev-spidev0.1.device
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+# The script hands both fds to PID 1 and exits; the unit stays active while
+# PID 1 holds them. Stopping the unit closes them.
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/pistomp/spidev-hold
+NotifyAccess=main
+FileDescriptorStoreMax=2
+# If the first open fails (ENOMEM), try again until it works.
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

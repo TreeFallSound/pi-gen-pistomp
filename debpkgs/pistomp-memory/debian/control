@@ -1,0 +1,13 @@
+Package: pistomp-memory
+Section: admin
+Priority: optional
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: lcd-splash (>= 1.0-23)
+Description: Memory and zram setup for pi-Stomp
+ Ships the pi-Stomp zram swap unit and scripts, disables Raspberry Pi OS's
+ duplicate rpi-swap zram0 setup, keeps zram swap readahead off
+ (vm.page-cluster=0), and holds the LCD and ADC spidev devices open from
+ early boot so their 256 KB transfer buffers are allocated once and reused
+ by every later open. The zram unit starts before JACK so low-RAM Pi models
+ get swap before the audio stack allocates.

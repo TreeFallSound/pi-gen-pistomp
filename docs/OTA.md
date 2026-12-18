@@ -256,6 +256,7 @@ does not sort above the old one.
 | `pistomp-usb-automount` | udev rule + shell script; no compilation |
 | `pistomp-bluetooth` | systemd drop-in only; no compilation |
 | `pistomp-wifi` | modprobe.d conf file; no compilation |
+| `pistomp-memory` | zram swap unit, rpi-swap drop-in, and spidev buffer holder unit; no compilation |
 | `pistomp-audio` | resolver + systemd unit; no compilation |
 
 ## Adding a new package to OTA
