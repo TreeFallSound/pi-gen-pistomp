@@ -204,6 +204,23 @@ class PlanSelectTest(unittest.TestCase):
         self.assertIn("[upstream](https://github.com/o/r/compare/aaaaaaaaaaaa...bbbbbbbbbbbb)", unstable)
         self.assertIn("- [`cccccccc`](https://github.com/o/sp/commit/" + "c" * 40 + ") r: fix the thing", unstable)
         self.assertEqual(seen["r"], ("3" * 40, "f" * 40, {"R_REF"}, datetime(2026, 12, 1, tzinfo=timezone.utc)))
+        self.assertIn("## Upstream → pinned\n", body)
+
+    def test_report_lists_branches_past_their_pin(self):
+        drift = [
+            {"path": "debpkgs/r", "url": "https://github.com/o/r.git", "branch": "main", "pin": "a" * 40,
+             "tip": "b" * 40, "ahead": 2, "commits": [("d" * 40, "Merge pull request #12"), ("e" * 40, "new renderer")],
+             "error": None},
+            {"path": "debpkgs/x/src", "url": "https://example.invalid/x.git", "branch": "main", "pin": "c" * 40,
+             "tip": None, "ahead": None, "commits": [], "error": "could not resolve `main`: boom"},
+        ]
+        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
+                               drift=drift, commits=lambda *a: [], commit_of=lambda tag: None)
+        upstream = body.split("## Upstream → pinned")[1]
+        self.assertIn("| `r` | `debpkgs/r` | `main` | `aaaaaaaaaaaa` | `bbbbbbbbbbbb` | "
+                      "[upstream](https://github.com/o/r/compare/aaaaaaaaaaaa...bbbbbbbbbbbb) · 2 commits |", upstream)
+        self.assertIn("- [`dddddddd`](https://github.com/o/r/commit/" + "d" * 40 + ") Merge pull request #12", upstream)
+        self.assertIn("| `x` | `debpkgs/x/src` | `main` | `cccccccccccc` | — | could not resolve `main`: boom |", upstream)
 
 
 class SubmoduleInputsTest(unittest.TestCase):
@@ -262,6 +279,44 @@ class SubmoduleInputsTest(unittest.TestCase):
         old = channels.ROOT
         channels.ROOT = root
         self.addCleanup(setattr, channels, "ROOT", old)
+
+    def test_upstream_drift_lists_tracked_branches_past_their_pin(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            dep = self._repo(base / "dep")
+            self._write(dep / "f", "1\n")
+            sha1 = self._commit(dep, "v1")
+            self._git(dep, "branch", "-M", "main")
+
+            superproject = self._repo(base / "super")
+            self._super(superproject)
+            self._write(
+                superproject / ".gitmodules",
+                '[submodule "tracked"]\n\tpath = debpkgs/tracked\n'
+                f"\turl = {dep}\n\tbranch = main\n"
+                '[submodule "pinned"]\n\tpath = debpkgs/pinned\n'
+                f"\turl = {dep}\n"
+                '[submodule "gone"]\n\tpath = debpkgs/gone\n'
+                f"\turl = {base / 'missing'}\n\tbranch = main\n",
+            )
+            self._git(superproject, "add", ".gitmodules", "config.sh", "scripts")
+            for path in ("debpkgs/tracked", "debpkgs/pinned", "debpkgs/gone"):
+                self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},{path}")
+            # Not _commit: `add -A` drops gitlinks that have no worktree.
+            self._git(superproject, "commit", "-q", "-m", "pins")
+
+            # Branch tip == pin: nothing pending; an unreachable remote is a row, not a crash.
+            drift = channels.upstream_drift("HEAD", None)
+            self.assertEqual([d["path"] for d in drift], ["debpkgs/gone"])
+            self.assertIn("could not resolve", drift[0]["error"])
+
+            self._write(dep / "f", "2\n")
+            sha2 = self._commit(dep, "v2")
+            drift = {d["path"]: d for d in channels.upstream_drift("HEAD", None)}
+            # The untracked pin is never reported, however far its remote moves.
+            self.assertEqual(set(drift), {"debpkgs/tracked", "debpkgs/gone"})
+            self.assertEqual((drift["debpkgs/tracked"]["pin"], drift["debpkgs/tracked"]["tip"]), (sha1, sha2))
+            self.assertIsNone(drift["debpkgs/tracked"]["error"])
 
     def test_submodule_package_pin_is_the_input(self):
         with tempfile.TemporaryDirectory() as td:

@@ -10,7 +10,8 @@
 #   release   publish-builds.sh: GitHub Releases, and the rolling `unstable` release
 #   publish   publish-apt-repo.yml rebuilds the three suites on gh-pages
 #   promotion keeps the pinned "Pending promotion" issue current: testing
-#             pre-releases above stable, and main snapshots above both
+#             pre-releases above stable, main snapshots above both, and
+#             tracked submodule branches ahead of their pin
 #
 # Pull requests run plan and build only, so a PR shows what its merge would build.
 # The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, ...).
@@ -160,7 +161,7 @@ jobs:
           python3 scripts/channels.py report > body.md
           # The label finds the existing issue; it predates the unstable section.
           label=awaiting-promotion
-          title="Pending promotion: testing → stable, main → released"
+          title="Pending promotion: upstream → pinned → released → stable"
           gh label create "${label}" --color FBCA04 \
             --description "Maintained by packages.yml" 2>/dev/null || true
           number="$(gh issue list --label "${label}" --state open --json number --jq '.[0].number // empty')"
