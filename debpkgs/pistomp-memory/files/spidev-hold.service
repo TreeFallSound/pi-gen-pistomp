@@ -13,9 +13,14 @@ Conflicts=shutdown.target
 Before=shutdown.target
 
 [Service]
-Type=exec
+# The script hands both fds to PID 1 and exits; the unit stays active while
+# PID 1 holds them. Stopping the unit closes them.
+Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/lib/pistomp/spidev-hold
-# If it ever exits, every open allocates again, as it did before this unit.
+NotifyAccess=main
+FileDescriptorStoreMax=2
+# If the first open fails (ENOMEM), try again until it works.
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

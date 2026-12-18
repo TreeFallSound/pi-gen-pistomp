@@ -10,6 +10,8 @@ pistomp-memory (1.0.0-1~pre1) trixie; urgency=medium
     when the app reopened the devices after recovery. On a Pi 3A+, reinstalling
     pi-stomp and mod-ui in recovery and handing back failed 2 times in 5
     without the holder and 0 times in 8 with it.
+    The fds are held by PID 1 in the unit's fd store, not by a process that
+    could die and free them.
   * Removing the package unmasks rpi-swap's zram0 setup and disables
     zram.service and spidev-hold.service.
 

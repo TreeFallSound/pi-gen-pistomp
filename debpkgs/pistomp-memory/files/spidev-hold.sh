@@ -9,8 +9,22 @@
 # early boot allocates the four blocks once, while memory is unfragmented, and
 # every later open reuses them.
 #
+# The holder is PID 1, not this script: it opens both devices, hands the fds
+# to the unit's fd store and exits. No process of ours can die and close them,
+# and the store survives daemon-reload, daemon-reexec and a restart of the
+# unit. Only stopping the unit (or a reboot) closes them.
+#
 # This only opens the devices: no ioctl, no transfer, no GPIO. The speed, mode
 # and pins stay with the processes that drive the bus.
 set -eu
+
+# A restart gets the stored fds back in LISTEN_FDS: they are already held, and
+# storing them again would only duplicate them.
+if [ -n "${LISTEN_FDS:-}" ]; then
+    exit 0
+fi
+
 exec 3<>/dev/spidev0.0 4<>/dev/spidev0.1
-exec sleep infinity
+# exec, so the message comes from the unit's main PID (NotifyAccess=main).
+# systemd-notify waits until PID 1 has taken the fds before it exits.
+exec systemd-notify --fd=3 --fd=4 --fdname=spidev FDSTORE=1
