@@ -338,11 +338,15 @@ Then re-run the build normally. The cacher will restart clean and rebuild its in
 
 ## Workflow for pi-stomp code changes
 
-1. Push changes to `TreeFallSound/pi-stomp` `main` branch.
-2. Stage 3 clones that branch at build time — no image changes needed.
-3. Run `./build-docker.sh -f`.
+`debpkgs/pi-stomp` is a submodule: pi-stomp owns its `debian/` and `build.sh`, and cuts
+its releases with its own `tools/release.py` (see `docs/package-submodules.md`).
 
-To test a different branch, set `PISTOMP_BRANCH` in `config.sh`.
+1. Land changes on `TreeFallSound/pi-stomp` `main`.
+2. Advance the pin: `./scripts/update-submodules.sh debpkgs/pi-stomp` (or merge the daily
+   `chore/update-submodules` PR).
+3. Run `./build-package-docker.sh pi-stomp` for a local `.deb`, or `./build-docker.sh -f`.
+
+To test a different branch, pin it: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`.
 
 ## PR-time package validation (`.github/workflows/validate-packages.yml`)
 

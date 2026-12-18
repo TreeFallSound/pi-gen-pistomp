@@ -58,12 +58,9 @@ MOD_TTYMIDI_REF="master"
 RPI_PRESEED_REPO="https://github.com/raspberrypi/rpi-preseed.git"
 RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
 
-# --- pi-stomp (application) ---
-PISTOMP_REPO="https://github.com/TreeFallSound/pi-stomp.git"
-PISTOMP_BRANCH="main"
-
-# pistomp-recovery is a submodule at debpkgs/pistomp-recovery (it owns its
-# own packaging); its pin is the gitlink, not a config.sh URL/ref.
+# pi-stomp and pistomp-recovery are submodules at debpkgs/pi-stomp and
+# debpkgs/pistomp-recovery (each owns its own packaging); their pins are the
+# gitlinks, not config.sh URLs/refs.
 
 # --- JackBridge (netJACK2 DAW recording over Ethernet) ---
 JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"

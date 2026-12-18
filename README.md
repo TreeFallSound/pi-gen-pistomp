@@ -109,7 +109,7 @@ Continue by following the [Quick start](#quick-start) instructions above.
 | `config.sh` | All upstream URLs, branches, and version pins for custom packages (software sources) |
 | `stage2/05-pistomp/files/pistomp.conf` | Template copied onto the image's boot partition — the runtime user config above |
 
-To change which pi-stomp branch is baked in, edit `PISTOMP_BRANCH` in `config.sh`. All variables in `config.sh` are exported into the build environment and every `debian/rules` subprocess.
+To change which pi-stomp commit is baked in, move the `debpkgs/pi-stomp` submodule pin (`./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`). All variables in `config.sh` are exported into the build environment and every `debian/rules` subprocess.
 
 ## Customization
 
