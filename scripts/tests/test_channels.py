@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -179,9 +180,20 @@ class PlanSelectTest(unittest.TestCase):
 class SubmoduleInputsTest(unittest.TestCase):
     """Package discovery and hashing through gitlinks."""
 
+    # Fixed identity: CI runners have no global user.name/user.email, and the
+    # cloned dependency repos below do not inherit the per-repo config.
+    _GIT_ENV = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "Test",
+        "GIT_AUTHOR_EMAIL": "test@example.com",
+        "GIT_COMMITTER_NAME": "Test",
+        "GIT_COMMITTER_EMAIL": "test@example.com",
+    }
+
     def _git(self, cwd, *args):
         return subprocess.run(
-            ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+            ["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
+            env=self._GIT_ENV,
         ).stdout.strip()
 
     def _repo(self, path):
