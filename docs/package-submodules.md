@@ -18,8 +18,9 @@ Three primitives, only one of which is a real branch in the pipeline:
    standard-Debian recipe runs:
    - source root = the package root, except `src/` when `src` is a gitlink;
    - packaging = `debian/` from the source root, or `debian/` from
-     `debpkgs/<pkg>/debian` overlaid into a copy of the source root when the
-     source root has none;
+     `debpkgs/<pkg>/debian` copied over a copy of a `src/` pin (our files win;
+     files only upstream ships, such as `copyright`, stay), as every
+     `cp -r debian <upstream>` `build.sh` already does;
    - `dpkg-buildpackage -b -us -uc` in a temp copy under `$WORKDIR`.
 3. **Version owner: derived from git.** The changelog is always
    `debpkgs/<pkg>/debian/changelog`. The git repository that owns that file
