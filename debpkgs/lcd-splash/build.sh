@@ -62,6 +62,7 @@ gcc -O2 -Wall -Wextra \
     -L"${LG_EXTRACT}/usr/lib" \
     -o "${DEB_DIR}/usr/bin/lcd-splash" \
     "${SRC_DIR}/lcd-splash.c" "${SRC_DIR}/story.c" "${SRC_DIR}/render.c" \
+    "${SRC_DIR}/release.c" \
     -I"${SRC_DIR}" \
     -llgpio -lm
 

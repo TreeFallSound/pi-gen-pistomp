@@ -33,6 +33,7 @@
 #include <linux/spi/spidev.h>
 #include <lgpio.h>
 
+#include "release.h"
 #include "render.h"
 #include "story.h"
 
@@ -450,10 +451,22 @@ static int try_lock(int nonblock)
 
 /* ── painting ─────────────────────────────────────────────── */
 
+/* Read once per process: the daemon keeps it for the whole boot. */
+static const struct release *release_info(void)
+{
+    static struct release r;
+    static int done;
+    if (!done) {
+        release_read(&r, "");
+        done = 1;
+    }
+    return &r;
+}
+
 static void paint_story(const struct story *s)
 {
     static uint16_t fb[LCD_PIXELS];
-    render_story(fb, s, now_ms(), 0);
+    render_story(fb, s, release_info(), now_ms(), 0);
     if (lcd_open() < 0) return;
     lcd_push(fb, 0, 0, LCD_W - 1, LCD_H - 1);
     lcd_close();
@@ -572,7 +585,7 @@ static int run_daemon(const char *first)
     while (!stop_requested) {
         off = read_events(&s, off);
         int64_t t = now_ms();
-        render_story(back, &s, t, 1);
+        render_story(back, &s, release_info(), t, 1);
         int rc = first_frame ? 0 : lcd_reclaim();
         if (rc == LG_GPIO_BUSY) {
             fprintf(stderr, "lcd-splash: the panel pins are taken; the app has the panel, leaving\n");
