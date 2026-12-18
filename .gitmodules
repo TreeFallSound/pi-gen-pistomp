@@ -1,0 +1,3 @@
+[submodule "debpkgs/pistomp-recovery"]
+	path = debpkgs/pistomp-recovery
+	url = https://github.com/TreeFallSound/pistomp-recovery.git
