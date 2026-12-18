@@ -80,6 +80,8 @@ input-record shape and hashes.
 - packaging in a submodule: edits the changelog inside the submodule and
   prints the two commits needed (submodule commit, then superproject gitlink
   commit).
+- a repo with its own `tools/release.py` (pi-stomp): refuses, since that
+  repo generates its `debian/changelog` and its CI rejects a hand-written entry.
 
 `scripts/update-submodules.sh` handles pins, for both fully-packaged
 `debpkgs/<pkg>` gitlinks and source-only `debpkgs/<pkg>/src` gitlinks:
