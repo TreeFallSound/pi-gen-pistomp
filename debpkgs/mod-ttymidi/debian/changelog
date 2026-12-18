@@ -1,3 +1,12 @@
+mod-ttymidi (1.0-5) trixie; urgency=medium
+
+  * Ship ttymidi.service, WantedBy=mod-host.service. Each mod-host start now
+    starts ttymidi again, after a failed JACK start left it dead. postinst
+    moves an existing multi-user.target link; a disabled ttymidi stays
+    disabled.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 04:15:01 +0000
+
 mod-ttymidi (1.0-4) trixie; urgency=medium
 
   * Ship a ttymidi.service drop-in with TimeoutStopSec=5. A dead JACK backend

@@ -7,4 +7,20 @@ VENV=/opt/pistomp/venvs/touchosc2midi
 find "$VENV/bin" -type f -executable \
     -exec sed -i "1s|^#!.*python.*|#!$VENV/bin/python|" {} \; 2>/dev/null || true
 
+if [ "$1" = "configure" ]; then
+    # Older images linked this unit into multi-user.target, so nothing
+    # started it again after a failed mod-amidithru start. Move the link. No
+    # link means the user disabled it: keep it disabled.
+    old=/etc/systemd/system/multi-user.target.wants/mod-touchosc2midi.service
+    if [ -L "$old" ]; then
+        rm -f "$old"
+        mkdir -p /etc/systemd/system/mod-amidithru.service.wants
+        ln -sf /usr/lib/systemd/system/mod-touchosc2midi.service /etc/systemd/system/mod-amidithru.service.wants/mod-touchosc2midi.service
+    fi
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+
 #DEBHELPER#

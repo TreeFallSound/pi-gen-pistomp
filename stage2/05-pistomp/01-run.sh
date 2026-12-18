@@ -76,14 +76,17 @@ ln -sf /usr/lib/systemd/system/browsepy.service /etc/systemd/system/multi-user.t
 ln -sf /usr/lib/systemd/system/jack.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/mod-host.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/mod-ui.service /etc/systemd/system/multi-user.target.wants
-ln -sf /usr/lib/systemd/system/mod-amidithru.service /etc/systemd/system/multi-user.target.wants
-ln -sf /usr/lib/systemd/system/mod-touchosc2midi.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/mod-ala-pi-stomp.service /etc/systemd/system/multi-user.target.wants
+# MIDI bridges hang off their parent, not multi-user.target, so each parent
+# start pulls them back in after a failed one. Matches their [Install].
+mkdir -p /etc/systemd/system/jack.service.wants /etc/systemd/system/mod-host.service.wants /etc/systemd/system/mod-amidithru.service.wants
+ln -sf /usr/lib/systemd/system/mod-amidithru.service /etc/systemd/system/jack.service.wants
 # TODO: verify mod-touchosc2midi should start at boot. It BindsTo=
 # mod-amidithru.service + jack.service, so it only runs once both are up.
 # Starts /usr/mod/scripts/start_touchosc2midi.sh which launches the
 # touchosc2midi venv to bridge TouchOSC app input to JACK MIDI.
-ln -sf /usr/lib/systemd/system/ttymidi.service /etc/systemd/system/multi-user.target.wants
+ln -sf /usr/lib/systemd/system/mod-touchosc2midi.service /etc/systemd/system/mod-amidithru.service.wants
+ln -sf /usr/lib/systemd/system/ttymidi.service /etc/systemd/system/mod-host.service.wants
 ln -sf /usr/lib/systemd/system/wifi-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/wifi-mac-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/firstboot.service /etc/systemd/system/multi-user.target.wants

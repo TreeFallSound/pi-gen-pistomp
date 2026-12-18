@@ -1,3 +1,11 @@
+touchosc2midi (1.0-5) trixie; urgency=medium
+
+  * mod-touchosc2midi.service: WantedBy=mod-amidithru.service. Each
+    amidithru start now starts touchosc2midi again. postinst moves an
+    existing multi-user.target link; a disabled unit stays disabled.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 04:15:01 +0000
+
 touchosc2midi (1.0-4) trixie; urgency=medium
 
   * Fix KeyError crash when no default route: patch advertise.py to use

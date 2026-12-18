@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    # Older images linked this unit into multi-user.target, so nothing
+    # started it again after a failed jack start. Move the link. No
+    # link means the user disabled it: keep it disabled.
+    old=/etc/systemd/system/multi-user.target.wants/mod-amidithru.service
+    if [ -L "$old" ]; then
+        rm -f "$old"
+        mkdir -p /etc/systemd/system/jack.service.wants
+        ln -sf /usr/lib/systemd/system/mod-amidithru.service /etc/systemd/system/jack.service.wants/mod-amidithru.service
+    fi
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi
+
+#DEBHELPER#

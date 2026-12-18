@@ -6,5 +6,11 @@ override_dh_auto_install:
 	install -d $(CURDIR)/debian/mod-ttymidi/usr/bin
 	install -d $(CURDIR)/debian/mod-ttymidi/usr/lib/$(DEB_HOST_MULTIARCH)/jack
 	$(MAKE) PREFIX=/usr DESTDIR=$(CURDIR)/debian/mod-ttymidi install
+	install -Dm 644 debian/mod-ttymidi.ttymidi.service \
+		$(CURDIR)/debian/mod-ttymidi/usr/lib/systemd/system/ttymidi.service
 	install -Dm 644 debian/stop-timeout.conf \
 		$(CURDIR)/debian/mod-ttymidi/usr/lib/systemd/system/ttymidi.service.d/stop-timeout.conf
+
+override_dh_installsystemd:
+	# Enablement is handled by stage2/05-pistomp/01-run.sh ln -sf and the
+	# ttymidi-enable/-disable helpers; debian/postinst migrates old links.
