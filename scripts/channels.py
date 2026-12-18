@@ -680,14 +680,79 @@ def _upstream_compare(old: dict | None, new: dict | None) -> str | None:
     return f"[upstream](https://github.com/{gh}/compare/{a['sha'][:12]}...{b['sha'][:12]})"
 
 
+def upstream_drift(rev: str, token: str | None) -> list[dict]:
+    """Branch-tracked submodules whose branch has moved past the pin at rev.
+
+    A submodule follows a branch when its .gitmodules entry has `branch =`.
+    Its new commits reach no apt channel until the pin moves (the
+    update-submodules workflow, or scripts/update-submodules.sh), so they are
+    invisible to the channel sections. A lookup that fails is reported in
+    the row, not raised: one unreachable remote must not block the report.
+    """
+    out = []
+    for path, sub in sorted(gitmodules(rev).items()):
+        if not sub.get("branch"):
+            continue
+        row = {"path": path, "url": sub.get("url", ""), "branch": sub["branch"], "pin": object_id(rev, path),
+               "tip": None, "ahead": None, "commits": [], "error": None}
+        try:
+            row["tip"] = resolve_ref(row["url"], row["branch"])[0]
+        except (SystemExit, subprocess.CalledProcessError) as e:
+            row["error"] = f"could not resolve `{row['branch']}`: {e}"
+            out.append(row)
+            continue
+        if row["tip"] == row["pin"]:
+            continue
+        if gh := _github_repo(row["url"]):
+            try:
+                cmp = _get(f"https://api.github.com/repos/{gh}/compare/{row['pin']}...{row['tip']}", token)
+                row["ahead"] = cmp["ahead_by"]
+                row["commits"] = [(c["sha"], c["commit"]["message"].split("\n", 1)[0]) for c in reversed(cmp["commits"])]
+            except (OSError, KeyError, ValueError) as e:  # URLError/HTTPError/timeout, or a malformed reply
+                row["error"] = f"compare failed: {e}"
+        out.append(row)
+    return out
+
+
+# The rolling branch .github/workflows/update-submodules.yml pushes its PR from.
+UPDATER_BRANCH = "chore/update-submodules"
+
+
+def updater_pr(repo: str, paths: list[str], token: str | None) -> dict | None:
+    """The open update-submodules PR, with the pin it sets for each of paths.
+
+    None when there is no open PR, or when GitHub cannot be asked: the
+    report then lists every unpinned commit itself, which is the safe side.
+    """
+    owner = repo.split("/")[0]
+    try:
+        prs = _get(f"https://api.github.com/repos/{repo}/pulls?state=open&head={owner}:{UPDATER_BRANCH}", token)
+        if not prs:
+            return None
+        pr = prs[0]
+        pins = {}
+        for path in paths:
+            entry = _get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={pr['head']['sha']}", token)
+            if isinstance(entry, dict) and entry.get("type") == "submodule":
+                pins[path] = entry["sha"]
+        return {"number": pr["number"], "url": pr["html_url"], "pins": pins}
+    except (OSError, KeyError, ValueError) as e:
+        print(f"warning: could not read the {UPDATER_BRANCH} PR: {e}", file=sys.stderr)
+        return None
+
+
 def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha: str,
-           commits=package_commits, commit_of=tag_commit) -> str:
-    """The pinned "pending" issue: what each channel has that the next one does not.
+           drift: list[dict] = (), pr: dict | None = None, commits=package_commits, commit_of=tag_commit) -> str:
+    """The pinned "pending" issue: what each stage has that the next one does not.
 
     Section 1: testing pre-releases above stable. Section 2: unstable
     snapshots (main) above both. Each row links the superproject commits
     between the two (`commit_of` resolves a release tag) and, for git-backed
     packages, the upstream compare between the two pinned commits.
+    Section 3: tracked submodule branches ahead of their pin (`drift`, from
+    upstream_drift), which no channel carries yet. A row the open updater
+    PR (`pr`, from updater_pr) already pins at the tip links that PR instead
+    of repeating its commits.
     """
     names = {t.split("/")[1] for t in rels.by_tag}
     names |= {a["name"][: -len(".inputs.json")] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
@@ -778,6 +843,48 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
         "",
     ]
     lines += section(unstable_rows, "Unstable", "Released", unstable_row)
+    lines += [
+        "## Upstream → pinned",
+        "",
+        "Submodules that follow a branch (`branch =` in `.gitmodules`) whose branch has moved past the pin on `main`. "
+        "No channel carries these commits until the pin moves: `./scripts/update-submodules.sh <path>`, "
+        "or the daily `update-submodules` workflow's PR.",
+        "",
+    ]
+    if pr:
+        lines += [f"Open update PR: [#{pr['number']}]({pr['url']}).", ""]
+    if not drift:
+        lines += ["Nothing pending.", ""]
+    else:
+        lines += ["| Package | Submodule | Branch | Pinned | Tip | Changes |", "| :--- | :--- | :--- | :--- | :--- | :--- |"]
+        details = []
+        for d in drift:
+            pkg = d["path"].split("/")[1] if d["path"].startswith("debpkgs/") else d["path"]
+            gh = _github_repo(d["url"])
+            parts = []
+            if gh and d["tip"]:
+                parts.append(f"[upstream](https://github.com/{gh}/compare/{d['pin'][:12]}...{d['tip'][:12]})")
+            if d["ahead"] is not None:
+                parts.append(f"{d['ahead']} commit{'s' * (d['ahead'] != 1)}")
+            if d["error"]:
+                parts.append(d["error"])
+            pr_pin = (pr or {}).get("pins", {}).get(d["path"])
+            in_pr = bool(pr_pin) and pr_pin == d["tip"]
+            if in_pr:
+                parts.append(f"pinned at the tip in [#{pr['number']}]({pr['url']})")
+            elif pr_pin and pr_pin != d["pin"]:
+                parts.append(f"[#{pr['number']}]({pr['url']}) pins `{pr_pin[:12]}`, behind the tip")
+            tip = f"`{d['tip'][:12]}`" if d["tip"] else "—"
+            lines.append(f"| `{pkg}` | `{d['path']}` | `{d['branch']}` | `{d['pin'][:12]}` | {tip} | {' · '.join(parts)} |")
+            if d["commits"] and gh and not in_pr:
+                n = len(d["commits"])
+                details.append(f"<details><summary><code>{pkg}</code>: {n} commit{'s' * (n != 1)} not pinned</summary>\n")
+                for sha, subject in d["commits"][:REPORT_MAX_COMMITS]:
+                    details.append(f"- [`{sha[:8]}`](https://github.com/{gh}/commit/{sha}) {subject}")
+                if n > REPORT_MAX_COMMITS:
+                    details.append(f"- … {n - REPORT_MAX_COMMITS} more in the compare")
+                details += ["", "</details>", ""]
+        lines += [""] + details
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -848,7 +955,10 @@ def main(argv: list[str]) -> int:
     elif args.cmd == "select":
         json.dump(select(rels, token), sys.stdout, indent=2)
     elif args.cmd == "report":
-        sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip()))
+        drift = upstream_drift(args.rev, token)
+        pr = updater_pr(args.repo, [d["path"] for d in drift], token) if drift else None
+        sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip(),
+                                drift=drift, pr=pr))
         return 0
     elif args.cmd == "adopt":
         for tag, path in adopt(compute_inputs(args.rev), rels, args.pkgs, args.out):

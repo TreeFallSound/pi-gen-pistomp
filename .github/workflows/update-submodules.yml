@@ -42,6 +42,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --cached --name-only | tr '\n' ' ')"
+          # scripts/channels.py (UPDATER_BRANCH) finds the PR by this branch.
           branch="chore/update-submodules"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

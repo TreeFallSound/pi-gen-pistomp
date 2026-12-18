@@ -109,7 +109,10 @@ run rewrites, lists what is waiting:
 
 - each `~` version still above stable, with its age;
 - each `trixie-unstable` snapshot above every release of its package, i.e.
-  what `main` has that no release carries.
+  what `main` has that no release carries;
+- each submodule that follows a branch (`branch =` in `.gitmodules`) whose
+  branch has moved past its pin: commits no channel carries until the pin
+  moves.
 
 Each row links a pi-gen-pistomp compare between the two builds, an upstream
 compare when the pinned source commit moved, and the commits that touched
