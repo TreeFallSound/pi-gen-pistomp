@@ -382,7 +382,7 @@ Three apt suites on the same gh-pages site. Each is a superset of the one before
 
 **Provenance.** Every `.deb` carries `Pistomp-Inputs`, `Pistomp-Source-Commit` and (for git-backed packages) `Pistomp-Upstream-Commit` control fields — `apt show <pkg>` on a device says what it was built from — and its release carries the full input record as `<pkg>.inputs.json`. GitHub rewrites characters such as `~` in asset filenames (`1.9.22-9~pre1` is uploaded as `1.9.22-9.pre1`), so nothing reads a version from one.
 
-**Stale pre-releases.** A `~` version that stable has passed (or a snapshot that a release has passed) is pruned at publish; no device would ever install it. One still above stable is listed, with its age, in the pinned **"Pre-releases awaiting promotion"** issue, which `packages.yml` rewrites after every run.
+**Stale pre-releases.** A `~` version that stable has passed (or a snapshot that a release has passed) is pruned at publish; no device would ever install it. One still above stable is listed, with its age, in the pinned **"Pending promotion"** issue, which `packages.yml` rewrites after every run. The same issue lists each `trixie-unstable` snapshot that no release carries yet, with links to the commits each is missing (pi-gen-pistomp compare, upstream compare, and the commits that touched the package).
 
 **A stable image skips a package it has no release for.** `scripts/check-packages.sh` reads all three suites. A package that is not in `overrides/` or the image's suites, but is in `trixie-testing` or `trixie-unstable`, goes to `deploy/testing-only-packages.txt`. `build-docker.sh` sends that list to the container as `SKIP_PACKAGES`, and `stage2/05-pistomp/02-run.sh` drops those names from `PISTOMP_PACKAGES`, because one unavailable package fails the whole `apt-get install`. A package in **no** suite is still an error — that is the rpi-preseed landmine. Do not change that error into a skip. The script also lists, for information only, packages where `main` is ahead of what the image installs.
 
@@ -397,7 +397,7 @@ plan       channels.py plan: per package → release | snapshot | skip
 build-0/1  build-package.yml per package, in build-dependency layers
 release    publish-builds.sh: debpkg/<pkg>/<ver> Releases; snapshots → the rolling `unstable` Release
 publish    publish-apt-repo.yml: rebuild all three suites → one force-pushed gh-pages commit
-promotion  rewrite the pinned "awaiting promotion" issue
+promotion  rewrite the pinned "Pending promotion" issue
 ```
 
 | File | What it does |

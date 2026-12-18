@@ -14,7 +14,7 @@ push to main / nightly
   → release   debpkg/<pkg>/<ver> Releases (trixie / trixie-testing)
               rolling `unstable` Release (trixie-unstable)
   → publish   publish-apt-repo.yml: rebuild 3 suites, force-push gh-pages
-  → promotion pinned "Pre-releases awaiting promotion" issue
+  → promotion pinned "Pending promotion" issue
 
 device /etc/apt/sources.list.d/pistomp*.list  →  apt update  →  apt upgrade
 ```
@@ -104,9 +104,17 @@ the release name, the `.deb` and the apt repo keep the real version.
 
 A `~` version that stable has already passed, or a snapshot that a release has
 passed, is **pruned** when the repo is published: no device would install it.
-A `~` version still above stable is listed with its age in the pinned GitHub
-issue **"Pre-releases awaiting promotion"**, which every `packages.yml` run
-rewrites. Promote it or supersede it; nothing does that automatically.
+The pinned GitHub issue **"Pending promotion"**, which every `packages.yml`
+run rewrites, lists what is waiting:
+
+- each `~` version still above stable, with its age;
+- each `trixie-unstable` snapshot above every release of its package, i.e.
+  what `main` has that no release carries.
+
+Each row links a pi-gen-pistomp compare between the two builds, an upstream
+compare when the pinned source commit moved, and the commits that touched
+`debpkgs/<pkg>` or the package's `config.sh` variables. Promote or supersede;
+nothing does that automatically.
 
 ### Opting a device into testing or unstable
 
