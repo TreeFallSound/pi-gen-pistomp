@@ -198,12 +198,12 @@ else
             | while read -r pkg; do
                 # Only directories and gitlinks are packages; skip files such
                 # as debpkgs/README.md that live directly under debpkgs/.
-                if [ "$(git cat-file -t "HEAD:debpkgs/${pkg}" 2>/dev/null)" = "tree" ] \
-                   || [ "$(git cat-file -t "HEAD:debpkgs/${pkg}" 2>/dev/null)" = "commit" ] \
-                   || [ "$(git cat-file -t "${BASE_REF_FOR_DIFF}:debpkgs/${pkg}" 2>/dev/null)" = "tree" ] \
-                   || [ "$(git cat-file -t "${BASE_REF_FOR_DIFF}:debpkgs/${pkg}" 2>/dev/null)" = "commit" ]; then
-                    printf '%s\n' "${pkg}"
-                fi
+                # Read the entry type from the tree, not with cat-file: a
+                # gitlink's commit lives in the submodule's object store, so
+                # `git cat-file -t HEAD:debpkgs/<pkg>` fails on it.
+                case "$(git ls-tree HEAD "debpkgs/${pkg}" 2>/dev/null | awk '{print $2}') $(git ls-tree "${BASE_REF_FOR_DIFF}" "debpkgs/${pkg}" 2>/dev/null | awk '{print $2}')" in
+                    *tree*|*commit*) printf '%s\n' "${pkg}" ;;
+                esac
             done
     )"
     if [ -z "${changed_pkg_dirs}" ]; then
