@@ -622,29 +622,163 @@ class _Key:
 # --- report -----------------------------------------------------------------
 
 
-def report(rels: Releases, now: datetime) -> str:
-    rows = []
-    for name in sorted({t.split("/")[1] for t in rels.by_tag}):
+REPORT_MAX_COMMITS = 20
+
+
+def _published(release: dict) -> datetime:
+    return datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
+
+
+def tag_commit(tag: str) -> str | None:
+    """The commit a release's tag points at, from the local clone.
+
+    Release `target_commitish` is no use here: older releases recorded a
+    branch name (`main`, `pistomp-v3`), not a commit.
+    """
+    try:
+        return git("rev-parse", "--verify", "-q", f"refs/tags/{tag}^{{commit}}").strip() or None
+    except subprocess.CalledProcessError:
+        return None
+
+
+def package_commits(pkg: str, base: str | None, head: str, config_vars: set[str], since: datetime | None) -> list[tuple[str, str]]:
+    """Commits on main since the base release that changed what `pkg` is built from.
+
+    That is its debpkgs/<pkg> tree (a submodule pin move counts) and the
+    config.sh lines for the variables its files mention. Changes to
+    scripts/build-common.sh touch every package and are left out.
+
+    First-parent history, so a merged PR is one line. `since` (the base
+    release's publish time) drops what landed on main before the release:
+    old releases were tagged on the pistomp-v3 branch, so base..head alone
+    also lists main's own copies of work that release already carried.
+    """
+    rng = [f"{base}..{head}" if base else head, "--first-parent"]
+    if since:
+        rng.append(f"--since={since.isoformat()}")
+    shas = set(git("log", "--format=%H", *rng, "--", f"debpkgs/{pkg}").split())
+    if config_vars:
+        pattern = r"^(" + "|".join(sorted(config_vars)) + r")="
+        shas |= set(git("log", "--format=%H", "-E", "-G", pattern, *rng, "--", "config.sh").split())
+    if not shas:
+        return []
+    out = git("log", "--no-walk=sorted", "--format=%H %s", *shas)
+    return [tuple(line.split(" ", 1)) for line in out.splitlines() if line]  # type: ignore[misc]
+
+
+def _github_repo(url: str | None) -> str | None:
+    m = re.match(r"^(?:https://github\.com/|git@github\.com:)([^/]+/[^/]+?)(?:\.git)?/?$", url or "")
+    return m.group(1) if m else None
+
+
+def _upstream_compare(old: dict | None, new: dict | None) -> str | None:
+    a = ((old or {}).get("inputs") or {}).get("upstream") or {}
+    b = ((new or {}).get("inputs") or {}).get("upstream") or {}
+    gh = _github_repo(b.get("repo"))
+    if not gh or a.get("repo") != b.get("repo") or not a.get("sha") or not b.get("sha") or a["sha"] == b["sha"]:
+        return None
+    return f"[upstream](https://github.com/{gh}/compare/{a['sha'][:12]}...{b['sha'][:12]})"
+
+
+def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha: str,
+           commits=package_commits, commit_of=tag_commit) -> str:
+    """The pinned "pending" issue: what each channel has that the next one does not.
+
+    Section 1: testing pre-releases above stable. Section 2: unstable
+    snapshots (main) above both. Each row links the superproject commits
+    between the two (`commit_of` resolves a release tag) and, for git-backed
+    packages, the upstream compare between the two pinned commits.
+    """
+    names = {t.split("/")[1] for t in rels.by_tag}
+    names |= {a["name"][: -len(".inputs.json")] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
+    testing_rows, unstable_rows = [], []
+    for name in sorted(names):
         stable = max(rels.versions(name, False), key=lambda vr: _Key(vr[0]), default=None)
         testing = max(rels.versions(name, True), key=lambda vr: _Key(vr[0]), default=None)
-        if not testing or (stable and vercmp(testing[0], stable[0]) <= 0):
-            continue
-        published = datetime.fromisoformat(testing[1]["published_at"].replace("Z", "+00:00"))
-        rows.append((published, name, testing[0], stable[0] if stable else "—", (now - published).days))
+        if testing and stable and vercmp(testing[0], stable[0]) <= 0:
+            testing = None
+        if testing:
+            testing_rows.append((name, testing, stable))
+        snap = fetch_inputs(rels.unstable, name, token)
+        base = testing or stable
+        if snap and (not base or vercmp(snap["version"], base[0]) > 0):
+            unstable_rows.append((name, snap, base))
+
+    def section(rows, head_label, base_label, render):
+        if not rows:
+            return ["Nothing pending.", ""]
+        table = [f"| Package | {head_label} | {base_label} | Age | Changes |", "| :--- | :--- | :--- | ---: | :--- |"]
+        details = []
+        for row in rows:
+            cells, detail = render(*row)
+            table.append("| " + " | ".join(cells) + " |")
+            details += detail
+        return table + [""] + details
+
+    def links(name, base, head_sha, head_label, old_inputs, new_inputs):
+        base_sha = commit_of(tag_for(name, base[0])) if base else None
+        config_vars = set(((old_inputs or {}).get("inputs") or {}).get("config") or {})
+        config_vars |= set(((new_inputs or {}).get("inputs") or {}).get("config") or {})
+        since = _published(base[1]) if base else None
+        found = commits(name, base_sha, head_sha, config_vars, since) if head_sha and (base_sha or not base) else None
+        parts = []
+        if base_sha and head_sha:
+            parts.append(f"[diff](https://github.com/{repo}/compare/{base_sha[:12]}...{head_label})")
+        if up := _upstream_compare(old_inputs, new_inputs):
+            parts.append(up)
+        detail = []
+        if found is None:
+            parts.append("commits unknown")
+        else:
+            parts.append(f"{len(found)} commit{'s' * (len(found) != 1)}")
+            if found:
+                detail.append(f"<details><summary><code>{name}</code>: {len(found)} commit{'s' * (len(found) != 1)}</summary>\n")
+                for sha, subject in found[:REPORT_MAX_COMMITS]:
+                    detail.append(f"- [`{sha[:8]}`](https://github.com/{repo}/commit/{sha}) {subject}")
+                if len(found) > REPORT_MAX_COMMITS:
+                    detail.append(f"- … {len(found) - REPORT_MAX_COMMITS} more in the diff")
+                detail += ["", "</details>", ""]
+        return " · ".join(parts), detail
+
+    def testing_row(name, testing, stable):
+        tag = tag_for(name, testing[0])
+        head_sha = commit_of(tag)
+        old = fetch_inputs(stable[1], name, token) if stable else None
+        new = fetch_inputs(testing[1], name, token)
+        changes, detail = links(name, stable, head_sha, head_sha[:12] if head_sha else "", old, new)
+        days = (now - _published(testing[1])).days
+        return [f"`{name}`", f"`{testing[0]}`", f"`{stable[0]}`" if stable else "—", f"{days} d", changes], detail
+
+    def unstable_row(name, snap, base):
+        old = fetch_inputs(base[1], name, token) if base else None
+        changes, detail = links(name, base, main_sha, "main", old, snap)
+        asset_ = asset(rels.unstable, f"{name}.inputs.json")
+        days = (now - datetime.fromisoformat(asset_["updated_at"].replace("Z", "+00:00"))).days if asset_ and asset_.get("updated_at") else None
+        return [f"`{name}`", f"`{snap['version']}`", f"`{base[0]}`" if base else "—", f"{days} d" if days is not None else "—", changes], detail
+
     lines = [
-        "Pre-release packages on `trixie-testing` that have not been promoted to `trixie`.",
-        "Promote with `./scripts/bump-version.sh <pkg> \"...\"`, or supersede with a new `--pre` bump.",
+        "What each apt channel carries that the next one up does not. "
+        "**diff** compares pi-gen-pistomp between the two builds; **upstream** compares the pinned source commits. "
+        "The commit lists cover `debpkgs/<pkg>` and the package's `config.sh` variables.",
         "",
         "_Maintained by `packages.yml`; edits are overwritten._",
         "",
+        "## Testing → stable",
+        "",
+        "Pre-releases on `trixie-testing` not yet in `trixie`. "
+        "Promote with `./scripts/bump-version.sh <pkg> \"...\"`, or supersede with a new `--pre` bump.",
+        "",
     ]
-    if not rows:
-        lines.append("Nothing awaiting promotion.")
-    else:
-        lines += ["| Package | Testing | Stable | Age |", "| :--- | :--- | :--- | ---: |"]
-        for _, name, t, s, days in sorted(rows):
-            lines.append(f"| `{name}` | `{t}` | `{s}` | {days} d |")
-    return "\n".join(lines) + "\n"
+    lines += section(testing_rows, "Testing", "Stable", testing_row)
+    lines += [
+        "## main → released",
+        "",
+        "Snapshots of `main` on `trixie-unstable` that no release carries yet. "
+        "Release with `./scripts/bump-version.sh [--pre] <pkg> \"...\"`.",
+        "",
+    ]
+    lines += section(unstable_rows, "Unstable", "Released", unstable_row)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 # --- adopt ------------------------------------------------------------------
@@ -714,7 +848,7 @@ def main(argv: list[str]) -> int:
     elif args.cmd == "select":
         json.dump(select(rels, token), sys.stdout, indent=2)
     elif args.cmd == "report":
-        sys.stdout.write(report(rels, datetime.now(timezone.utc)))
+        sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip()))
         return 0
     elif args.cmd == "adopt":
         for tag, path in adopt(compute_inputs(args.rev), rels, args.pkgs, args.out):

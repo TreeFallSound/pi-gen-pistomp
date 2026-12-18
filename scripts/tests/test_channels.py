@@ -166,15 +166,44 @@ class PlanSelectTest(unittest.TestCase):
         self.assertEqual(len(out["pruned"]), 2)
 
     def test_report(self):
-        rels = self.releases([
-            rel("debpkg/j/1.9.22-8"),
-            rel("debpkg/j/1.9.22-9_pre1", True, published="2026-12-01T00:00:00Z"),
-            rel("debpkg/p/3.4.0-0"),
-            rel("debpkg/p/3.2.1-0_pre10", True),
-        ])
-        body = channels.report(rels, datetime(2026, 12, 15, tzinfo=timezone.utc))
-        self.assertIn("| `j` | `1.9.22-9~pre1` | `1.9.22-8` | 14 d |", body)
-        self.assertNotIn("`p`", body)
+        rels = self.releases(
+            [
+                rel("debpkg/j/1.9.22-8"),
+                rel("debpkg/j/1.9.22-9_pre1", True, published="2026-12-01T00:00:00Z"),
+                rel("debpkg/p/3.4.0-0"),
+                rel("debpkg/p/3.2.1-0_pre10", True),
+                rel("debpkg/r/0.1.0-40"),
+            ],
+            ["j.inputs.json", "p.inputs.json", "r.inputs.json"],
+        )
+        up = lambda sha: {"inputs": {"upstream": {"repo": "https://github.com/o/r.git", "sha": sha}, "config": {"R_REF": "main"}}}
+        self.inputs = {
+            "unstable": {
+                "j": {"version": "1.9.22-8+snap1"},           # below testing -> not pending
+                "p": {"version": "3.4.0-0+snap1"},            # above stable -> pending
+                "r": {"version": "0.1.0-40+snap1", **up("b" * 40)},
+            },
+            "debpkg/r/0.1.0-40": {"r": up("a" * 40)},
+        }
+        tags = {"debpkg/j/1.9.22-8": "1" * 40, "debpkg/j/1.9.22-9_pre1": "2" * 40, "debpkg/r/0.1.0-40": "3" * 40}
+        seen = {}
+
+        def commits(pkg, base, head, config_vars, since):
+            seen[pkg] = (base, head, config_vars, since)
+            return [("c" * 40, "r: fix the thing")] if pkg == "r" else []
+
+        body = channels.report(rels, datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
+                               commits=commits, commit_of=tags.get)
+        testing, unstable = body.split("## main → released")
+        self.assertIn("| `j` | `1.9.22-9~pre1` | `1.9.22-8` | 14 d | [diff](https://github.com/o/sp/compare/111111111111...222222222222) · 0 commits |", testing)
+        self.assertNotIn("`p`", testing)
+        self.assertNotIn("`j`", unstable)
+        # p's stable tag is not in the clone: no diff link, and no guessed commit list.
+        self.assertIn("| `p` | `3.4.0-0+snap1` | `3.4.0-0` | — | commits unknown |", unstable)
+        self.assertIn("[diff](https://github.com/o/sp/compare/333333333333...main)", unstable)
+        self.assertIn("[upstream](https://github.com/o/r/compare/aaaaaaaaaaaa...bbbbbbbbbbbb)", unstable)
+        self.assertIn("- [`cccccccc`](https://github.com/o/sp/commit/" + "c" * 40 + ") r: fix the thing", unstable)
+        self.assertEqual(seen["r"], ("3" * 40, "f" * 40, {"R_REF"}, datetime(2026, 12, 1, tzinfo=timezone.utc)))
 
 
 class SubmoduleInputsTest(unittest.TestCase):

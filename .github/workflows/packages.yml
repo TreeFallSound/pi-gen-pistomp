@@ -9,7 +9,8 @@
 #   build-0/1 one build-package.yml job per package, in build-dependency layers
 #   release   publish-builds.sh: GitHub Releases, and the rolling `unstable` release
 #   publish   publish-apt-repo.yml rebuilds the three suites on gh-pages
-#   promotion keeps the pinned "awaiting promotion" issue current
+#   promotion keeps the pinned "Pending promotion" issue current: testing
+#             pre-releases above stable, and main snapshots above both
 #
 # Pull requests run plan and build only, so a PR shows what its merge would build.
 # The nightly run picks up upstream branches that moved (pi-stomp, mod-ui, ...).
@@ -148,13 +149,18 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v4
-      - name: Update the awaiting-promotion issue
+        with:
+          # The report lists the commits between release tags and main.
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Update the pending-promotion issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/channels.py report > body.md
+          # The label finds the existing issue; it predates the unstable section.
           label=awaiting-promotion
-          title="Pre-releases awaiting promotion"
+          title="Pending promotion: testing → stable, main → released"
           gh label create "${label}" --color FBCA04 \
             --description "Maintained by packages.yml" 2>/dev/null || true
           number="$(gh issue list --label "${label}" --state open --json number --jq '.[0].number // empty')"
@@ -162,5 +168,5 @@ jobs:
             url="$(gh issue create --title "${title}" --label "${label}" --body-file body.md)"
             gh issue pin "${url}" || echo "::warning::could not pin ${url}; pin it by hand"
           else
-            gh issue edit "${number}" --body-file body.md
+            gh issue edit "${number}" --title "${title}" --body-file body.md
           fi
