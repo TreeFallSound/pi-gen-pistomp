@@ -67,12 +67,12 @@ life. See open question Q4.
 ## 4. Screen design
 
 Layout (320x240, y in pixels). The screen is two groups, each separated by a gap
-wider than the gaps inside it: the strip and the words. The clock sits apart, in
-the corner.
+wider than the gaps inside it: the strip and the words. The clock and the release
+sit apart, in the two top corners.
 
 | Group | Element | y |
 |---|---|---|
-| strip | logo (cut from `splash-start.png`) | 27-68 |
+| strip | logo (cut from `splash-start.png`), 4 px below 1.0 to clear the release corner | 31-72 |
 | | stage icons (40 px); first boot 107-146 | 104-143 |
 | | activity bar under the active icon | 148-150 |
 | | the running stage's seconds, 12x6 | 154-165 |
@@ -81,6 +81,8 @@ the corner.
 | | hint, Terminus 16x8 | 4 px under the advanced line |
 | corner | boot clock, Terminus 12x6, 6 px from the top and right edges | 6-17 |
 | | same clock on the final screens, stopped | 6-17 |
+| corner | pi-stomp version, Terminus 12x6, clock grey, 6 px from the top and left edges | 6-17 |
+| | `TESTING` or `UNSTABLE`, same type, in the channel colour (testing and unstable only) | 19-30 |
 
 The logo and the strip sit where the 1.0 artwork drew them: same icon size, same
 row, the same gaps between icons. A boot with nothing to report then looks like the
@@ -99,6 +101,20 @@ A wrapped label breaks on the space that makes the two lines closest in length; 
 never left with one word on the second line, and anything past the second line ends in
 an ellipsis rather than being dropped.
 
+**The release corner says what the pedal runs** (issue #75). The top-left corner
+mirrors the clock: the installed `pi-stomp` version, and on a device that follows a
+pre-release apt channel, the channel under it in its colour: violet `TESTING`, pink
+`UNSTABLE`. Amber is not used: it already means slow or warning. A snapshot version
+(`3.4.2-0~pre1+snap202612141532`) is shown as its build date, `2026-12-14`; the full
+string does not fit and the date is what tells one snapshot from the next. A stable
+device shows only the version. The corner is on every screen, so a photograph of a
+failed boot says what it ran. `src/release.c` reads it once per process, with no
+`dpkg-query` fork in early boot: the channel is the presence of
+`/etc/apt/sources.list.d/pistomp-unstable.list` (checked first) or
+`pistomp-testing.list`, which is how a device opts in and out; the version is the
+`Version:` of the installed `pi-stomp` stanza in `/var/lib/dpkg/status`. With neither
+there, the corner is empty.
+
 **The boot clock stops when the story ends.** The clock counts from power-on, in
 `29s`, `4m12s`, `1h22m`, `2d5h22m` form, and on a final screen it is frozen at the moment that screen was posted: `screen shutdown`
 during a shutdown, `screen fatal` on a failed boot. A photograph of the panel then
@@ -106,7 +122,7 @@ still says how long the boot took — the number a support call actually wants, 
 one that is gone the moment the clock keeps ticking. Only a new `stage` event restarts
 it, because that is a new attempt at the boot.
 
-The fatal screen centres one block in 69-239, raised 8 px: an icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
+The fatal screen centres one block in 73-239, raised 8 px: an icon, the label, the message, then "Reflash the SD card" and `Log: journalctl -b`. A
 long message drops the reflash advice first and the log line second, so nothing is
 clipped at the panel edge.
 
@@ -166,7 +182,9 @@ All in `docs/boot-splash-previews/`, rendered by `src/preview.c` from the same
 `boot-12-app-handoff`, `boot-13-webui-failed`, `firstboot-01-fs`,
 `firstboot-02-imager-failed`, `firstboot-03-setup`, `firstboot-04-wifi`,
 `firstboot-05-finish`, `firstboot-06-reboot`, `screen-shutdown`, `screen-reboot`, `screen-poweroff`,
-`screen-fatal`.
+`screen-fatal`, `corner-testing`, `corner-unstable`. All but the last two show a stable
+device's corner (`3.4.1-0`). `preview.c` takes an optional fourth argument, a root
+directory holding `var/lib/dpkg/status` and `etc/apt/sources.list.d/`, for the corner.
 
 ## 5. How the tool is driven
 
@@ -333,9 +351,12 @@ Rules for 2.0:
   daemon start, wait, fallback, `exited` with failure and with success (ignored),
   restart, legacy `splash-pedalboard` handoff, SIGTERM, final screen after the daemon
   left **[pedal, no panel]**.
+- `src/release.c/.h`: the version and apt channel for the top-left corner, read from
+  `/var/lib/dpkg/status` and `/etc/apt/sources.list.d/`; a root prefix lets the
+  preview and tests use a fixture tree. **[host]**
 - `src/preview.c`: renders an events file to a PPM on the host.
 - `build.sh`: generates the three font headers and `icons.h`, links `story.c`,
-  `render.c`, `-lm`. The .deb build itself was **not** run.
+  `render.c`, `release.c`, `-lm`. The .deb build itself was **not** run.
 
 Not tested: painting on the real panel (2.0 code path), v2 (Pi 3/4) orientation and
 timing, the daemon under systemd, the proposed unit changes, the Pi 3A+ budget, the CI

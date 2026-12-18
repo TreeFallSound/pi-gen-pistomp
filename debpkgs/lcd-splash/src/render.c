@@ -1,9 +1,10 @@
 /*
  * render — layout and drawing for every lcd-splash screen. No I/O.
  *
- * Layout (y): the logo and icon strip where lcd-splash 1.0 drew them, the
- * activity bar and times under the strip, the words centred in the space left
- * below, and the boot clock in the top-right corner.
+ * Layout (y): the logo and icon strip where lcd-splash 1.0 drew them (the logo
+ * 4 px lower, to clear the release corner), the activity bar and times under the
+ * strip, the words centred in the space left below, the boot clock in the
+ * top-right corner and the version and apt channel in the top-left one.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -29,6 +30,10 @@ static const struct rgb C_OK     = {  40, 200,  70 };
 static const struct rgb C_WARN   = { 255, 176,   0 };
 static const struct rgb C_FAIL   = { 235,  35,  35 };
 static const struct rgb C_BLACK  = {   0,   0,   0 };
+
+/* Apt channels. Not amber: amber already means slow or warning. */
+static const struct rgb C_TESTING  = { 160, 110, 255 };  /* violet: no stage uses it */
+static const struct rgb C_UNSTABLE = { 200,  30, 115 };
 
 /* Active accents follow the designer's icon colours. */
 static const struct rgb accent[ST_COUNT] = {
@@ -201,7 +206,7 @@ static int text_wrap(uint16_t *fb, const struct font *f, int y, const char *s, s
 
 /* ── pieces ───────────────────────────────────────────────── */
 
-#define LOGO_Y      27      /* logo 27..68 */
+#define LOGO_Y      31      /* logo 31..72 */
 #define ICON        40
 #define BAR_DY      44      /* activity bar, 3 px under its icon */
 #define TIMES_DY    50      /* the active stage's seconds, 12 px */
@@ -213,7 +218,7 @@ static int text_wrap(uint16_t *fb, const struct font *f, int y, const char *s, s
 
 #define CLOCK_M     6       /* the clock's margin from the top and right edges */
 
-#define FINAL_TOP   69      /* final screens centre one block in 69..239 */
+#define FINAL_TOP   73      /* final screens centre one block in 73..239 */
 #define FINAL_BOTTOM LCD_H
 #define FINAL_GAP   6
 #define FATAL_RAISE 8       /* the fatal block sits this far above true centre */
@@ -421,6 +426,28 @@ static void boot_clock(uint16_t *fb, int64_t clock)
     text(fb, &F_SMALL, LCD_W - CLOCK_M - text_w(&F_SMALL, t), CLOCK_M, t, C_CLOCK);
 }
 
+/* The release corner mirrors the clock: same type, same margin, top-left. The
+ * version (a snapshot's date) in the clock's grey; under it, on a testing or
+ * unstable device, the channel in its colour. A stable device shows only the
+ * version. The corner is drawn on every screen, so a photograph of a failed
+ * boot says what it ran. */
+static void release_corner(uint16_t *fb, const struct release *rel)
+{
+    if (!rel)
+        return;
+    char v[40];
+    int y = CLOCK_M;
+    if (rel->version[0]) {
+        snprintf(v, sizeof(v), "%.36s", rel->version);  /* stops short of the clock */
+        text(fb, &F_SMALL, CLOCK_M, y, v, C_CLOCK);
+        y += F_SMALL.h + 1;
+    }
+    if (rel->channel == CH_TESTING)
+        text(fb, &F_SMALL, CLOCK_M, y, "TESTING", C_TESTING);
+    else if (rel->channel == CH_UNSTABLE)
+        text(fb, &F_SMALL, CLOCK_M, y, "UNSTABLE", C_UNSTABLE);
+}
+
 static const struct art big_check = { icon_big_check, ICON_BIG_CHECK_SIZE, ICON_BIG_CHECK_SIZE, 0, 0 };
 static const struct art big_warning = { icon_big_warning, ICON_BIG_WARNING_SIZE, ICON_BIG_WARNING_SIZE, 0, 0 };
 
@@ -499,10 +526,12 @@ static void fatal_screen(uint16_t *fb, const struct story *s)
     if (log) text_c(fb, &F_MID, y + 4, "Log: journalctl -b", C_TEXT2);
 }
 
-void render_story(uint16_t *fb, const struct story *s, int64_t now, int animate)
+void render_story(uint16_t *fb, const struct story *s, const struct release *rel,
+                  int64_t now, int animate)
 {
     memset(fb, 0, LCD_PIXELS * sizeof(uint16_t));
     logo(fb);
+    release_corner(fb, rel);
     /* Once the story ends its clock stops, so a photograph of the screen still
      * says how long the boot took. */
     int64_t clock = s->final != FIN_NONE ? s->t_final : now;

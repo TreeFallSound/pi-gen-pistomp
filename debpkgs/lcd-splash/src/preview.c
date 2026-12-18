@@ -4,7 +4,9 @@
  * Same story and render code as the device; only the output differs. The
  * framebuffer is RGB565, so the preview shows the panel's colour depth.
  *
- * usage: lcd-splash-preview <events-file> <now-seconds> <out.ppm>
+ * usage: lcd-splash-preview <events-file> <now-seconds> <out.ppm> [root]
+ *        root: a tree with var/lib/dpkg/status and etc/apt/sources.list.d/, for
+ *        the version and channel corner; without it the corner is empty.
  *        lcd-splash-preview --legacy <image-name> [message]   (print mapped events)
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,8 +29,8 @@ int main(int argc, char *argv[])
                    ev[i].text ? " " : "", ev[i].text ? ev[i].text : "");
         return 0;
     }
-    if (argc != 4) {
-        fprintf(stderr, "usage: lcd-splash-preview <events> <now-seconds> <out.ppm>\n");
+    if (argc != 4 && argc != 5) {
+        fprintf(stderr, "usage: lcd-splash-preview <events> <now-seconds> <out.ppm> [root]\n");
         return 1;
     }
     FILE *f = fopen(argv[1], "rb");
@@ -41,8 +43,12 @@ int main(int argc, char *argv[])
     story_init(&s);
     story_apply_buf(&s, buf, len);
 
+    struct release rel;
+    if (argc == 5)
+        release_read(&rel, argv[4]);
+
     static uint16_t fb[LCD_PIXELS];
-    render_story(fb, &s, (int64_t)(atof(argv[2]) * 1000.0), 1);
+    render_story(fb, &s, argc == 5 ? &rel : NULL, (int64_t)(atof(argv[2]) * 1000.0), 1);
 
     FILE *o = fopen(argv[3], "wb");
     if (!o) { perror(argv[3]); return 1; }
