@@ -87,7 +87,6 @@ ln -sf /usr/lib/systemd/system/mod-amidithru.service /etc/systemd/system/jack.se
 # touchosc2midi venv to bridge TouchOSC app input to JACK MIDI.
 ln -sf /usr/lib/systemd/system/mod-touchosc2midi.service /etc/systemd/system/mod-amidithru.service.wants
 ln -sf /usr/lib/systemd/system/ttymidi.service /etc/systemd/system/mod-host.service.wants
-ln -sf /usr/lib/systemd/system/wifi-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/wifi-mac-check.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/firstboot.service /etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/pistomp-audio-irq.service /etc/systemd/system/multi-user.target.wants

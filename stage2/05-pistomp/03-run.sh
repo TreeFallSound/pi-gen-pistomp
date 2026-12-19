@@ -38,15 +38,6 @@ install -d -m 700 "${ROOTFS_DIR}/etc/NetworkManager/system-connections"
 install -m 600 files/wired-eth0.nmconnection \
     "${ROOTFS_DIR}/etc/NetworkManager/system-connections/"
 
-# Hotspot scripts (ship from here so they're independent of pi-stomp repo state)
-install -d "${ROOTFS_DIR}/usr/lib/pistomp-wifi"
-install -m 755 files/enable_wifi_hotspot.sh \
-    "${ROOTFS_DIR}/usr/lib/pistomp-wifi/enable_wifi_hotspot.sh"
-install -m 755 files/disable_wifi_hotspot.sh \
-    "${ROOTFS_DIR}/usr/lib/pistomp-wifi/disable_wifi_hotspot.sh"
-install -m 755 files/wifi-check.sh \
-    "${ROOTFS_DIR}/usr/lib/pistomp-wifi/wifi-check.sh"
-
 # Multihome: source-based policy routing dispatcher + sysctl (eth0 variant)
 install -Dm 755 files/nm-dispatcher-multihome \
     "${ROOTFS_DIR}/etc/NetworkManager/dispatcher.d/90-multihome"
