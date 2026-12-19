@@ -1,3 +1,11 @@
+mod-ui (3.1-2) trixie; urgency=medium
+
+  * Enable MIDI Program Change navigation without an HMI: pi-Stomp's
+    profile defaults pedalboard and snapshot PCs to channels 15 and 16, and
+    a connected web session no longer disables pedalboard PC monitoring.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 19 Dec 2026 00:00:00 +0000
+
 mod-ui (3.1-1) trixie; urgency=medium
 
   * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
