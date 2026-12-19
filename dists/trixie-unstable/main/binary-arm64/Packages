@@ -1,0 +1,46 @@
+Package: pi-stomp
+Version: 3.4.2-0+snap202612182203
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 170476
+Depends: python3, lg-pistomp, mod-host-pistomp, mod-ui, mod-midi-merger, mod-ttymidi, amidithru, jack2-pistomp, hylia, sfizz-pistomp, lcd-splash (>= 1.0-23~pre5), jack-capture, pistomp-audio (>= 1.1.0-1), pistomp-bluetooth (>= 1.0.0-3)
+Priority: optional
+Section: sound
+Filename: pool/main/p/pi-stomp/pi-stomp_3.4.2-0+snap202612182203_arm64.deb
+Size: 34062828
+SHA256: fe742bd370d6e8c4013758d827e83b5fab08b273e855be79c7c5bfce20fc072a
+SHA1: 8341bf393807047c75547740b40fb88f9fd38797
+MD5sum: b22c3bc28b0152cbace86e904aa99a72
+Description: pi-Stomp application — guitar effects pedalboard software
+ The pi-Stomp application code, uv-managed venv, and systemd service.
+ Installs to /opt/pistomp/pi-stomp/ with a symlink at
+ /home/pistomp/pi-stomp for deploy.sh compatibility.
+ .
+ Ships .git-meta/ (origin URL, branch, built-sha) instead of a .git
+ directory. Run util/expand-git.sh on the device to seed a real git repo,
+ fetch full history and tags, and enable `git describe --dirty=*`.
+Pistomp-Inputs: f3d807b26d553d11
+Pistomp-Source-Commit: 1ee5a4070457f09889213126dc008572911b64bf
+Pistomp-Upstream-Commit: 2a8a4406cfab33ea1a38fb029bad993b3ecee683
+
+Package: pistomp-recovery
+Version: 0.1.0-41~pre2+snap202612182138
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 10160
+Depends: python3, jack2-pistomp, lg-pistomp, libasound2, libfreetype6, pistomp-audio (>= 1.1.0-1)
+Priority: optional
+Section: utils
+Filename: pool/main/p/pistomp-recovery/pistomp-recovery_0.1.0-41~pre2+snap202612182138_arm64.deb
+Size: 1863140
+SHA256: 1ae5f85e0859bafb0d4b38055e6897b87daeecfa30a1e503604c0031e8a55993
+SHA1: 93e9e1f7ff148c411e7f1d4926e6e64cbc399778
+MD5sum: f91541b5d22fd3dba14557cb05a20fb7
+Description: Package update and recovery service for pi-Stomp
+ Recovery service that provides LCD-based factory reset, package rollback,
+ and OTA update management. Runs as a systemd service triggered on
+ mod-ala-pi-stomp failure (3 crashes in 3 minutes).
+Pistomp-Inputs: 17564c2da89825a1
+Pistomp-Source-Commit: aa156cdfc419ed3d111044462e7524c687311995
+Pistomp-Upstream-Commit: 314c91cc4d89632cf6d6eec6fd524096743093c4
+

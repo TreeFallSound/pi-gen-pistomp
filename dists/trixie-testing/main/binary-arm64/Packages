@@ -1,0 +1,114 @@
+Package: jack2-pistomp
+Version: 1.9.22-10~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 2531
+Depends: libasound2t64 (>= 1.0.29), libc6 (>= 2.38), libdb5.3t64, libdbus-1-3 (>= 1.10), libexpat1 (>= 2.0.1), libgcc-s1 (>= 3.0), libopus0 (>= 1.3.1-2~), libsamplerate0 (>= 0.1.7), libstdc++6 (>= 14), libsystemd0, libasound2, libdb5.3
+Conflicts: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Replaces: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Provides: jackd2, libjack-dev, libjack-jackd2-0 (= 1.9.22~dfsg-4), libjack-jackd2-dev (= 1.9.22~dfsg-4)
+Priority: optional
+Section: sound
+Filename: pool/main/j/jack2-pistomp/jack2-pistomp_1.9.22-10~pre1_arm64.deb
+Size: 455728
+SHA256: 3d77542b0adf21ed8d0fe994447bf4feb731e318847a67d467479d1066d4fc92
+SHA1: 7b962eee41db909a7b3a3e82f66bd3ca24b90df7
+MD5sum: c5ac7d30e85a1a6551d75f836c4d35b8
+Description: JACK Audio Connection Kit v2 (pi-Stomp build)
+ JACK is a low-latency audio server. This build includes the
+ pi-controller-reset stability fix and links against libdb 5.3.
+Pistomp-Inputs: 05aaa8cbe8521c62
+Pistomp-Source-Commit: 70b29be18069caf70756c365ecb4975a89f34ba3
+Pistomp-Upstream-Commit: 80149e552b56d6d57d754dc04d119b8170d27313
+
+Package: lcd-splash
+Version: 1.0-25~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: lg-pistomp
+Priority: optional
+Section: misc
+Filename: pool/main/l/lcd-splash/lcd-splash_1.0-25~pre1_arm64.deb
+Size: 42708
+SHA256: 8e23ee8c043b60e10fd82f93921c8cde1d8924d9e4bcbe313a980eea775e2d50
+SHA1: 4f5bdc54a2cd3262e9cbadba82d82bbd43487784
+MD5sum: 49b998bdf23ac14c59571a124375bba8
+Description: Fast ILI9341 LCD boot splash for pi-Stomp
+ Drives the 320x240 SPI LCD directly (spidev + lgpio) with no
+ Python/interpreter overhead. Draws the boot story (stages, elapsed
+ times, failures) from an event log in /run/lcd-splash, and the
+ shutdown, reboot, power-off and fatal screens.
+Pistomp-Inputs: 89b79e7b2dbf3005
+Pistomp-Source-Commit: 93908a44239a94010bafaad53a85805423cd4a29
+
+Package: pistomp-audio
+Version: 1.1.0-5~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: rtirq-init, python3, alsa-utils
+Priority: optional
+Section: admin
+Filename: pool/main/p/pistomp-audio/pistomp-audio_1.1.0-5~pre2_arm64.deb
+Size: 18636
+SHA256: a61d2b1bb16816dfe85ac1d92983273455208a0b1b36466087fbe79f517a164c
+SHA1: 9e136d744637f8e2fee89dc76ca7c84cbaf78209
+MD5sum: 37e51a3654ce8b5ab1a5bf054a1729dd
+Description: Realtime audio IRQ tuning and PCM bind repair for pi-Stomp
+ Raises the i2s audio DMA interrupt threads to SCHED_FIFO 90 so they sit
+ above jackd. On Pi 3/4 the shipped resolver derives the audio IRQs from
+ the device topology (name matching cannot: every bcm2835 DMA channel
+ shares the label "DMA IRQ"); on Pi 5 it defers to rtirq with the packaged
+ config.
+ .
+ Also repairs a sound card that bound without its dmaengine platform
+ component, which makes every open() of the PCM return EINVAL with nothing
+ in the kernel log. ASoC binds the platform half of a DAI link with no
+ deferred probe, and bcm2835-i2s registers its CPU DAI before that
+ platform, so a machine driver matching by of_node can bind to the wrong
+ component. OTA upgrades take effect at the next boot.
+Pistomp-Inputs: ddacd718f0ed0d2f
+Pistomp-Source-Commit: a1bdbe681d89a37631a94b3379c149acceea8272
+
+Package: pistomp-memory
+Version: 1.0.0-1~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: lcd-splash (>= 1.0-23)
+Priority: optional
+Section: admin
+Filename: pool/main/p/pistomp-memory/pistomp-memory_1.0.0-1~pre1_arm64.deb
+Size: 3720
+SHA256: 189a4779a0d498b4ed0ecbc7d45b7e765f512817d5ea3e07369ea41826d92388
+SHA1: 44b02e3649b6f079dbfe447b485a83b39cfc719c
+MD5sum: 2d88ead97ac037d5204fe1c899ac0bdf
+Description: Memory and zram setup for pi-Stomp
+ Ships the pi-Stomp zram swap unit and scripts, disables Raspberry Pi OS's
+ duplicate rpi-swap zram0 setup, keeps zram swap readahead off
+ (vm.page-cluster=0), and holds the LCD and ADC spidev devices open from
+ early boot so their 256 KB transfer buffers are allocated once and reused
+ by every later open. The zram unit starts before JACK so low-RAM Pi models
+ get swap before the audio stack allocates.
+Pistomp-Inputs: d4b8ba7614a78925
+Pistomp-Source-Commit: b4b101d34646fd246b0d584b7d0398d6dac1c8b7
+
+Package: pistomp-recovery
+Version: 0.1.0-41~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 10160
+Depends: python3, jack2-pistomp, lg-pistomp, libasound2, libfreetype6, pistomp-audio (>= 1.1.0-1)
+Priority: optional
+Section: utils
+Filename: pool/main/p/pistomp-recovery/pistomp-recovery_0.1.0-41~pre2_arm64.deb
+Size: 1862988
+SHA256: f4c77d3dc05ae3dbfcd74aaee2e1426a680a9a3b365c51bf214f75b70d86f743
+SHA1: 8994e4d4a86be0e6e637f9b774d328712e47bb71
+MD5sum: 9faef1d8759560cd7adf03cd53425b08
+Description: Package update and recovery service for pi-Stomp
+ Recovery service that provides LCD-based factory reset, package rollback,
+ and OTA update management. Runs as a systemd service triggered on
+ mod-ala-pi-stomp failure (3 crashes in 3 minutes).
+Pistomp-Inputs: c4f500bc8016c911
+Pistomp-Source-Commit: 95b5f48ae9d4c8feac9079369234714aeee37009
+Pistomp-Upstream-Commit: d03808bea2e8a5b07bcc52435809e6fe5c223670
+
