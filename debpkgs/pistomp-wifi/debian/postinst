@@ -10,6 +10,26 @@ if [ "$1" = configure ]; then
     elif [ -f "${STALE}" ]; then
         echo "pistomp-wifi: ${STALE} is not ours, left in place (read before rpi-brcmfmac.conf)." >&2
     fi
+
+    mkdir -p /etc/systemd/system/multi-user.target.wants
+    ln -sf /usr/lib/systemd/system/wifi-check.service \
+        /etc/systemd/system/multi-user.target.wants/wifi-check.service
+
+    for home in /home/*; do
+        [ -d "${home}" ] || continue
+        if [ ! -d "${home}/extras" ]; then
+            mkdir -p "${home}/extras"
+            chown "$(stat -c %u:%g "${home}")" "${home}/extras"
+        fi
+        if [ ! -e "${home}/extras/hotspot.sh" ] || [ -L "${home}/extras/hotspot.sh" ]; then
+            ln -sfn /usr/lib/pistomp-wifi/hotspot.sh "${home}/extras/hotspot.sh"
+            chown -h "$(stat -c %u:%g "${home}")" "${home}/extras/hotspot.sh"
+        fi
+    done
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
 fi
 
 #DEBHELPER#

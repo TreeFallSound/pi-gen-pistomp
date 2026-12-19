@@ -54,9 +54,9 @@ rm -f /home/${FIRST_USER_NAME}/.pedalboards
 git clone ${PEDALBOARDS_REPO} /home/${FIRST_USER_NAME}/data/.pedalboards
 ln -s /home/${FIRST_USER_NAME}/data/.pedalboards /home/${FIRST_USER_NAME}/.pedalboards
 
-# NOTE: wifi-hotspot.service, enable/disable_wifi_hotspot.sh, and wifi-check.sh
-# are shipped from stage2/05-pistomp/files/ so networking behaviour is controlled
-# here, not by whatever the pi-stomp repo happens to have checked in.
+# NOTE: wifi-hotspot.service, enable/disable_wifi_hotspot.sh, wifi-check.sh,
+# and ~/extras/hotspot.sh ship in the pistomp-wifi package so they reach
+# deployed devices over OTA.
 
 # LV2 plugins (from cache/, bind-mounted at /pistomp-cache)
 #

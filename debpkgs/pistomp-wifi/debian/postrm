@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    for link in /home/*/extras/hotspot.sh; do
+        if [ -L "${link}" ] && [ "$(readlink "${link}")" = "/usr/lib/pistomp-wifi/hotspot.sh" ]; then
+            rm -f "${link}"
+        fi
+    done
+fi
+
+#DEBHELPER#

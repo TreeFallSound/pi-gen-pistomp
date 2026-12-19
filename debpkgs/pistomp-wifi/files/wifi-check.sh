@@ -4,6 +4,10 @@
 LOG="/var/log/wifi.log"
 TIMESTAMP=$(date '+%F_%H:%M:%S')
 
+source /usr/lib/pistomp-wifi/hotspot-lib.sh
+
+ensure_hotspot_profile 2>/dev/null || echo "${TIMESTAMP} Failed to create hotspot profile." >> "$LOG"
+
 if nmcli -t -f TYPE,STATE device | grep -q '^wifi:connected'; then
     echo "${TIMESTAMP} Wifi is connected." >> "$LOG"
 elif nmcli -t -f TYPE,STATE device | grep -qE '^(ethernet|wifi-p2p):connected'; then
