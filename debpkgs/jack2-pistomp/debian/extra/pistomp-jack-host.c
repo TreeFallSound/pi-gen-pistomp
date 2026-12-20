@@ -360,7 +360,7 @@ static bool switch_master(struct host *host, const struct backend *next)
     read_counts(host->client, &capture, &playback);
     if (rate != host->running.rate || period != host->running.period ||
         capture != next->capture || playback != next->playback) {
-        fprintf(stderr, "pistomp-jack: %s opened with incompatible rate/period/ports: %u/%u/%d/%d\n",
+        fprintf(stderr, "pistomp-jack-host: %s opened with incompatible rate/period/ports: %u/%u/%d/%d\n",
                 next->pcm, rate, period, capture, playback);
         return false;
     }
@@ -405,7 +405,7 @@ static bool reload_backend(struct host *host, int64_t now)
                cfg.nperiods != host->running.nperiods || cfg.rtprio != host->running.rtprio ||
                cfg.port_max != host->running.port_max || next.capture < 0 || next.playback < 0 ||
                (!host->mixed_counts && !same_counts(&next, &host->active))) {
-        fprintf(stderr, "pistomp-jack: restart required: rate/period/nperiods/ports %u/%u/%u/%d/%d -> %u/%u/%u/%d/%d (priority %u -> %u, port-max %u -> %u)\n",
+        fprintf(stderr, "pistomp-jack-host: restart required: rate/period/nperiods/ports %u/%u/%u/%d/%d -> %u/%u/%u/%d/%d (priority %u -> %u, port-max %u -> %u)\n",
                 host->running.rate, host->running.period, host->running.nperiods,
                 host->active.capture, host->active.playback, cfg.rate, cfg.period,
                 cfg.nperiods, next.capture, next.playback, host->running.rtprio, cfg.rtprio,
