@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #define _POSIX_C_SOURCE 200809L
 
-#include "pistomp-jack.h"
+#include "pistomp-jack-host.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -98,7 +98,7 @@ bool read_config(struct config *cfg)
 {
     FILE *f = fopen(DEFAULTS, "r");
     if (!f) {
-        perror("pistomp-jack: " DEFAULTS);
+        perror("pistomp-jack-host: " DEFAULTS);
         return false;
     }
     bool pi5 = is_pi5();
@@ -133,7 +133,7 @@ bool read_config(struct config *cfg)
             *value = '\0';
         if (!strcmp(key, "JACK_EXTRA_ARGS") || !strcmp(key, "JACK_DRIVER_ARGS")) {
             if (!assignment_value(value) || *value)
-                fprintf(stderr, "pistomp-jack: ignoring %s\n", key);
+                fprintf(stderr, "pistomp-jack-host: ignoring %s\n", key);
             continue;
         }
         if (!strcmp(key, "JACK_DEVICE")) {
@@ -160,18 +160,18 @@ bool read_config(struct config *cfg)
             }
         }
         if (!ok) {
-            fprintf(stderr, "pistomp-jack: invalid %s in %s\n", key, DEFAULTS);
+            fprintf(stderr, "pistomp-jack-host: invalid %s in %s\n", key, DEFAULTS);
             break;
         }
     }
     if (ok && !feof(f)) {
-        perror("pistomp-jack: reading " DEFAULTS);
+        perror("pistomp-jack-host: reading " DEFAULTS);
         ok = false;
     }
     free(line);
     fclose(f);
     if (ok && !cfg->rate) {
-        fprintf(stderr, "pistomp-jack: JACK_SAMPLE_RATE not set in %s\n", DEFAULTS);
+        fprintf(stderr, "pistomp-jack-host: JACK_SAMPLE_RATE not set in %s\n", DEFAULTS);
         ok = false;
     }
     return ok;
@@ -233,7 +233,7 @@ static bool read_hat_ids(card_id **ids, size_t *count)
     free(line);
     globfree(&paths);
     if (!ok)
-        fprintf(stderr, "pistomp-jack: cannot read HAT state ids\n");
+        fprintf(stderr, "pistomp-jack-host: cannot read HAT state ids\n");
     return ok;
 }
 
@@ -519,7 +519,7 @@ bool choose_backend(const struct config *cfg, bool starting, struct backend *b)
     if (!hat && !named)
         return true;
     if (named && len >= sizeof b->card_id) {
-        fprintf(stderr, "pistomp-jack: ALSA card id too long: %.*s\n", (int)len, id);
+        fprintf(stderr, "pistomp-jack-host: ALSA card id too long: %.*s\n", (int)len, id);
         return false;
     }
 
@@ -565,7 +565,7 @@ bool choose_backend(const struct config *cfg, bool starting, struct backend *b)
         }
     }
     if (b->loopback && !present(LOOPBACK)) {
-        fprintf(stderr, "pistomp-jack: loopback card " LOOPBACK " is missing (%s)\n", b->reason);
+        fprintf(stderr, "pistomp-jack-host: loopback card " LOOPBACK " is missing (%s)\n", b->reason);
         return false;
     }
     return true;
