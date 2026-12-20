@@ -25,7 +25,7 @@ struct host {
     jack_client_t *client;
     struct config running;
     struct backend active;
-    bool opened, restart_needed;
+    bool opened, restart_needed, mixed_counts;
 };
 
 struct connection {
@@ -359,7 +359,7 @@ static bool switch_master(struct host *host, const struct backend *next)
     int capture, playback;
     read_counts(host->client, &capture, &playback);
     if (rate != host->running.rate || period != host->running.period ||
-        capture != host->active.capture || playback != host->active.playback) {
+        capture != next->capture || playback != next->playback) {
         fprintf(stderr, "pistomp-jack: %s opened with incompatible rate/period/ports: %u/%u/%d/%d\n",
                 next->pcm, rate, period, capture, playback);
         return false;
@@ -403,7 +403,8 @@ static bool reload_backend(struct host *host, int64_t now)
         fprintf(stderr, "pistomp-jack: keeping active backend after configuration error\n");
     } else if (cfg.rate != host->running.rate || cfg.period != host->running.period ||
                cfg.nperiods != host->running.nperiods || cfg.rtprio != host->running.rtprio ||
-               cfg.port_max != host->running.port_max || !same_counts(&next, &host->active)) {
+               cfg.port_max != host->running.port_max || next.capture < 0 || next.playback < 0 ||
+               (!host->mixed_counts && !same_counts(&next, &host->active))) {
         fprintf(stderr, "pistomp-jack: restart required: rate/period/nperiods/ports %u/%u/%u/%d/%d -> %u/%u/%u/%d/%d (priority %u -> %u, port-max %u -> %u)\n",
                 host->running.rate, host->running.period, host->running.nperiods,
                 host->active.capture, host->active.playback, cfg.rate, cfg.period,
@@ -497,7 +498,8 @@ int main(void)
     }
     jack_set_error_function(jack_error_log);
     jack_set_info_function(jack_info_log);
-    struct host host = {0};
+    const char *mixed_counts = getenv("PISTOMP_JACK_MIXED_COUNTS");
+    struct host host = {.mixed_counts = mixed_counts && strcmp(mixed_counts, "1") == 0};
     int result = start_server(&host) ? run(&host, &signals) : EXIT_FAILURE;
     if (!close_server(&host))
         result = EXIT_FAILURE;
