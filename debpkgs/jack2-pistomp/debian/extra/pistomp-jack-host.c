@@ -218,20 +218,37 @@ static bool capture_wiring(jack_client_t *client, struct connection **head)
     return true;
 }
 
-static bool audio_endpoint(jack_client_t *client, const char *name, int direction)
+static jack_port_t *audio_endpoint(jack_client_t *client, const char *name, int direction)
 {
     jack_port_t *port = jack_port_by_name(client, name);
     return port && (jack_port_flags(port) & direction) &&
-           strcmp(jack_port_type(port), JACK_DEFAULT_AUDIO_TYPE) == 0;
+           strcmp(jack_port_type(port), JACK_DEFAULT_AUDIO_TYPE) == 0 ? port : NULL;
+}
+
+static bool audio_connected(jack_client_t *client, jack_port_t *src, const char *dst)
+{
+    const char **peers = jack_port_get_all_connections(client, src);
+    bool connected = false;
+    for (const char **p = peers; p && *p; ++p)
+        if (strcmp(*p, dst) == 0) {
+            connected = true;
+            break;
+        }
+    jack_free(peers);
+    return connected;
 }
 
 static void restore_wiring(jack_client_t *client, const struct connection *wire)
 {
     size_t restored = 0, missing = 0, failed = 0;
     for (; wire; wire = wire->next) {
-        if (!audio_endpoint(client, wire->src, JackPortIsOutput) ||
-            !audio_endpoint(client, wire->dst, JackPortIsInput)) {
+        jack_port_t *src = audio_endpoint(client, wire->src, JackPortIsOutput);
+        if (!src || !audio_endpoint(client, wire->dst, JackPortIsInput)) {
             ++missing;
+            continue;
+        }
+        if (audio_connected(client, src, wire->dst)) {
+            ++restored;
             continue;
         }
         int rc = jack_connect(client, wire->src, wire->dst);
