@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #define _POSIX_C_SOURCE 200809L
 
-#include "pistomp-jack.h"
+#include "pistomp-jack-host.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -66,14 +66,14 @@ static void notify(const char *state)
 {
     int rc = sd_notify(0, state);
     if (rc < 0)
-        fprintf(stderr, "pistomp-jack: sd_notify: %s\n", strerror(-rc));
+        fprintf(stderr, "pistomp-jack-host: sd_notify: %s\n", strerror(-rc));
 }
 
 static int64_t monotonic_usec(void)
 {
     struct timespec now;
     if (clock_gettime(CLOCK_MONOTONIC, &now) < 0) {
-        perror("pistomp-jack: clock_gettime");
+        perror("pistomp-jack-host: clock_gettime");
         return -1;
     }
     return (int64_t)now.tv_sec * 1000000 + now.tv_nsec / 1000;
@@ -97,7 +97,7 @@ static bool set_server_params(jackctl_server_t *server, const struct config *cfg
             node = node->next;
         if (!node || jackctl_parameter_get_type(node->data) != params[i].type ||
             !jackctl_parameter_set_value(node->data, &params[i].value)) {
-            fprintf(stderr, "pistomp-jack: cannot set JACK parameter %s\n", params[i].name);
+            fprintf(stderr, "pistomp-jack-host: cannot set JACK parameter %s\n", params[i].name);
             return false;
         }
     }
@@ -109,7 +109,7 @@ static jackctl_driver_t *find_alsa(jackctl_server_t *server)
     for (const JSList *node = jackctl_server_get_drivers_list(server); node; node = node->next)
         if (strcmp(jackctl_driver_get_name(node->data), "alsa") == 0)
             return node->data;
-    fprintf(stderr, "pistomp-jack: ALSA driver not found\n");
+    fprintf(stderr, "pistomp-jack-host: ALSA driver not found\n");
     return NULL;
 }
 
@@ -117,13 +117,13 @@ static bool configure_alsa(jackctl_driver_t *driver, const struct config *cfg, s
 {
     for (const JSList *node = jackctl_driver_get_parameters(driver); node; node = node->next) {
         if (!jackctl_parameter_reset(node->data)) {
-            fprintf(stderr, "pistomp-jack: cannot reset ALSA parameter %s\n",
+            fprintf(stderr, "pistomp-jack-host: cannot reset ALSA parameter %s\n",
                     jackctl_parameter_get_name(node->data));
             return false;
         }
     }
     if (backend->capture == 0 && backend->playback == 0) {
-        fprintf(stderr, "pistomp-jack: %s has no audio channels\n", backend->pcm);
+        fprintf(stderr, "pistomp-jack-host: %s has no audio channels\n", backend->pcm);
         return false;
     }
 
@@ -148,7 +148,7 @@ static bool configure_alsa(jackctl_driver_t *driver, const struct config *cfg, s
     args[argc] = NULL;
     int rc = jackctl_driver_params_parse(driver, argc, args);
     if (rc != 0)
-        fprintf(stderr, "pistomp-jack: ALSA argument setup for %s failed: %d\n", backend->pcm, rc);
+        fprintf(stderr, "pistomp-jack-host: ALSA argument setup for %s failed: %d\n", backend->pcm, rc);
     return rc == 0;
 }
 
@@ -198,7 +198,7 @@ static bool capture_wiring(jack_client_t *client, struct connection **head)
             size_t src_size = strlen(src) + 1, dst_size = strlen(dst) + 1;
             struct connection *wire = malloc(sizeof(*wire) + src_size + dst_size);
             if (!wire) {
-                perror("pistomp-jack: recording audio wiring");
+                perror("pistomp-jack-host: recording audio wiring");
                 jack_free(peers);
                 jack_free(ports);
                 free_wiring(wiring);
@@ -239,17 +239,17 @@ static void restore_wiring(jack_client_t *client, const struct connection *wire)
             ++restored;
         } else {
             ++failed;
-            fprintf(stderr, "pistomp-jack: cannot reconnect %s -> %s: %d\n", wire->src, wire->dst, rc);
+            fprintf(stderr, "pistomp-jack-host: cannot reconnect %s -> %s: %d\n", wire->src, wire->dst, rc);
         }
     }
-    fprintf(stderr, "pistomp-jack: audio wiring restored=%zu missing=%zu failed=%zu\n",
+    fprintf(stderr, "pistomp-jack-host: audio wiring restored=%zu missing=%zu failed=%zu\n",
             restored, missing, failed);
 }
 
 static void report_backend(const struct host *host)
 {
     if (!publish_backend(&host->active, host->restart_needed))
-        fprintf(stderr, "pistomp-jack: cannot publish active JACK backend\n");
+        fprintf(stderr, "pistomp-jack-host: cannot publish active JACK backend\n");
 }
 
 static bool close_server(struct host *host)
@@ -258,18 +258,18 @@ static bool close_server(struct host *host)
     if (host->client) {
         int rc = jack_client_close(host->client);
         if (rc != 0) {
-            fprintf(stderr, "pistomp-jack: jack_client_close failed: %d\n", rc);
+            fprintf(stderr, "pistomp-jack-host: jack_client_close failed: %d\n", rc);
             ok = false;
         }
         host->client = NULL;
     }
     if (host->opened) {
         if (!jackctl_server_stop(host->server)) {
-            fprintf(stderr, "pistomp-jack: jackctl_server_stop failed\n");
+            fprintf(stderr, "pistomp-jack-host: jackctl_server_stop failed\n");
             ok = false;
         }
         if (!jackctl_server_close(host->server)) {
-            fprintf(stderr, "pistomp-jack: jackctl_server_close failed\n");
+            fprintf(stderr, "pistomp-jack-host: jackctl_server_close failed\n");
             ok = false;
         }
         host->opened = false;
@@ -281,12 +281,12 @@ static bool open_server(struct host *host)
 {
     atomic_store_explicit(&quiet_xruns, host->active.loopback, memory_order_relaxed);
     if (!jackctl_server_open(host->server, host->alsa)) {
-        fprintf(stderr, "pistomp-jack: cannot open %s\n", host->active.pcm);
+        fprintf(stderr, "pistomp-jack-host: cannot open %s\n", host->active.pcm);
         return false;
     }
     host->opened = true;
     if (!jackctl_server_start(host->server)) {
-        fprintf(stderr, "pistomp-jack: cannot start %s\n", host->active.pcm);
+        fprintf(stderr, "pistomp-jack-host: cannot start %s\n", host->active.pcm);
         return false;
     }
     return true;
@@ -298,7 +298,7 @@ static bool start_server(struct host *host)
         return false;
     host->server = jackctl_server_create2(NULL, NULL, NULL);
     if (!host->server) {
-        fprintf(stderr, "pistomp-jack: cannot create JACK server\n");
+        fprintf(stderr, "pistomp-jack-host: cannot create JACK server\n");
         return false;
     }
     if (!set_server_params(host->server, &host->running) || !(host->alsa = find_alsa(host->server)) ||
@@ -315,16 +315,16 @@ static bool start_server(struct host *host)
     }
 
     jack_status_t status = 0;
-    host->client = jack_client_open("pistomp-jack", JackNoStartServer | JackUseExactName, &status);
+    host->client = jack_client_open("pistomp-jack-host", JackNoStartServer | JackUseExactName, &status);
     if (!host->client) {
-        fprintf(stderr, "pistomp-jack: jack_client_open failed: status=0x%x\n", (unsigned)status);
+        fprintf(stderr, "pistomp-jack-host: jack_client_open failed: status=0x%x\n", (unsigned)status);
         return false;
     }
     host->running.rate = jack_get_sample_rate(host->client);
     host->running.period = jack_get_buffer_size(host->client);
     read_counts(host->client, &host->active.capture, &host->active.playback);
     report_backend(host);
-    fprintf(stderr, "pistomp-jack: ready on %s at %u Hz, period %u, ports %d/%d\n",
+    fprintf(stderr, "pistomp-jack-host: ready on %s at %u Hz, period %u, ports %d/%d\n",
             host->active.pcm, host->running.rate, host->running.period,
             host->active.capture, host->active.playback);
     notify("READY=1");
@@ -341,7 +341,7 @@ static bool fallback_at_running_counts(const struct host *host, struct backend *
     use_loopback(next, host->active.capture, host->active.playback, reason);
     if (same_counts(next, &host->active))
         return true;
-    fprintf(stderr, "pistomp-jack: loopback cannot supply running ports %d/%d\n",
+    fprintf(stderr, "pistomp-jack-host: loopback cannot supply running ports %d/%d\n",
             host->active.capture, host->active.playback);
     return false;
 }
@@ -350,7 +350,7 @@ static bool switch_master(struct host *host, const struct backend *next)
 {
     atomic_store_explicit(&quiet_xruns, host->active.loopback || next->loopback, memory_order_relaxed);
     if (!jackctl_server_switch_master(host->server, host->alsa)) {
-        fprintf(stderr, "pistomp-jack: SwitchMaster failed for %s\n", next->pcm);
+        fprintf(stderr, "pistomp-jack-host: SwitchMaster failed for %s\n", next->pcm);
         return false;
     }
     atomic_store_explicit(&quiet_xruns, next->loopback, memory_order_relaxed);
@@ -360,7 +360,7 @@ static bool switch_master(struct host *host, const struct backend *next)
     read_counts(host->client, &capture, &playback);
     if (rate != host->running.rate || period != host->running.period ||
         capture != host->active.capture || playback != host->active.playback) {
-        fprintf(stderr, "pistomp-jack: %s opened with incompatible rate/period/ports: %u/%u/%d/%d\n",
+        fprintf(stderr, "pistomp-jack-host: %s opened with incompatible rate/period/ports: %u/%u/%d/%d\n",
                 next->pcm, rate, period, capture, playback);
         return false;
     }
@@ -383,7 +383,7 @@ static bool change_backend(struct host *host, struct backend *next, bool dead)
         if (!dead)
             host->restart_needed = false;
         report_backend(host);
-        fprintf(stderr, "pistomp-jack: switched to %s, ports %d/%d\n",
+        fprintf(stderr, "pistomp-jack-host: switched to %s, ports %d/%d\n",
                 next->pcm, next->capture, next->playback);
     }
     free_wiring(wiring);
@@ -400,11 +400,11 @@ static bool reload_backend(struct host *host, int64_t now)
     struct config cfg;
     struct backend next;
     if (!read_config(&cfg) || !choose_backend(&cfg, false, &next)) {
-        fprintf(stderr, "pistomp-jack: keeping active backend after configuration error\n");
+        fprintf(stderr, "pistomp-jack-host: keeping active backend after configuration error\n");
     } else if (cfg.rate != host->running.rate || cfg.period != host->running.period ||
                cfg.nperiods != host->running.nperiods || cfg.rtprio != host->running.rtprio ||
                cfg.port_max != host->running.port_max || !same_counts(&next, &host->active)) {
-        fprintf(stderr, "pistomp-jack: restart required: rate/period/nperiods/ports %u/%u/%u/%d/%d -> %u/%u/%u/%d/%d (priority %u -> %u, port-max %u -> %u)\n",
+        fprintf(stderr, "pistomp-jack-host: restart required: rate/period/nperiods/ports %u/%u/%u/%d/%d -> %u/%u/%u/%d/%d (priority %u -> %u, port-max %u -> %u)\n",
                 host->running.rate, host->running.period, host->running.nperiods,
                 host->active.capture, host->active.playback, cfg.rate, cfg.period,
                 cfg.nperiods, next.capture, next.playback, host->running.rtprio, cfg.rtprio,
@@ -433,7 +433,7 @@ static bool watch_cycles(struct host *host, jack_time_t *last, unsigned *unchang
     if (*unchanged < 2)
         return true;
 
-    fprintf(stderr, "pistomp-jack: no cycle since %" PRIu64 "; switching to loopback\n", (uint64_t)current);
+    fprintf(stderr, "pistomp-jack-host: no cycle since %" PRIu64 "; switching to loopback\n", (uint64_t)current);
     host->running.rate = jack_get_sample_rate(host->client);
     host->running.period = jack_get_buffer_size(host->client);
     struct backend fallback = host->active;
@@ -461,7 +461,7 @@ static int run(struct host *host, const sigset_t *signals)
             return EXIT_SUCCESS;
         }
         if (signal < 0 && error != EAGAIN && error != EINTR) {
-            fprintf(stderr, "pistomp-jack: sigtimedwait: %s\n", strerror(error));
+            fprintf(stderr, "pistomp-jack-host: sigtimedwait: %s\n", strerror(error));
             return EXIT_FAILURE;
         }
         now = monotonic_usec();
@@ -492,7 +492,7 @@ int main(void)
     sigaddset(&signals, SIGINT);
     sigaddset(&signals, SIGUSR1);
     if (sigprocmask(SIG_BLOCK, &signals, NULL) < 0) {
-        perror("pistomp-jack: sigprocmask");
+        perror("pistomp-jack-host: sigprocmask");
         return EXIT_FAILURE;
     }
     jack_set_error_function(jack_error_log);

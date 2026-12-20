@@ -1,6 +1,6 @@
 jack2-pistomp (1.9.22-10~pre4) trixie; urgency=medium
 
-  * Package an opt-in JACK host for same-channel-count audio switches without restarting clients.
+  * Package the opt-in pistomp-jack-host for same-channel-count audio switches without restarting clients.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 19:29:56 +0000
 
