@@ -23,6 +23,15 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	python3 ./waf --destdir=$(CURDIR)/debian/jack2-pistomp install
+	install -d debian/jack2-pistomp/usr/lib/pistomp/jack-drivers
+	ln -sf ../../aarch64-linux-gnu/jack/jack_alsa.so \
+		debian/jack2-pistomp/usr/lib/pistomp/jack-drivers/jack_alsa.so
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Wall -Wextra \
+		-Idebian/jack2-pistomp/usr/include \
+		debian/extra/pistomp-jack.c debian/extra/pistomp-jack-backend.c \
+		$(LDFLAGS) -Ldebian/jack2-pistomp/usr/lib/aarch64-linux-gnu \
+		-ljackserver -lsystemd -o debian/jack2-pistomp/usr/lib/pistomp/pistomp-jack
+	install -m 644 debian/extra/pistomp-jack.conf debian/jack2-pistomp/usr/lib/pistomp/
 	# jackdrc's --port-max is coupled to the compile-time constants configured above,
 	# so the startup script ships with the engine it was sized for. /usr/lib, not /etc:
 	# it is a program, and a conffile prompt would hang an unattended OTA.
