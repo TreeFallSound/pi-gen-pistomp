@@ -221,8 +221,9 @@ static bool capture_wiring(jack_client_t *client, struct connection **head)
 static jack_port_t *audio_endpoint(jack_client_t *client, const char *name, int direction)
 {
     jack_port_t *port = jack_port_by_name(client, name);
-    return port && (jack_port_flags(port) & direction) &&
-           strcmp(jack_port_type(port), JACK_DEFAULT_AUDIO_TYPE) == 0 ? port : NULL;
+    bool match = port && (jack_port_flags(port) & direction) &&
+                 strcmp(jack_port_type(port), JACK_DEFAULT_AUDIO_TYPE) == 0;
+    return match ? port : NULL;
 }
 
 static bool audio_connected(jack_client_t *client, jack_port_t *src, const char *dst)
@@ -240,7 +241,7 @@ static bool audio_connected(jack_client_t *client, jack_port_t *src, const char 
 
 static void restore_wiring(jack_client_t *client, const struct connection *wire)
 {
-    size_t restored = 0, missing = 0, failed = 0;
+    size_t restored = 0, present = 0, missing = 0, failed = 0;
     for (; wire; wire = wire->next) {
         jack_port_t *src = audio_endpoint(client, wire->src, JackPortIsOutput);
         if (!src || !audio_endpoint(client, wire->dst, JackPortIsInput)) {
@@ -248,7 +249,7 @@ static void restore_wiring(jack_client_t *client, const struct connection *wire)
             continue;
         }
         if (audio_connected(client, src, wire->dst)) {
-            ++restored;
+            ++present;
             continue;
         }
         int rc = jack_connect(client, wire->src, wire->dst);
@@ -259,8 +260,8 @@ static void restore_wiring(jack_client_t *client, const struct connection *wire)
             fprintf(stderr, "pistomp-jack-host: cannot reconnect %s -> %s: %d\n", wire->src, wire->dst, rc);
         }
     }
-    fprintf(stderr, "pistomp-jack-host: audio wiring restored=%zu missing=%zu failed=%zu\n",
-            restored, missing, failed);
+    fprintf(stderr, "pistomp-jack-host: audio wiring restored=%zu present=%zu missing=%zu failed=%zu\n",
+            restored, present, missing, failed);
 }
 
 static void report_backend(const struct host *host)
