@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-#ifndef PISTOMP_JACK_H
-#define PISTOMP_JACK_H
+#ifndef PISTOMP_JACK_HOST_H
+#define PISTOMP_JACK_HOST_H
 
 #include <stdbool.h>
 
