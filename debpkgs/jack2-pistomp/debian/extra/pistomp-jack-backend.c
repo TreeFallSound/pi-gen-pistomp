@@ -19,8 +19,9 @@
 
 #define DEFAULTS "/etc/default/jack"
 #define ASOUND "/proc/asound/"
-#define RUN "/run/pistomp/"
-#define STATE "/var/lib/pistomp-jack/"
+#define RUN "/run/pistomp-jack/"
+#define LEGACY_STATE "/var/lib/pistomp-jack/"
+#define STATE LEGACY_STATE "live/"
 #define HAT_STATES "/usr/lib/pistomp/alsa/*.state"
 #define HAT_FALLBACK "/opt/pistomp/pi-stomp/capabilities/hat-fallback"
 #define HAT_PROBE "/usr/lib/pistomp/pistomp_hat.py"
@@ -417,11 +418,11 @@ static int cached_count(char *s)
     return end && !*skip_space(end) ? (int)n : -1;
 }
 
-static void read_cache(const char *path, struct backend *b)
+static bool read_cache(const char *path, struct backend *b)
 {
     FILE *f = fopen(path, "r");
     if (!f)
-        return;
+        return false;
     char *line = NULL;
     size_t size = 0;
     while (getline(&line, &size, f) >= 0) {
@@ -434,6 +435,7 @@ static void read_cache(const char *path, struct backend *b)
     }
     free(line);
     fclose(f);
+    return true;
 }
 
 static bool write_atomic(const char *path, const char *contents)
@@ -500,7 +502,7 @@ bool choose_backend(const struct config *cfg, bool starting, struct backend *b)
         int fd = open(marker, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
         if (fd >= 0) {
             close(fd);
-            first_start = true;
+            first_start = access("/run/pistomp/jack-prep.seen", F_OK) != 0;
         } else if (errno != EEXIST) {
             perror(marker);
             return false;
@@ -555,7 +557,10 @@ bool choose_backend(const struct config *cfg, bool starting, struct backend *b)
             if (unsupported)
                 use_loopback(b, b->capture, b->playback, "rate-unsupported");
         } else {
-            read_cache(path, b);
+            if (!read_cache(path, b)) {
+                snprintf(path, sizeof path, LEGACY_STATE "%s", b->card_id);
+                read_cache(path, b);
+            }
             use_loopback(b, b->capture, b->playback, "absent");
         }
     }
