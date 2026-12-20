@@ -1,3 +1,9 @@
+pistomp-audio (1.1.0-5~pre3) trixie; urgency=medium
+
+  * Use JACK reload for device changes on the opt-in host and add a manual refresh command.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 19:36:03 +0000
+
 pistomp-audio (1.1.0-5~pre2) trixie; urgency=medium
 
   * Use dpkg-parsechangelog for the package version in build.sh.
