@@ -1,3 +1,9 @@
+jack2-pistomp (1.9.22-10~pre2) trixie; urgency=medium
+
+  * Build from the TreeFallSound/jack2 fork instead of upstream plus local patches. The fork carries the Python 3.12 waf backport and PI-controller reset, so those two patches are dropped; the Debian-packaging patches still apply. Invoke the fork's bundled waf with python3 because its shebang is /usr/bin/env python.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 03:25:58 +0000
+
 jack2-pistomp (1.9.22-10~pre1) trixie; urgency=medium
 
   * jack-prep: the HAT (hw:0 or a HAT id) gets a 2x2 loopback when no HAT

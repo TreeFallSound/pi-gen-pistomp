@@ -17,8 +17,11 @@ KERNEL_DEB_VERSION="6.18.36-1"
 KERNEL_ASSETS_URL="https://github.com/TreeFallSound/pi-gen-pistomp/releases/download/kernel/${KERNEL_DEB_VERSION}"
 
 # --- JACK2 ---
-JACK2_REPO="https://github.com/jackaudio/jack2.git"
-JACK2_TAG="v1.9.22"
+# TreeFallSound fork of jack2 v1.9.22: waf backport for Python 3.12 and the
+# netadapter PI-controller reset. Pinned to a commit so a moved fork cannot
+# silently change the package.
+JACK2_REPO="https://github.com/TreeFallSound/jack2.git"
+JACK2_TAG="3a2f2488da0d810f7a3482668c95635ca1f03c04"
 
 # --- lg (lgpio — GPIO library used by lcd-splash) ---
 LG_REPO="https://github.com/joan2937/lg.git"
