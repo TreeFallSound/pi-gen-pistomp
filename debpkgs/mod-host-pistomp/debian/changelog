@@ -1,3 +1,9 @@
+mod-host-pistomp (0.10.6-10) trixie; urgency=medium
+
+  * Depend on libzita-convolver4, which the factory Amp Profiler and ZamVerb plugins need to load. Fixes TreeFallSound/pi-gen-pistomp#125.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 22 Dec 2026 16:59:59 +0000
+
 mod-host-pistomp (0.10.6-9) trixie; urgency=medium
 
   * Drop the boot splash calls from mod-host.service; lcd-splash ships them as a drop-in.
