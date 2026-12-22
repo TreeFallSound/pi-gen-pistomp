@@ -6,6 +6,8 @@ This document lists third-party software components included in or distributed w
 
 **This project's own build scripts and packaging (this repository) are licensed under AGPL-3.0-or-later**, with the exception of files retained from the upstream `RPi-Distro/pi-gen` project, which remain BSD-3-Clause ([`LICENSE-pi-gen`](./LICENSE-pi-gen)). Components below are run as independent system services, separate processes, or standalone `.deb` packages (communicating via IPC, D-Bus, sockets, or HTTP) rather than linked into this project's own codebase, except where noted.
 
+**Original LV2 plugin authors retain rights to their respective plugins and branding.** The same goes for the authors of every other component listed here; we claim no rights to their work.
+
 > **A note on accuracy:** The plugin and Python sections are generated from the data in [`licenses/`](./licenses/README.md); do not edit them here. If you are a rights holder or maintainer and believe an entry is missing, incorrect, or needs attribution changes, please [open an issue](../../issues) or contact the maintainer of this repository.
 
 Full license texts are in [`licenses/texts/`](./licenses/texts), and the copyright notices of permissively licensed plugins are in [`licenses/notices/`](./licenses/notices).
