@@ -5,6 +5,8 @@
 mkdir -p "${ROOTFS_DIR}/pistomp-cache"
 mount --bind /pistomp-cache "${ROOTFS_DIR}/pistomp-cache"
 
+EARLY_PACKAGES="jack2-pistomp lg-pistomp pistomp-audio"
+
 # Verify the pre-release suite here, on the build container. Failure is fatal
 # rather than a warning, so we don't waste CI time building a testing image that
 # would ship stable packages.
@@ -71,5 +73,7 @@ apt-get update -qq
 # Install early so later stages can assert their files exist
 # (stage2/05-pistomp/01-run.sh), and jack2-pistomp's Provides satisfy
 # stage2/04-python's libjack dependency.
-apt-get install -y -qq jack2-pistomp lg-pistomp pistomp-audio
+apt-get install -y -qq ${EARLY_PACKAGES}
+mkdir -p /etc/pistomp
+printf '%s\n' ${EARLY_PACKAGES} > /etc/pistomp/factory-early-package-names.list
 EOF
