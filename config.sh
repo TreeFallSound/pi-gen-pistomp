@@ -83,10 +83,10 @@ SFIZZ_REPO="https://github.com/sfztools/sfizz-ui.git"
 SFIZZ_TAG="1.2.3"
 
 # --- Helm and Temper (headless LV2 rebuilds) ---
-HELM_REPO="https://github.com/mtytel/helm.git"
-HELM_REF="abdedd527e6e1cf86636f0f1e8a3e75b06ed166a"
-DISTRHO_PORTS_REPO="https://github.com/DISTRHO/DISTRHO-Ports.git"
-DISTRHO_PORTS_REF="d3b62da2e83c69b0866af5bb2e29ac78dc8014cf"
+HELM_REPO="https://github.com/TreeFallSound/helm.git"
+HELM_REF="bdddef51c286387bca3482b233b8a47e31e8a1e2"
+DISTRHO_PORTS_REPO="https://github.com/TreeFallSound/DISTRHO-Ports.git"
+DISTRHO_PORTS_REF="d02f5c1d63ac5fd08e60c1336e180fd73e2d28c4"
 
 # --- fluidsynth-headless ---
 FLUIDSYNTH_VERSION="2.5.2"

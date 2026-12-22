@@ -15,7 +15,7 @@ sync_upstream "${DISTRHO_PORTS_REPO}" "${DISTRHO_PORTS_REF}" "${UPSTREAM_DIR}"
 # Only JUCE 5: the repo's other JUCE submodules are large and unused here.
 git -C "${UPSTREAM_DIR}" submodule update --init --depth 1 libs/juce5/source
 
-cp -r "${SCRIPT_DIR}/debian" "${SCRIPT_DIR}/modgui-bundle" "${UPSTREAM_DIR}/"
+cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"
 dpkg-buildpackage -b -us -uc
 move_to_cache

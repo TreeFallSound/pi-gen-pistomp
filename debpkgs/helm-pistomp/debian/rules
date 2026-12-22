@@ -5,7 +5,7 @@ PARALLEL_JOBS := $(shell nproc | awk '{j=int($$1/2); print (j>4)?4:(j<1)?1:j}')
 BUNDLE = debian/helm-pistomp/usr/lib/lv2/Helm.lv2
 
 %:
-	dh $@ --with quilt
+	dh $@
 
 override_dh_auto_configure:
 

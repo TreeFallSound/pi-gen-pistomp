@@ -1,7 +1,8 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Temper
-Source: https://github.com/DISTRHO/DISTRHO-Ports
-Comment: modgui-bundle/ is copied from pi-Stomp's factory lv2plugins tarball.
+Source: https://github.com/TreeFallSound/DISTRHO-Ports
+Comment: modgui-bundle/ in the source fork is copied from pi-Stomp's factory
+ lv2plugins tarball. The license of that artwork has not been verified.
 
 Files: *
 Copyright: Creative Intent

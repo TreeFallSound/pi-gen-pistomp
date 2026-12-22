@@ -13,7 +13,7 @@ cache_check
 
 sync_upstream "${HELM_REPO}" "${HELM_REF}" "${UPSTREAM_DIR}"
 
-cp -r "${SCRIPT_DIR}/debian" "${SCRIPT_DIR}/modgui-bundle" "${UPSTREAM_DIR}/"
+cp -r "${SCRIPT_DIR}/debian" "${UPSTREAM_DIR}/"
 cd "${UPSTREAM_DIR}"
 dpkg-buildpackage -b -us -uc
 move_to_cache

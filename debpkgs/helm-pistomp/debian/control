@@ -2,7 +2,7 @@ Source: helm-pistomp
 Section: sound
 Priority: optional
 Maintainer: pistomp <pistomp@example.com>
-Build-Depends: debhelper-compat (= 13), quilt, pkg-config, libasound2-dev,
+Build-Depends: debhelper-compat (= 13), pkg-config, libasound2-dev,
  libcurl4-openssl-dev, libfreetype-dev, libx11-dev, libxcursor-dev, libxext-dev,
  libxinerama-dev,
  lv2-dev
