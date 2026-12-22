@@ -46,7 +46,7 @@ https://treefallsound.github.io/pi-gen-pistomp/imager/pistomp-testing.json
 Download the image above and flash it like any other `.img.xz`. All customization is done via `pistomp.conf` on the boot partition after flashing.
 
 1. Open Raspberry Pi Imager.
-2. **Choose OS** → **Use custom** → select the `pistompOS-<date>.img.xz` file.
+2. **Choose OS** → **Use custom** → select the `pistompOS-<version>.img.xz` file.
 3. **Choose storage** → select your microSD card → **WRITE**.
 4. After flashing, the card's boot partition mounts as a small FAT volume. Open `pistomp.conf` on it and edit:
 
@@ -68,147 +68,7 @@ The microSD card slot on the pi-Stomp is on the **mainboard inside the enclosure
 
 **First boot takes up to a minute** to complete. During this time `firstboot.sh` writes your `pistomp.conf` settings to system files, expands the filesystem to fill the card, and initializes audio services. The LCD will update to let you know what it's working on, but keep in mind that the LCD will never turn off as long as there is power, so the display may be stale.
 
-## Building an image from scratch
-
-### Prerequisites
-
-- Docker
-- ~20 GB free disk space
-
-The build container runs native arm64 on Apple Silicon and arm64 Linux. On x86_64 Linux, `qemu-user-static` and `binfmt-support` must be installed — Docker handles the rest automatically.
-
-### Step 1 — Build the RT kernel (once, ~20–40 min)
-
-The PREEMPT_RT kernel `.deb` files are not in git. Build and cache them first:
-
-```bash
-./build-rt-kernel-docker.sh
-```
-
-This is a no-op if cached packages already exist in `cache/kernel/`. Re-run only when you want to update the kernel version.
-
-### Step 2 — Build the OS image (~60–90 min)
-
-```bash
-./build-docker.sh -f && ./compress-img.sh
-```
-
-* `-f` removes any stale build container and clears `deploy/` before starting.
-* [`build-docker.sh`](./build-docker.sh) leaves the uncompressed `.img` in `deploy/`;
-* [`compress-img.sh`](./compress-img.sh) produces the dated `pistompOS-<date>.img.xz` you'll flash.
-
-### Step 3 - Flash the image
-
-Continue by following the [Quick start](#quick-start) instructions above.
-
-## Configuration sources (build-time)
-
-| File | Purpose |
-| :--- | :--- |
-| `config` | pi-gen build settings: image name, Debian release, locale (not user config) |
-| `config.sh` | All upstream URLs, branches, and version pins for custom packages (software sources) |
-| `stage2/05-pistomp/files/pistomp.conf` | Template copied onto the image's boot partition — the runtime user config above |
-
-To change which pi-stomp commit is baked in, move the `debpkgs/pi-stomp` submodule pin (`./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`). All variables in `config.sh` are exported into the build environment and every `debian/rules` subprocess.
-
-## Customization
-
-- **WiFi, hostname, password, timezone, JACK settings**: edit `pistomp.conf` after flashing (above), or edit `stage2/05-pistomp/files/pistomp.conf` before building to change defaults
-- **Packages added to the image**: `stage*/00-packages`
-- **systemd services**: `stage2/05-pistomp/files/services/`
-- **Networking**: `stage2/05-pistomp/files/` — see `NETWORKING.md` for design rationale
-- **Boot splash artwork**: `debpkgs/lcd-splash/images/*.png` (converted to RGB565 at package build time)
-- **Bluetooth**: off by default. The Wi-Fi menu's Bluetooth entry turns the radio on, pairs BLE-MIDI controllers and HID devices, and turns it off again. The capability ships in `pistomp-bluetooth`; older devices get it over OTA with the next `pi-stomp` update.
-
-## Workflow for pi-stomp code changes
-
-`debpkgs/pi-stomp` is a submodule pinned to a pi-stomp commit; pi-stomp owns its packaging.
-
-1. Merge changes to `TreeFallSound/pi-stomp` `main`. The daily `chore/update-submodules` PR
-   moves the pin; merging it publishes a `trixie-unstable` snapshot.
-2. To release, cut it in pi-stomp with `tools/release.py` (see its `docs/architecture.md`,
-   "Shipping a new version"), then pin the tag it makes in a PR of its own:
-   `./scripts/update-submodules.sh debpkgs/pi-stomp v3.4.3`.
-3. Run `./build-docker.sh -f && ./compress-img.sh` to build an image from the pinned commit.
-
-To build from a different branch or fork, pin it: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`.
-
-## Updating a package version
-
-Package versions are owned by `debian/changelog` in each `debpkgs/<pkg>/` directory, except
-pi-stomp's, which its own `tools/release.py` writes. To bump:
-
-```bash
-./scripts/bump-version.sh <pkg> "Description of change."
-```
-
-Then rebuild. [build.sh](./build.sh) reads the version from the changelog automatically — nothing else to update.
-
-## OTA package updates
-
-Custom `.deb` packages are published to a GitHub Pages-hosted apt repository. All images ship with `/etc/apt/sources.list.d/pistomp.list` pointing at it, so `pistomp-recovery`'s "Update packages" menu (or `sudo apt-get update && sudo apt-get install --only-upgrade <pkg>`) works out of the box.
-
-There are three channels: `trixie` (stable), `trixie-testing` (`~` pre-releases) and `trixie-unstable` (`main` HEAD, built automatically). **Only a `debian/changelog` bump releases to stable or testing**; anything merged without one reaches `trixie-unstable` only.
-
-To push a package update over the air:
-
-1. Bump the version: `./scripts/bump-version.sh <pkg> "Description."` (see [Updating a package version](#updating-a-package-version)).
-2. Push to `main`. The `packages` workflow builds the `.deb`, publishes a GitHub Release tagged `debpkg/<pkg>/<version>`, and rebuilds the `gh-pages` apt index.
-
-See [`docs/OTA.md`](./docs/OTA.md) for the channels, the full pipeline, the local override workflow, and pre-OTA device migration.
-
-## Architecture
-
-| Stage | What it builds |
-| :--- | :--- |
-| **0–1** | Base Debian Trixie system, bootloader |
-| **2** | RT kernel, custom `.deb` packages, audio stack, networking, services |
-| **3** | pi-stomp app, pedalboards, LV2 plugins, factory state |
-
-The image build installs custom packages from the GitHub Pages apt repository (`APT_REPO_URL` in `config.sh`). Static assets (NAM reamp wav, LV2 plugins tarball) are downloaded by `scripts/fetch-assets.sh`. Persistent uv, pip, and apt caches are bind-mounted into the Docker build container at `/pistomp-cache`. Locally-built `.deb` overrides in `overrides/` (produced by `build-package-docker.sh`) take precedence over the published versions when present.
-
-See **`GUIDE.md`** for full architecture detail, design decisions, debugging procedures, and kernel update instructions.
-
----
-
-## Appendix — Advanced build commands
-
-### Build a single package without a full image build
-
-Iterate on one `debpkgs/<pkg>` without running the full image build:
-
-```bash
-./build-package-docker.sh jack2-pistomp
-```
-
-Always rebuilds. The `.deb` lands in `overrides/` and is preferred over the published version on the next `./build-docker.sh` run. Remove it from `overrides/` to revert to the released package.
-
-### Resume an interrupted build
-
-If the build container still exists from a previous run:
-
-```bash
-CONTINUE=1 ./build-docker.sh
-```
-
-### Keep the build container for inspection
-
-```bash
-PRESERVE_CONTAINER=1 ./build-docker.sh
-docker exec -it pigen_work bash
-```
-
-### Useful environment variables
-
-| Variable | Default | Effect |
-| :--- | :--- | :--- |
-| `CONTINUE` | `0` | Resume existing container instead of failing |
-| `PRESERVE_CONTAINER` | `0` | Don't delete the container after build |
-| `CONTAINER_NAME` | `pigen_work` | Override container name |
-
-For kernel updates, debugging failed builds, mounting the built image, and apt-cacher troubleshooting, see **`GUIDE.md`**.
-
-## Appendix 2 — JACK settings after first boot
+## JACK settings after first boot
 
 JACK parameters are always read from `/etc/default/jack` (written once by `firstboot.sh`, defaults filled by `jackdrc` at every boot). To change them:
 
@@ -219,3 +79,29 @@ sudo systemctl restart jack
 ```
 
 Any key left empty in `/etc/default/jack` falls back to a per-model default in `jackdrc` — you only need to set what you want to override.
+
+## Building an image from scratch
+
+You need Docker and about 20 GB of free disk. On x86_64 Linux, also install `qemu-user-static` and `binfmt-support`.
+
+```bash
+./build-docker.sh -f && ./compress-img.sh
+```
+
+This takes 60–90 minutes and leaves a dated `.img.xz` in `deploy/`, which you flash like a release. It uses our published kernel and packages; [`docs/building.md`](./docs/building.md) covers changing either, and what to do when a build fails.
+
+To change what goes into the image:
+
+- **Default settings**: `stage2/05-pistomp/files/pistomp.conf`
+- **Debian packages**: `stage*/*/00-packages`
+- **Our own packages**: [`debpkgs/`](./debpkgs/README.md)
+- **Sources and versions**: `config.sh`
+- **pi-stomp version**: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`, then `./build-package-docker.sh pi-stomp`
+
+## Updates
+
+Pedals update over the air from an apt repository this repo publishes, through the "Update packages" menu in recovery or with `sudo apt-get update && sudo apt-get upgrade`. To try pre-release packages, run `sudo ~/extras/set-release-channel.sh testing` on the pedal, and `stable` to go back. [`docs/OTA.md`](./docs/OTA.md) explains the channels.
+
+## Contributing
+
+[`AGENTS.md`](./AGENTS.md) is the front page for people and coding agents alike: how the repo fits together, its rules, and which doc to read before changing each part.
