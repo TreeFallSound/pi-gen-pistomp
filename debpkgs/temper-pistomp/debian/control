@@ -1,0 +1,15 @@
+Source: temper-pistomp
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13), git, meson, ninja-build, pkg-config,
+ libasound2-dev, libfftw3-dev, lv2-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/creativeintent/temper
+
+Package: temper-pistomp
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Temper distortion, headless LV2 build
+ DSP-only LV2 build of Creative Intent's Temper (from DISTRHO-Ports) for
+ pi-Stomp: no editor and no OpenGL dependency. MOD UI included.

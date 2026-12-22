@@ -82,6 +82,12 @@ FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
 SFIZZ_REPO="https://github.com/sfztools/sfizz-ui.git"
 SFIZZ_TAG="1.2.3"
 
+# --- Helm and Temper (headless LV2 rebuilds) ---
+HELM_REPO="https://github.com/TreeFallSound/helm.git"
+HELM_REF="588c5f0be9fdc6f6b94fed3e362c0cdf251dab4d"
+DISTRHO_PORTS_REPO="https://github.com/TreeFallSound/DISTRHO-Ports.git"
+DISTRHO_PORTS_REF="d02f5c1d63ac5fd08e60c1336e180fd73e2d28c4"
+
 # --- fluidsynth-headless ---
 FLUIDSYNTH_VERSION="2.5.2"
 FLUIDSYNTH_URL="https://github.com/FluidSynth/fluidsynth/archive/v${FLUIDSYNTH_VERSION}.tar.gz"
