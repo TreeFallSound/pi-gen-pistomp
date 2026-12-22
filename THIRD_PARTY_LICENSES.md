@@ -27,7 +27,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | cabsim-lv2 | (VeJa Cabinet Simulator) | ISC (assumed) ³ | VeJa-Plugins (Jan Janssen) | [github.com/VeJa-Plugins/Cabinet-Simulator](https://github.com/VeJa-Plugins/Cabinet-Simulator.git) |
 | ffmpeg-pistomp | 7.1.1 | GPL-3.0+ ² | FFmpeg team | [ffmpeg.org](https://ffmpeg.org) |
 | fluidsynth-headless / libfluidsynth2-compat | 2.5.2 | LGPL-2.1+ | FluidSynth contributors | [github.com/FluidSynth/fluidsynth](https://github.com/FluidSynth/fluidsynth) |
-| helm-pistomp | 0.9.0 (headless fork) | GPL-3.0+; MOD UI used with permission ⁴ | Matt Tytel; MOD UI by popololo46 | [github.com/TreeFallSound/helm](https://github.com/TreeFallSound/helm/tree/pistomp) |
+| helm-pistomp | 0.9.0 (headless fork) | GPL-3.0+ ⁴ | Matt Tytel; MOD UI by popololo46 | [github.com/TreeFallSound/helm](https://github.com/TreeFallSound/helm/tree/pistomp) |
 | hylia | 1.0.1 | GPL v2+ | FalkTX | [github.com/falkTX/Hylia](https://github.com/falkTX/Hylia.git) |
 | jack-capture | git a539d44 | GPL-2.0+ | kmatheussen | [github.com/kmatheussen/jack_capture](https://github.com/kmatheussen/jack_capture.git) |
 | jack-example-tools | Debian release 4-4 | GPL 2 | Debian Multimedia Team | [salsa.debian.org/multimedia-team/jack-example-tools](https://salsa.debian.org/multimedia-team/jack-example-tools.git) |
@@ -51,7 +51,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 >
 > ² `ffmpeg-pistomp` is built with `--enable-gpl --enable-version3 --enable-libx264`, which places the resulting binary under GPL-3.0-or-later (not LGPL).
 >
-> ⁴ Built from the commits pinned as `HELM_REF` and `DISTRHO_PORTS_REF` in [`config.sh`](./config.sh); each `.deb` also records its commit in `Pistomp-Upstream-Commit`. Helm's MOD UI is from [popololo46/modgui](https://github.com/popololo46/modgui). Temper's is built from the [MOD SDK](https://github.com/mod-audio/mod-sdk) templates (GPL-3.0).
+> ⁴ Built from the commits pinned as `HELM_REF` and `DISTRHO_PORTS_REF` in [`config.sh`](./config.sh); each `.deb` also records its commit in `Pistomp-Upstream-Commit`. Helm's MOD UI is by popololo46, from [popololo46/modgui](https://github.com/popololo46/modgui). Temper's is built from the [MOD SDK](https://github.com/mod-audio/mod-sdk) templates (GPL-3.0).
 
 ---
 

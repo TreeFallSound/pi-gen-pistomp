@@ -18,9 +18,8 @@ License: BSD-2-Clause
 
 Files: modgui-bundle/*
 Copyright: popololo46
-License: distributed-with-permission
- MOD UI from https://github.com/popololo46/modgui, distributed by the pi-Stomp
- project with permission. See modgui-bundle/CREDITS.txt.
+License: unspecified
+ MOD UI from https://github.com/popololo46/modgui, which has no license file.
 
 Files: modgui-bundle/modgui/utils/dropdown-white.png
 Copyright: MOD Devices GmbH and mod-sdk contributors
