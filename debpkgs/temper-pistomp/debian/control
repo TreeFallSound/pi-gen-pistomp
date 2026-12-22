@@ -3,7 +3,7 @@ Section: sound
 Priority: optional
 Maintainer: pistomp <pistomp@example.com>
 Build-Depends: debhelper-compat (= 13), git, meson, ninja-build, pkg-config,
- libfftw3-dev, lv2-dev
+ libasound2-dev, libfftw3-dev, lv2-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/creativeintent/temper
 
