@@ -12,9 +12,9 @@ The user must be called `pistomp`, with uid 1000. If Imager renamed it, `firstbo
 
 - `firstboot.sh`, the sudoers file, `ps-run`, `banks.json` and the scripts in `~/extras`;
 - the service units, and several `postinst` scripts, in `debpkgs/`;
-- `settings.py`, `relay.py` and `modhandler.py` in pi-stomp, and `constants.py` in pistomp-recovery.
+- `modhandler.py`, `settings.py`, `relay.py` and `config/schema_v1.py` in pi-stomp, and `device.py` in pistomp-recovery.
 
-`pistomp-usb-mount` and `stage2/01-sys-tweaks` assume uid 1000. To list them all: `git grep --recurse-submodules -nE '/home/pistomp|User=pistomp|pistomp:pistomp|uid=1000'`.
+`pistomp-usb-mount` and `stage2/01-sys-tweaks` assume uid 1000. #129 has a search that finds them, and what it would take to make the name configurable.
 
 ## SSH
 
