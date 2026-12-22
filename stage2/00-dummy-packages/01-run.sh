@@ -5,6 +5,7 @@
 mkdir -p "${ROOTFS_DIR}/pistomp-cache"
 mount --bind /pistomp-cache "${ROOTFS_DIR}/pistomp-cache"
 
+# The later package list cannot identify these earlier installs, so record them for recovery here.
 EARLY_PACKAGES="jack2-pistomp lg-pistomp pistomp-audio"
 
 # Verify the pre-release suite here, on the build container. Failure is fatal
