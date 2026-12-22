@@ -110,6 +110,11 @@ VEJA_BASS_CAB_REF="master"
 VEJA_1960_CAB_REPO="https://github.com/VeJa-Plugins/Marshall-1960.git"
 VEJA_1960_CAB_REF="master"
 
+# --- Ratatouille LV2 plugin (upstream prebuilt arm64 binary) ---
+RATATOUILLE_VERSION="0.9.12"
+RATATOUILLE_URL="https://github.com/brummer10/Ratatouille.lv2/releases/download/v${RATATOUILLE_VERSION}/Ratatouille.lv2-v${RATATOUILLE_VERSION}-linux-arm64.tar.xz"
+RATATOUILLE_SHA256="9eba7b230e0258e83571ba377ac940b621cf1e9f1d38061047cc27ebf7f609b6"
+
 # --- LV2 plugins tarball ---
 LV2_PLUGINS_URL="https://www.treefallsound.com/downloads/lv2plugins.tar.gz"
 LV2_PLUGINS_SHA256=""
