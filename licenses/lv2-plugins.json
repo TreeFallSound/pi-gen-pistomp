@@ -1,0 +1,5493 @@
+[
+ {
+  "bundle": "3BandEQ.lv2",
+  "uri": "http://distrho.sf.net/plugins/3BandEQ",
+  "name": "3 Band EQ",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "3BandSplitter.lv2",
+  "uri": "http://distrho.sf.net/plugins/3BandSplitter",
+  "name": "3 Band Splitter",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "abGate.lv2",
+  "uri": "http://hippie.lt/lv2/gate",
+  "name": "abGate",
+  "version": "2.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Antanas Bruzas"
+ },
+ {
+  "bundle": "advanced-compressor.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Advanced-Compressor",
+  "name": "Compressor Advanced",
+  "version": "1.1",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD Devices"
+ },
+ {
+  "bundle": "advanced-noisegate.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Advanced-NoiseGate",
+  "name": "Noise Gate Advanced",
+  "version": "1.1",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD Devices"
+ },
+ {
+  "bundle": "aether.lv2",
+  "uri": "http://github.com/Dougal-s/Aether",
+  "name": "Aether",
+  "version": "2.1",
+  "declared_license": "http://opensource.org/licenses/MIT",
+  "maintainer": "Dougal Stewart"
+ },
+ {
+  "bundle": "AirFont320.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_AirFont320",
+  "name": "AirFont320",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "Airwindows-Acceleration2.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/acceleration2",
+  "name": "Acceleration2",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-ADClip7.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/adclip7",
+  "name": "ADClip7",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Baxandall.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/baxandall",
+  "name": "Baxandall",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Capacitor.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/capacitor",
+  "name": "Capacitor",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Capacitor2.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/capacitor2",
+  "name": "Capacitor2",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Channel8.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/channel8",
+  "name": "Channel8",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-ClipOnly.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/cliponly",
+  "name": "ClipOnly",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-ClipOnly2.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/cliponly2",
+  "name": "ClipOnly2",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Console7Buss.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/console7buss",
+  "name": "Console7Buss",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Console7Cascade.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/console7cascade",
+  "name": "Console7Cascade",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Console7Channel.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/console7channel",
+  "name": "Console7Channel",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Console7Crunch.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/console7crunch",
+  "name": "Console7Crunch",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-DeBess.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/debess",
+  "name": "DeBess",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Dyno.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/dyno",
+  "name": "Dyno",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-EdIsDim.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/edisdim",
+  "name": "EdIsDim",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-EveryTrim.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/everytrim",
+  "name": "EveryTrim",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Galactic.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/galactic",
+  "name": "Galactic",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Mackity.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/mackity",
+  "name": "Mackity",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-MidSide.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/midside",
+  "name": "MidSide",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Mojo.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/mojo",
+  "name": "Mojo",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-MV.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/mv",
+  "name": "MV",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Nikola.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/nikola",
+  "name": "Nikola",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-PocketVerbs.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/pocketverbs",
+  "name": "PocketVerbs",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Pressure5.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/pressure5",
+  "name": "Pressure5",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Sidepass.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/sidepass",
+  "name": "Sidepass",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Spiral.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/spiral",
+  "name": "Spiral",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-StarChild.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/starchild",
+  "name": "StarChild",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "Airwindows-Vibrato.lv2",
+  "uri": "https://hannesbraun.net/ns/lv2/airwindows/vibrato",
+  "name": "Vibrato",
+  "version": "2.0",
+  "declared_license": "https://opensource.org/licenses/MIT",
+  "maintainer": "Hannes Braun"
+ },
+ {
+  "bundle": "alo.lv2",
+  "uri": "http://devcurmudgeon.com/alo",
+  "name": "ALO",
+  "version": "0.9",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": null
+ },
+ {
+  "bundle": "am_pitchshift-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/amPitchshift",
+  "name": "AM pitchshifter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "amp.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/amp",
+  "name": "Hex Chain Amp",
+  "version": "2.51",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "AmplitudeImposer.lv2",
+  "uri": "http://www.niallmoody.com/ndcplugs/ampimposer.htm",
+  "name": "Amplitude Imposer",
+  "version": "0.1",
+  "declared_license": "MIT",
+  "maintainer": "ndc Plugs"
+ },
+ {
+  "bundle": "amsynth.lv2",
+  "uri": "http://code.google.com/p/amsynth/amsynth",
+  "name": "amsynth",
+  "version": "1.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Nick Dowell"
+ },
+ {
+  "bundle": "analogue_osc-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/analogueOsc",
+  "name": "Analogue Oscillator",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "artyfx-bitta.lv2",
+  "uri": "http://www.openavproductions.com/artyfx#bitta",
+  "name": "Bitta",
+  "version": "2.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "OpenAV"
+ },
+ {
+  "bundle": "artyfx.lv2",
+  "uri": "http://www.openavproductions.com/artyfx#filta",
+  "name": "Filta",
+  "version": "2.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "OpenAV"
+ },
+ {
+  "bundle": "artyfx.lv2",
+  "uri": "http://www.openavproductions.com/artyfx#kuiza",
+  "name": "Kuiza",
+  "version": "2.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "OpenAV"
+ },
+ {
+  "bundle": "artyfx.lv2",
+  "uri": "http://www.openavproductions.com/artyfx#roomy",
+  "name": "Roomy",
+  "version": "2.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "OpenAV"
+ },
+ {
+  "bundle": "audio-bridge.lv2",
+  "uri": "https://falktx.com/plugins/audio-bridge#capture",
+  "name": "Audio Capture",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/AGPL-3.0",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "audio-bridge.lv2",
+  "uri": "https://falktx.com/plugins/audio-bridge#playback",
+  "name": "Audio Playback",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/AGPL-3.0",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "AudioToCVPitch.lv2",
+  "uri": "https://distrho.kx.studio/plugins/pitchtracking#cv",
+  "name": "AudioToCV Pitch",
+  "version": "2.0",
+  "declared_license": "http://spdx.org/licenses/GPL-3.0-or-later.html",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "avocado.lv2",
+  "uri": "http://remaincalm.org/plugins/avocado",
+  "name": "avocado",
+  "version": "2.0",
+  "declared_license": "LGPL3",
+  "maintainer": "remaincalm.org"
+ },
+ {
+  "bundle": "b_overdrive",
+  "uri": "http://gareus.org/oss/lv2/b_overdrive",
+  "name": "setBfree Organ Overdrive",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "b_reverb",
+  "uri": "http://gareus.org/oss/lv2/b_reverb",
+  "name": "setBfree Organ Reverb",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "b_synth",
+  "uri": "http://gareus.org/oss/lv2/b_synth",
+  "name": "setBfree DSP Tonewheel Organ",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "b_whirl",
+  "uri": "http://gareus.org/oss/lv2/b_whirl#simple",
+  "name": "setBfree Whirl Speaker (Old version)",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "b_whirl_mod",
+  "uri": "http://gareus.org/oss/lv2/b_whirl#mod",
+  "name": "setBfree Whirl Speaker",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "b_whirl_xt",
+  "uri": "http://gareus.org/oss/lv2/b_whirl#extended",
+  "name": "setBfree Whirl Speaker - Extended Version",
+  "version": "2058.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "balance.lv2",
+  "uri": "http://gareus.org/oss/lv2/balance",
+  "name": "Stereo Balance Control",
+  "version": "1538.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "bandpass_a_iir-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/bandpass_a_iir",
+  "name": "Glame Bandpass Analog Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "bandpass_iir-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/bandpass_iir",
+  "name": "Glame Bandpass Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "batteur.lv2",
+  "uri": "https://github.com/paulfd/batteur",
+  "name": "batteur",
+  "version": "1.0",
+  "declared_license": "https://spdx.org/licenses/ISC",
+  "maintainer": "Paul Ferrand"
+ },
+ {
+  "bundle": "bentdelay.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#bentdelay",
+  "name": "the infamous bent delay",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "Black_Pearl_4A.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_Black_Pearl_4A",
+  "name": "Black Pearl 4A",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "Black_Pearl_4B.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_Black_Pearl_4B",
+  "name": "Black Pearl 4B",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "Black_Pearl_5.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_Black_Pearl_5",
+  "name": "Black Pearl 5",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "blop.lv2",
+  "uri": "http://drobilla.net/plugins/blop/sawtooth",
+  "name": "Sawtooth",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-3.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "blop.lv2",
+  "uri": "http://drobilla.net/plugins/blop/square",
+  "name": "Square",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-3.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "blop.lv2",
+  "uri": "http://drobilla.net/plugins/blop/triangle",
+  "name": "Triangle",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-3.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "bluesbreaker.lv2",
+  "uri": "urn:brummer:bluesbreaker",
+  "name": "bluesbreaker",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "bode_shifter-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/bodeShifter",
+  "name": "Bode frequency shifter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "bolliedelay.lv2",
+  "uri": "https://ca9.eu/lv2/bolliedelay",
+  "name": "Bollie Delay",
+  "version": "2.6",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Bollie"
+ },
+ {
+  "bundle": "bolliedelayxt.lv2",
+  "uri": "https://ca9.eu/lv2/bolliedelayxt",
+  "name": "Bollie Delay XT",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Bollie"
+ },
+ {
+  "bundle": "boreas.lv2",
+  "uri": "http://boreas.local/plugins/boreas",
+  "name": "Boreas",
+  "version": "1.0",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "Stefan"
+ },
+ {
+  "bundle": "butterworth-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/butthigh_iir",
+  "name": "GLAME Butterworth Highpass",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "butterworth-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/buttlow_iir",
+  "name": "GLAME Butterworth Lowpass",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "butterworth-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/bwxover_iir",
+  "name": "Glame Butterworth X-over Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "cab.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/cab",
+  "name": "Hex Chain Cabinet",
+  "version": "1.45",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "cabsim-IR-loader.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/cabsim-IR-loader",
+  "name": "IR loader cabsim",
+  "version": "1.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "cabsim.lv2",
+  "uri": "http://VeJaPlugins.com/plugins/Release/cabsim",
+  "name": "Cabinet",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "VeJa Plugins"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/BassEnhancer",
+  "name": "Calf Bass Enhancer",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/CompensationDelay",
+  "name": "Calf Compensation Delay Line",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Compressor",
+  "name": "Calf Compressor",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Crusher",
+  "name": "Calf Crusher",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/EnvelopeFilter",
+  "name": "Calf Envelope Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Equalizer5Band",
+  "name": "Calf Equalizer 5 Band",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Exciter",
+  "name": "Calf Exciter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Filter",
+  "name": "Calf Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Flanger",
+  "name": "Calf Flanger",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Gate",
+  "name": "Calf Gate",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/MonoCompressor",
+  "name": "Calf Mono Compressor",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Monosynth",
+  "name": "Calf Monosynth",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/MultiChorus",
+  "name": "Calf Multi Chorus",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Organ",
+  "name": "Calf Organ",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Phaser",
+  "name": "Calf Phaser",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Pulsator",
+  "name": "Calf Pulsator",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Reverb",
+  "name": "Calf Reverb",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Saturator",
+  "name": "Calf Saturator",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/VintageDelay",
+  "name": "Calf Vintage Delay",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "calf.lv2",
+  "uri": "http://calf.sourceforge.net/plugins/Wavetable",
+  "name": "Calf Wavetable",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "Calf Studio Gear"
+ },
+ {
+  "bundle": "carla-audiogain.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/audiogain",
+  "name": "Audio Gain (Mono)",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-audiogain.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/audiogain_s",
+  "name": "Audio Gain (Stereo)",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-files.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/audiofile",
+  "name": "Audio File",
+  "version": "150.22",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-files.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midifile",
+  "name": "MIDI File",
+  "version": "150.22",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midichanab",
+  "name": "MIDI Channel A/B",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "Milk Brewster"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midichanfilter",
+  "name": "MIDI Channel Filter",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midichannelize",
+  "name": "MIDI Channelize",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midigain",
+  "name": "MIDI Gain",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midijoin",
+  "name": "MIDI Join",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/midisplit",
+  "name": "MIDI Split",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "carla-miditools.lv2",
+  "uri": "http://kxstudio.sf.net/carla/plugins/miditranspose",
+  "name": "MIDI Transpose",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "ChowCentaur.lv2",
+  "uri": "https://github.com/jatinchowdhury18/KlonCentaur",
+  "name": "ChowCentaur",
+  "version": "2.4",
+  "declared_license": null,
+  "maintainer": "Jatin Chowdhury"
+ },
+ {
+  "bundle": "CollisionDrive.lv2",
+  "uri": "https://github.com/brummer10/CollisionDrive",
+  "name": "CollisionDrive",
+  "version": "1.3",
+  "declared_license": null,
+  "maintainer": "brummer10"
+ },
+ {
+  "bundle": "comb-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/comb_c",
+  "name": "Comb delay line, cubic spline interpolation",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "comb-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/comb_l",
+  "name": "Comb delay line, linear interpolation",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "comb-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/comb_n",
+  "name": "Comb delay line, noninterpolating",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "comp.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/comp",
+  "name": "Hex Chain Compressor",
+  "version": "2.30",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "compressor.lv2",
+  "uri": "http://VeJaPlugins.com/plugins/Release/Compressor",
+  "name": "Compressor",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "VeJa Plugins"
+ },
+ {
+  "bundle": "crossover_dist-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/crossoverDist",
+  "name": "Crossover distortion",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "Crypt.lv2",
+  "uri": "https://github.com/vitling/crypt",
+  "name": "Crypt",
+  "version": "0.3",
+  "declared_license": null,
+  "maintainer": "Vitling"
+ },
+ {
+  "bundle": "CycleShifter.lv2",
+  "uri": "http://www.niallmoody.com/ndcplugs/cycleshifter.htm",
+  "name": "Cycle Shifter",
+  "version": "0.1",
+  "declared_license": "MIT",
+  "maintainer": "ndc Plugs"
+ },
+ {
+  "bundle": "Dearmondo610.lv2",
+  "uri": "urn:hvcc:DeArmondo610",
+  "name": "DeArmondo610",
+  "version": "1.2",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "Jim Auge'"
+ },
+ {
+  "bundle": "decimator-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/decimator",
+  "name": "Decimator",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "delay.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/delay",
+  "name": "Hex Chain Delay",
+  "version": "1.29",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "delayorama-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/delayorama",
+  "name": "Delayorama",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "deteriorate.lv2",
+  "uri": "http://github.com/blablack/deteriorate-lv2/downsampler_mono",
+  "name": "Downsampler - Mono",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond"
+ },
+ {
+  "bundle": "deteriorate.lv2",
+  "uri": "http://github.com/blablack/deteriorate-lv2/downsampler_stereo",
+  "name": "Downsampler - Stereo",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond"
+ },
+ {
+  "bundle": "deteriorate.lv2",
+  "uri": "http://github.com/blablack/deteriorate-lv2/granulator_mono",
+  "name": "Granulator - Mono",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond"
+ },
+ {
+  "bundle": "deteriorate.lv2",
+  "uri": "http://github.com/blablack/deteriorate-lv2/granulator_stereo",
+  "name": "Granulator - Stereo",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond"
+ },
+ {
+  "bundle": "dexed.lv2",
+  "uri": "https://github.com/dcoredump/dexed.lv2",
+  "name": "Dexed",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/asl20",
+  "maintainer": "dcoredump"
+ },
+ {
+  "bundle": "Dimension_IV.lv2",
+  "uri": "urn:hvcc:Dimension_IV",
+  "name": "Dimension IV",
+  "version": "1.0",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "Jim Auge'"
+ },
+ {
+  "bundle": "dirty-talk.lv2",
+  "uri": "https://github.com/pilali/Dirty-Talk",
+  "name": "Dirty Talk",
+  "version": "4.0",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "Pilal"
+ },
+ {
+  "bundle": "distrho-a-comp.lv2",
+  "uri": "urn:distrho:a-comp",
+  "name": "DIE Compressor",
+  "version": "2.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-comp.lv2",
+  "uri": "urn:distrho:a-comp#stereo",
+  "name": "DIE Compressor (stereo)",
+  "version": "2.2",
+  "declared_license": "GPL v2+",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-delay.lv2",
+  "uri": "urn:distrho:a-delay",
+  "name": "DIE Delay",
+  "version": "4.2",
+  "declared_license": "GPL v2+",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-eq.lv2",
+  "uri": "urn:distrho:a-eq",
+  "name": "DIE EQ",
+  "version": "2.2",
+  "declared_license": "GPL v2+",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-exp.lv2",
+  "uri": "urn:distrho:a-exp",
+  "name": "DIE Expander",
+  "version": "2.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-exp.lv2",
+  "uri": "urn:distrho:a-exp#stereo",
+  "name": "DIE Expander (stereo)",
+  "version": "2.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "distrho-a-fluidsynth.lv2",
+  "uri": "urn:distrho:a-fluidsynth",
+  "name": "DIE Fluid Synth",
+  "version": "2.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "DISTRHO",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "distrho-a-reverb.lv2",
+  "uri": "urn:distrho:a-reverb",
+  "name": "DIE Reverb",
+  "version": "2.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": null
+ },
+ {
+  "bundle": "DragonflyEarlyReflections.lv2",
+  "uri": "urn:dragonfly:early",
+  "name": "Dragonfly Early Reflections",
+  "version": "4.6",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Michael Willis"
+ },
+ {
+  "bundle": "DragonflyHallReverb.lv2",
+  "uri": "https://github.com/michaelwillis/dragonfly-reverb",
+  "name": "Dragonfly Hall Reverb",
+  "version": "4.6",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Michael Willis and Rob vd Berg"
+ },
+ {
+  "bundle": "DragonflyPlateReverb.lv2",
+  "uri": "urn:dragonfly:plate",
+  "name": "Dragonfly Plate Reverb",
+  "version": "4.6",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Michael Willis"
+ },
+ {
+  "bundle": "DragonflyRoomReverb.lv2",
+  "uri": "urn:dragonfly:room",
+  "name": "Dragonfly Room Reverb",
+  "version": "4.6",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Michael Willis"
+ },
+ {
+  "bundle": "drive.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/drive",
+  "name": "Hex Chain Drive",
+  "version": "1.38",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "drowaudio-distortion.lv2",
+  "uri": "http://www.drowaudio.co.uk/audio/audio_plugins/distortion",
+  "name": "dRowAudio: Distortion",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "dRowAudio"
+ },
+ {
+  "bundle": "drowaudio-distortionshaper.lv2",
+  "uri": "http://www.drowaudio.co.uk/audio/audio_plugins/distortion_shaper",
+  "name": "dRowAudio: Distortion Shaper",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "dRowAudio"
+ },
+ {
+  "bundle": "drowaudio-flanger.lv2",
+  "uri": "http://www.drowaudio.co.uk/audio/audio_plugins/flanger",
+  "name": "dRowAudio: Flanger",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "dRowAudio"
+ },
+ {
+  "bundle": "drowaudio-reverb.lv2",
+  "uri": "http://www.drowaudio.co.uk/audio/audio_plugins/reverb",
+  "name": "dRowAudio: Reverb",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "dRowAudio"
+ },
+ {
+  "bundle": "drowaudio-tremolo.lv2",
+  "uri": "http://www.drowaudio.co.uk/audio/audio_plugins/tremolo",
+  "name": "dRowAudio Tremolo",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "dRowAudio"
+ },
+ {
+  "bundle": "Echomatica.lv2",
+  "uri": "urn:hvcc:Echomatica",
+  "name": "Echomatica",
+  "version": "2.1",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "Jim Auge'"
+ },
+ {
+  "bundle": "ewham.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#ewham",
+  "name": "the infamous ewham",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "fat1.lv2",
+  "uri": "http://gareus.org/oss/lv2/fat1",
+  "name": "x42-Autotune",
+  "version": "2049.11",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "fat1.lv2",
+  "uri": "http://gareus.org/oss/lv2/fat1#microtonal",
+  "name": "x42-Autotune (microtonal)",
+  "version": "2049.11",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "fat1.lv2",
+  "uri": "http://gareus.org/oss/lv2/fat1#scales",
+  "name": "x42-Autotune (scales)",
+  "version": "2049.11",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "FatFrog.lv2",
+  "uri": "https://github.com/brummer10/FatFrog#_FatFrog_",
+  "name": "FatFrog",
+  "version": "35.7",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer10"
+ },
+ {
+  "bundle": "fil4.lv2",
+  "uri": "http://gareus.org/oss/lv2/fil4#mono",
+  "name": "x42-eq - Parametric Equalizer Mono",
+  "version": "1.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "fil4.lv2",
+  "uri": "http://gareus.org/oss/lv2/fil4#stereo",
+  "name": "x42-eq - Parametric Equalizer Stereo",
+  "version": "1.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "floaty.lv2",
+  "uri": "http://remaincalm.org/plugins/floaty",
+  "name": "floaty",
+  "version": "2.0",
+  "declared_license": "LGPL3",
+  "maintainer": "remaincalm.org"
+ },
+ {
+  "bundle": "FluidBass.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidBass",
+  "name": "Fluid Bass",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidBrass.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidBrass",
+  "name": "Fluid Brass",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidChromPerc.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidChromPerc",
+  "name": "Fluid Chromatic Percussion",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidDrums.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidDrums",
+  "name": "Fluid Drums",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidEnsemble.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidEnsemble",
+  "name": "Fluid Ensemble",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidEthnic.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidEthnic",
+  "name": "Fluid Ethnic",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidGM.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidGM",
+  "name": "FluidGM",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidGuitars.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidGuitars",
+  "name": "Fluid Guitars",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidOrgans.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidOrgans",
+  "name": "Fluid Organs",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidPercussion.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidPercussion",
+  "name": "Fluid Percussion",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidPianos.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidPianos",
+  "name": "Fluid Pianos",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidPipes.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidPipes",
+  "name": "Fluid Pipes",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidReeds.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidReeds",
+  "name": "Fluid Reeds",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidSoundFX.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidSoundFX",
+  "name": "Fluid SoundFX",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidStrings.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidStrings",
+  "name": "Fluid Strings",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidSynthFX.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidSynthFX",
+  "name": "Fluid SynthFX",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidSynthLeads.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidSynthLeads",
+  "name": "Fluid SynthLeads",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "FluidSynthPads.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_FluidSynthPads",
+  "name": "Fluid SynthPads",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/parametric1",
+  "name": "4-Band Parametric Filter",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/cs_phaser1",
+  "name": "CS Phaser 1",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/mvchpf1",
+  "name": "Moog High-Pass Filter 1",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/mvclpf1",
+  "name": "Moog Low-Pass Filter 1",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/mvclpf2",
+  "name": "Moog Low-Pass Filter 2",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/mvclpf3",
+  "name": "Moog Low-Pass Filter 3",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/mvclpf4",
+  "name": "Moog Low-Pass Filter 4",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/pulse_vco",
+  "name": "Pulse VCO",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/rec_vco",
+  "name": "Rec VCO",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/reverb_amb",
+  "name": "reverb-amb",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp-labs.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/saw_vco",
+  "name": "Saw VCO",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/autowah",
+  "name": "Auto-wah",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/cs_chorus1",
+  "name": "CS Chorus 1",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/cs_chorus2",
+  "name": "CS Chorus 2",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/cs_phaser1_lfo",
+  "name": "CS Phaser 1 with LFO",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/reverb",
+  "name": "reverb",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "fomp.lv2",
+  "uri": "http://drobilla.net/plugins/fomp/triple_chorus",
+  "name": "Triple chorus",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/gpl-2.0",
+  "maintainer": "David Robillard"
+ },
+ {
+  "bundle": "Freakclip.lv2",
+  "uri": "http://faust-lv2.googlecode.com/Freakclip",
+  "name": "Freakclip",
+  "version": "1.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Pjotr Lasschuit"
+ },
+ {
+  "bundle": "Freaktail.lv2",
+  "uri": "http://faust-lv2.googlecode.com/Freaktail",
+  "name": "Freaktail",
+  "version": "1.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Pjotr Lasschuit"
+ },
+ {
+  "bundle": "fuzz.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/fuzz",
+  "name": "Hex Chain Fuzz",
+  "version": "1.32",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "gate-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/gate",
+  "name": "Gate",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "gate.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/gate",
+  "name": "Hex Chain Noise Gate",
+  "version": "1.27",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "Granulator.lv2",
+  "uri": "http://faust-lv2.googlecode.com/Granulator",
+  "name": "Granulator",
+  "version": "1.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Mayank Sanganeria"
+ },
+ {
+  "bundle": "guitarmidi.lv2",
+  "uri": "http://github.com/geraldmwangi/GuitarMidi-LV2",
+  "name": "Guitar Midi",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": null
+ },
+ {
+  "bundle": "gverb-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/gverb",
+  "name": "GVerb",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "gx_amp.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_amp#GUITARIX",
+  "name": "GxAmplifier-X",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_amp_stereo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_amp_stereo#GUITARIX_ST",
+  "name": "GxAmplifier Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_ampegsvt.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_ampegsvt_#_ampegsvt_",
+  "name": "GxSVT",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_AxisFace.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_AxisFace_#_AxisFace_",
+  "name": "GxAxisFace",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_bajatubedriver.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_bajatubedriver_#_bajatubedriver_",
+  "name": "GxBaJaTubeDriver",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "gx_barkgraphiceq.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_barkgraphiceq_#_barkgraphiceq_",
+  "name": "GxBarkGraphicEQ",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_blueamp.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_blueamp_#_blueamp_",
+  "name": "GxBlueAmp",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_boobtube.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_boobtube_#_boobtube_",
+  "name": "GxBoobTube",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_bottlerocket.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_bottlerocket_#_bottlerocket_",
+  "name": "GxBottleRocket",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_cabinet.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_cabinet#CABINET",
+  "name": "GxCabinet",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_chorus.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_chorus_stereo#_chorus_stereo",
+  "name": "GxChorus-Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_clubdrive.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_clubdrive_#_clubdrive_",
+  "name": "GxClubDrive",
+  "version": "37.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_colwah.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_colwah_#_colwah_",
+  "name": "GxWahwah",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_compressor.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_compressor#_compressor",
+  "name": "GxCompressor",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_CreamMachine.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_CreamMachine_#_CreamMachine_",
+  "name": "GxCreamMachine",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_cstb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_cstb_#_cstb_",
+  "name": "GxColorSoundTonebender",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_delay.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_delay_stereo#_delay_stereo",
+  "name": "GxDelay-Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_denoiser2.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_denoiser2_#_denoiser2_",
+  "name": "GxDenoiser2",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_detune.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_",
+  "name": "Gxdetune",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_digital_delay.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_digital_delay_#_digital_delay_",
+  "name": "Gxdigital_delay",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_digital_delay_st.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_digital_delay_st_#_digital_delay_st_",
+  "name": "Gxdigital_delay_st",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_DistortionPlus.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_DistortionPlus_#_DistortionPlus_",
+  "name": "GxDistortionPlus",
+  "version": "36.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_DOP250.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_DOP250_#_DOP250_",
+  "name": "GxDOP250",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_duck_delay.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_duck_delay_#_duck_delay_",
+  "name": "Gxduck_delay",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_duck_delay_st.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_duck_delay_st_#_duck_delay_st_",
+  "name": "Gxduck_delay_st",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_echo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_echo_stereo#_echo_stereo",
+  "name": "GxEcho-Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_epic.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_epic_#_epic_",
+  "name": "GxEpic",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_eternity.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_eternity_#_eternity_",
+  "name": "GxEternity",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_expander.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_expander#_expander",
+  "name": "GxExpander",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_fenderizer.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_fenderizer_#_fenderizer_",
+  "name": "GxFenderizer",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_flanger.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_flanger#_flanger",
+  "name": "GxFlanger",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_fumaster.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_fumaster_#_fumaster_",
+  "name": "GxFuzzMaster",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_fuzz.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_fuzz_#fuzz_",
+  "name": "GxFuzz",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_fuzzface.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_fuzzface_#_fuzzface_",
+  "name": "GxFuzzFaceJH-2",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_fuzzfacefm.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_fuzzfacefm_#_fuzzfacefm_",
+  "name": "GxFuzzFaceFullerMod",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_gcb_95.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_gcb_95_#_gcb_95_",
+  "name": "GxCrybabyGCB95",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_graphiceq.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_graphiceq_#_graphiceq_",
+  "name": "GxGraphicEQ",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_guvnor.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_guvnor_#_guvnor_",
+  "name": "GxGuvnor",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_Heathkit.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_Heathkit_#_Heathkit_",
+  "name": "GxHeathkit",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_hfb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_hfb_#_hfb_",
+  "name": "GxHighFrequencyBrightener",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_hogsfoot.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_hogsfoot_#_hogsfoot_",
+  "name": "GxHogsFoot",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_hornet.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_hornet_#_hornet_",
+  "name": "GxHornet",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_hotbox.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_hotbox_#_hotbox_",
+  "name": "GxHotBox",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_hyperion.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_hyperion_#_hyperion_",
+  "name": "GxHyperion",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_jcm800pre.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_jcm800pre_#_jcm800pre_",
+  "name": "GxJCM800pre",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_jcm800pre_st.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_jcm800pre_st#_jcm800pre_st",
+  "name": "GxJCM800pre ST",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_KnightFuzz.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_KnightFuzz_#_KnightFuzz_",
+  "name": "GxKnightFuzz",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_liquiddrive.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_liquiddrive_#_liquiddrive_",
+  "name": "GxLiquidDrive",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_luna.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_luna_#_luna_",
+  "name": "GxLuna",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_maestro_fz1b.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_maestro_fz1b_#_maestro_fz1b_",
+  "name": "GxFz1b",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_maestro_fz1s.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_maestro_fz1s_#_maestro_fz1s_",
+  "name": "GxFz1s",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_mbcompressor.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mbcompressor_#_mbcompressor_",
+  "name": "GxMultiBandCompressor",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_mbdelay.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mbdelay_#_mbdelay_",
+  "name": "GxMultiBandDelay",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_mbdistortion.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mbdistortion_#_mbdistortion_",
+  "name": "GxMultiBandDistortion",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_mbecho.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mbecho_#_mbecho_",
+  "name": "GxMultiBandEcho",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_mbreverb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mbreverb_#_mbreverb_",
+  "name": "GxMultiBandReverb",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_MicroAmp.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_MicroAmp_#_MicroAmp_",
+  "name": "GxMicroAmp",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_mole.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_mole_#_mole_",
+  "name": "GxMole",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_muff.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_muff_#_muff_",
+  "name": "GxMuff",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_oc_2.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_oc_2_#_oc_2_",
+  "name": "GxOC-2",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_osmu.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_osmu_#_osmu_",
+  "name": "GxOsMutantes",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_overdriver.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_overdriver_#_overdriver_",
+  "name": "GxOverDriver",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_phaser.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_phaser#_phaser",
+  "name": "GxPhaser",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_plexi.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_plexi_#_plexi_",
+  "name": "GxPlexi",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_pushpull.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_pushpull_#_pushpull_",
+  "name": "GxPushPull",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_quack.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_quack_#_quack_",
+  "name": "GxQuack",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_rangem.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_rangem_#_rangem_",
+  "name": "GxRangemaster",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_redeye.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_redeye#vibrochump",
+  "name": "GxRedeye Vibro Chump",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_reverb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_reverb_stereo#_reverb_stereo",
+  "name": "GxReverb-Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_room_simulator.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_room_simulator_#_room_simulator_",
+  "name": "Gxroom_simulator",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_saturate.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_saturate_#_saturate_",
+  "name": "GxSaturator",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_scream.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_scream_#_scream_",
+  "name": "GxScreamingBird",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_sd1sim.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_sd1sim_#_sd1sim_",
+  "name": "GxSD1",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_sd2lead.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_sd2lead_#_sd2lead_",
+  "name": "GxSD2Lead",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_shakatube.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_shakatube_#_shakatube_",
+  "name": "GxShakaTube",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_shimmizita.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_shimmizita_#_shimmizita_",
+  "name": "Gxshimmizita",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "gx_sloopyblue.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_sloopyblue_#_sloopyblue_",
+  "name": "GxSloopyBlue",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_slowgear.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_slowgear_#_slowgear_",
+  "name": "GxSlowGear",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_studiopre.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_studiopre#studiopre",
+  "name": "GxAlembic",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "gx_studiopre_st.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_studiopre_st#studiopre_st",
+  "name": "Gx Studio Preamp Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_SunFace.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_SunFace_#_SunFace_",
+  "name": "GxSunFace",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_supersonic.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_supersonic_#_supersonic_",
+  "name": "GxSupersonic",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "gx_susta.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_susta_#_susta_",
+  "name": "GxSustainer",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_switched_tremolo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_switched_tremolo_#_switched_tremolo_",
+  "name": "Gxswitched_tremolo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_timray.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_timray_#_timray_",
+  "name": "GxTimRay",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "gx_tonemachine.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_tonemachine_#_tonemachine_",
+  "name": "GxToneMachine",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_tonemender.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_tonemender_#_tonemender_",
+  "name": "GxToneMender",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_tremolo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_tremolo#_tremolo",
+  "name": "GxTremolo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_TubeDistortion.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_TubeDistortion_#_TubeDistortion_",
+  "name": "GxTubeDistortion",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_ultracab.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_ultracab_#_ultracab_",
+  "name": "GxUltraCab",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_uvox.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_uvox_#_uvox_",
+  "name": "GxUVox720k",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_valvecaster.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_valvecaster_#_valvecaster_",
+  "name": "GxValveCaster",
+  "version": "38.1",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": " Guitarix  team"
+ },
+ {
+  "bundle": "gx_vfm.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_vfm_#_vfm_",
+  "name": "GxVintageFuzzMaster",
+  "version": "28.4",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_vmk2d.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_vmk2d_#_vmk2d_",
+  "name": "GxVMK2",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_voodoo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_voodoo_#_voodoo_",
+  "name": "GxVoodooFuzz",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_voxbass.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_voxbass_#_voxbass_",
+  "name": "GxVBassPreAmp",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_voxtb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_voxtb_#_voxtb_",
+  "name": "GxVoxTonebender",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_vstb.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_vstb_#_vstb_",
+  "name": "GxSuppaToneBender",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gx_zita_rev1.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_zita_rev1_stereo#_zita_rev1_stereo",
+  "name": "GxZita_rev1-Stereo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gx_Zoom.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_Zoom_#_Zoom_",
+  "name": "GxZoom",
+  "version": "34.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "gxautowah.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxautowah#autowah",
+  "name": "GxAutoWah",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxbooster.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxbooster#booster",
+  "name": "GxBooster",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "GxSwitchlessWah.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gx_switchless_wah#wah",
+  "name": "GxSwitchlessWah",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxtilttone.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxtilttone#tilttone",
+  "name": "GxTiltTone",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxts9.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxts9#ts9sim",
+  "name": "GxTubeScreamer",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxtubetremelo.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxtubetremelo#tubetremelo",
+  "name": "GxTubeTremelo",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxtubevibrato.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxtubevibrato#tubevibrato",
+  "name": "GxTubeVibrato",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "gxwah.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/gxautowah#wah",
+  "name": "GxWah",
+  "version": "28.3",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix"
+ },
+ {
+  "bundle": "Harmless.lv2",
+  "uri": "https://github.com/ninodewit/SHIRO-Plugins/plugins/harmless",
+  "name": "Harmless",
+  "version": "2.0",
+  "declared_license": "ISC",
+  "maintainer": "SHIRO"
+ },
+ {
+  "bundle": "Harmonic_Exciter.lv2",
+  "uri": "https://github.com/brummer10/HarmonicExciter",
+  "name": "Harmonic Exciter",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "Helm.lv2",
+  "uri": "http://tytel.org/helm",
+  "name": "Helm",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "Matt Tytel"
+ },
+ {
+  "bundle": "hexforge.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/hexforge",
+  "name": "Hex Forge",
+  "version": "1.175",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "hip2b.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#hip2b",
+  "name": "the infamous Hip2B",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "hvcc-WOW.lv2",
+  "uri": "urn:hvcc:WOW",
+  "name": "WOW",
+  "version": "0.0",
+  "declared_license": null,
+  "maintainer": "J.Velcl@seznam.cz"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/erreverb/mono",
+  "name": "Invada Early Reflection Reverb (mono in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/erreverb/sum",
+  "name": "Invada Early Reflection Reverb (sum L+R in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/filter/hpf/mono",
+  "name": "Invada High Pass Filter (mono)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/filter/hpf/stereo",
+  "name": "Invada High Pass Filter (stereo)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/input",
+  "name": "Invada Input Module",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/filter/lpf/mono",
+  "name": "Invada Low Pass Filter (mono)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/filter/lpf/stereo",
+  "name": "Invada Low Pass Filter (stereo)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/testtone",
+  "name": "Invada Test Tones",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/tube/mono",
+  "name": "Invada Tube Distortion (mono)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada-labs.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/tube/stereo",
+  "name": "Invada Tube Distortion (stereo)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/compressor/mono",
+  "name": "Invada Compressor (mono)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/compressor/stereo",
+  "name": "Invada Compressor (stereo)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/delay/mono",
+  "name": "Invada Delay Munge (mono in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/delay/sum",
+  "name": "Invada Delay Munge (sum L+R in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/phaser/mono",
+  "name": "Invada Stereo Phaser (mono in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/phaser/stereo",
+  "name": "Invada Stereo Phaser (stereo in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "invada.lv2",
+  "uri": "http://invadarecords.com/plugins/lv2/phaser/sum",
+  "name": "Invada Stereo Phaser (sum L+R in)",
+  "version": "2.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Invada"
+ },
+ {
+  "bundle": "JuceOPL.lv2",
+  "uri": "https://bsutherland.github.io/JuceOPLVSTi/",
+  "name": "JuceOPL",
+  "version": "2.0",
+  "declared_license": null,
+  "maintainer": "Plainweave Software"
+ },
+ {
+  "bundle": "karaoke-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/karaoke",
+  "name": "Karaoke",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "Kars.lv2",
+  "uri": "http://distrho.sf.net/plugins/Kars",
+  "name": "Kars",
+  "version": "2.1",
+  "declared_license": "ISC",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "Larynx.lv2",
+  "uri": "https://github.com/ninodewit/SHIRO-Plugins/plugins/larynx",
+  "name": "Larynx",
+  "version": "2.0",
+  "declared_license": "ISC",
+  "maintainer": "SHIRO"
+ },
+ {
+  "bundle": "LittleFly.lv2",
+  "uri": "https://github.com/brummer10/LittleFly.lv2",
+  "name": "LittleFly",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer10"
+ },
+ {
+  "bundle": "logic-operators.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/logic-operators",
+  "name": "Logic Operators",
+  "version": "2.0",
+  "declared_license": "Custom",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "loopor.lv2",
+  "uri": "http://radig.com/plugins/loopor",
+  "name": "Loopor",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": null
+ },
+ {
+  "bundle": "lsp-plugins-impulsantworten.lv2",
+  "uri": "http://lsp-plug.in/plugins/lv2/impulse_responses_mono",
+  "name": "LSP IR Mono",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "LSP LV2"
+ },
+ {
+  "bundle": "lsp-plugins-impulsantworten.lv2",
+  "uri": "http://lsp-plug.in/plugins/lv2/impulse_responses_stereo",
+  "name": "LSP IR Stereo",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/lgpl",
+  "maintainer": "LSP LV2"
+ },
+ {
+  "bundle": "Luftikus.lv2",
+  "uri": "https://code.google.com/p/lkjb-plugins/luftikus",
+  "name": "Luftikus",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "Lkjb"
+ },
+ {
+  "bundle": "MaBitcrush.lv2",
+  "uri": "http://distrho.sf.net/plugins/MaBitcrush",
+  "name": "MaBitcrush",
+  "version": "0.1",
+  "declared_license": "ISC",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "MaFreeverb.lv2",
+  "uri": "http://distrho.sf.net/plugins/MaFreeverb",
+  "name": "MaFreeverb",
+  "version": "0.1",
+  "declared_license": "ISC",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "MaGigaverb.lv2",
+  "uri": "http://distrho.sf.net/plugins/MaGigaverb",
+  "name": "MaGigaverb",
+  "version": "0.1",
+  "declared_license": "ISC",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "MaPitchshift.lv2",
+  "uri": "http://distrho.sf.net/plugins/MaPitchshift",
+  "name": "MaPitchshift",
+  "version": "0.1",
+  "declared_license": "ISC",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "mclk.lv2",
+  "uri": "http://gareus.org/oss/lv2/mclk",
+  "name": "MIDI Clock Generator",
+  "version": "0.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "MetalTone.lv2",
+  "uri": "https://github.com/brummer10/MetalTone",
+  "name": "MetalTone",
+  "version": "1.2",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "midi-display.lv2",
+  "uri": "https://github.com/vallsv/midi-display.lv2",
+  "name": "MIDI display",
+  "version": "1.0",
+  "declared_license": "GPLv3+",
+  "maintainer": null
+ },
+ {
+  "bundle": "midi-switchbox_1-2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/MIDI-Switchbox_1-2",
+  "name": "MIDI SwitchBox 1-2",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD Team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midi-switchbox_1-2_2C.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-switchbox_1-2_2C",
+  "name": "MIDI SwitchBox 1-2 2C",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midi-switchbox_1-3.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-switchbox_1-3",
+  "name": "MIDI SwitchBox 1-3",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midi-switchbox_2-1.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-switchbox_2-1",
+  "name": "MIDI SwitchBox 2-1",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midi-switchbox_2-1_2C.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-switchbox_2-1_2C",
+  "name": "MIDI SwitchBox 2-1 2C",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midi-switchbox_3-1.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-switchbox_3-1",
+  "name": "MIDI SwitchBox 3-1",
+  "version": "2.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#mapcc",
+  "name": "MIDI CC Map",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#cctonote",
+  "name": "MIDI CC to Note",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#channelfilter",
+  "name": "MIDI Channel Filter",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#channelmap",
+  "name": "MIDI Channel Map",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#mididup",
+  "name": "MIDI Channel Unisono",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#midichord",
+  "name": "MIDI Chord",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#miditranspose",
+  "name": "MIDI Chromatic Transpose",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#mididelay",
+  "name": "MIDI Delayline",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#nodup",
+  "name": "MIDI Duplicate Blocker",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#enforcescale",
+  "name": "MIDI Enforce Scale",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#eventblocker",
+  "name": "MIDI Event Filter",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#keyrange",
+  "name": "MIDI Key-Range Filter",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#keysplit",
+  "name": "MIDI Keysplit",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#monolegato",
+  "name": "MIDI Monophonic Legato",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#ntapdelay",
+  "name": "MIDI N-Tap Delay",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#notetocc",
+  "name": "MIDI Note to CC",
+  "version": "1033.32",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#notetoggle",
+  "name": "MIDI Note Toggle",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#mapkeyscale",
+  "name": "MIDI Note Transpose",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#mapkeychannel",
+  "name": "MIDI Note/Channel Map",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#quantize",
+  "name": "MIDI Quantization",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#noactivesensing",
+  "name": "MIDI Remove Active Sensing",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#scalecc",
+  "name": "MIDI Scale CC Value",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#onechannelfilter",
+  "name": "MIDI Simple Channel Filter",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#sostenuto",
+  "name": "MIDI Sostenuto",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#midistrum",
+  "name": "MIDI Strum",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#velocityscale",
+  "name": "MIDI Velocity Adjust",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#randvelocity",
+  "name": "MIDI Velocity Randomization",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midifilter.lv2",
+  "uri": "http://gareus.org/oss/lv2/midifilter#velocityrange",
+  "name": "MIDI Velocity-Range Filter",
+  "version": "1033.31",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "midigen.lv2",
+  "uri": "http://gareus.org/oss/lv2/midigen",
+  "name": "MIDI Generator",
+  "version": "512.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "mindi.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#mindi",
+  "name": "the infamous mindi",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "mod-2voices.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/2Voices",
+  "name": "2Voices",
+  "version": "0.4",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/env",
+  "name": "AMS Envelope",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/lfo2_freq",
+  "name": "AMS LFO2 - Freq",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/vcaexp",
+  "name": "AMS VCA Exp",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/vcalin",
+  "name": "AMS VCA Lin",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/vcf",
+  "name": "AMS VCF",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-ams.lv2",
+  "uri": "http://github.com/blablack/ams-lv2/vco3",
+  "name": "AMS VCO3",
+  "version": "1.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Aurelien Leblond",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "mod-arpeggiator.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/arpeggiator",
+  "name": "Arpeggiator",
+  "version": "1.2",
+  "declared_license": "https://spdx.org/licenses/GPL-2.0-or-later",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-audio-to-cv.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-audio-to-cv",
+  "name": "Audio to CV",
+  "version": "3.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-bigmuff.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/BigMuffPi",
+  "name": "Open Big Muff",
+  "version": "0.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-bpf.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/BandPassFilter",
+  "name": "BandPassFilter",
+  "version": "0.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "MOD-CabinetLoader.lv2",
+  "uri": "https://mod.audio/plugins/CabinetLoader",
+  "name": "Cabinet Loader",
+  "version": "2.0",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "mod-capo.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Capo",
+  "name": "Capo",
+  "version": "0.4",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-AmpVTS.lv2",
+  "uri": "http://moddevices.com/plugins/caps/AmpVTS",
+  "name": "C* AmpVTS - Tube amp + Tone stack",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-AutoFilter.lv2",
+  "uri": "http://moddevices.com/plugins/caps/AutoFilter",
+  "name": "C* AutoFilter",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-CabinetIII.lv2",
+  "uri": "http://moddevices.com/plugins/caps/CabinetIII",
+  "name": "C* CabinetIII - Idealised loudspeaker cabinet emulation",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-CabinetIV.lv2",
+  "uri": "http://moddevices.com/plugins/caps/CabinetIV",
+  "name": "C* CabinetIV - Idealised loudspeaker cabinet emulation",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-CEO.lv2",
+  "uri": "http://moddevices.com/plugins/caps/CEO",
+  "name": "C* CEO - Chief Executive Oscillator",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-ChorusI.lv2",
+  "uri": "http://moddevices.com/plugins/caps/ChorusI",
+  "name": "C* ChorusI - Mono chorus/flanger",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Click.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Click",
+  "name": "C* Click - Metronome",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Compress.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Compress",
+  "name": "C* Compress - Mono compressor",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-CompressX2.lv2",
+  "uri": "http://moddevices.com/plugins/caps/CompressX2",
+  "name": "C* CompressX2 - Stereo compressor",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Eq10.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Eq10",
+  "name": "C* Eq10 - 10-band equalizer",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Eq10X2.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Eq10X2",
+  "name": "C* Eq10X2 - 10-band equalizer",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Fractal.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Fractal",
+  "name": "C* Fractal - Audio stream from deterministic chaos",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Narrower.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Narrower",
+  "name": "C* Narrower - Stereo image width reduction",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Noisegate.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Noisegate",
+  "name": "C* Noisegate - Attenuate noise resident in silence",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-PhaserII.lv2",
+  "uri": "http://moddevices.com/plugins/caps/PhaserII",
+  "name": "C* PhaserII - Mono phaser modulated by a Lorenz fractal",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Plate.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Plate",
+  "name": "C* Plate - Versatile plate reverb",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-PlateX2.lv2",
+  "uri": "http://moddevices.com/plugins/caps/PlateX2",
+  "name": "C* PlateX2 - Stereo in/out Versatile plate reverb",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Saturate.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Saturate",
+  "name": "C* Saturate",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Scape.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Scape",
+  "name": "C* Scape - Stereo delay + Filters",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Sin.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Sin",
+  "name": "C* Sin - Sine wave generator",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Spice.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Spice",
+  "name": "C* Spice",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-SpiceX2.lv2",
+  "uri": "http://moddevices.com/plugins/caps/SpiceX2",
+  "name": "C* SpiceX2",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-ToneStack.lv2",
+  "uri": "http://moddevices.com/plugins/caps/ToneStack",
+  "name": "C* ToneStack - Tone stack emulation",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-White.lv2",
+  "uri": "http://moddevices.com/plugins/caps/White",
+  "name": "C* White - White noise generator",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-caps-Wider.lv2",
+  "uri": "http://moddevices.com/plugins/caps/Wider",
+  "name": "C* Wider - Stereo image Synthesis",
+  "version": "9.24",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "MOD-ConvolutionLoader.lv2",
+  "uri": "https://mod.audio/plugins/ConvolutionLoader",
+  "name": "Convolution Loader",
+  "version": "2.0",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "mod-crossover2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/CrossOver2",
+  "name": "CrossOver 2",
+  "version": "1.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-crossover3.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/CrossOver3",
+  "name": "CrossOver 3",
+  "version": "1.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-cv-abs.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-abs",
+  "name": "CV ABS",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-attenuverter.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-attenuverter",
+  "name": "Attenuverter Booster",
+  "version": "3.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-clock.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-clock",
+  "name": "CV Clock",
+  "version": "3.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-control.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-control",
+  "name": "Control to CV",
+  "version": "3.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-gate.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-gate",
+  "name": "CV Gate",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-meter.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-meter",
+  "name": "CV meter",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-parameter-modulation.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-parameter-modulation",
+  "name": "CV Parameter Modulation",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-random.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-random",
+  "name": "Random Generator",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-range.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-range",
+  "name": "CV Range Divider",
+  "version": "3.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-round.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-round",
+  "name": "CV Round",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-slew.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-slew",
+  "name": "Slew Rate Limiter",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-switch1.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-switch1",
+  "name": "CV Switchbox 1-2",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-switch2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-switch2",
+  "name": "CV Switchbox 2-1",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-switch3.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-switch3",
+  "name": "CV Switchbox 1-3",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-cv-switch4.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-cv-switch4",
+  "name": "CV Switchbox 3-1",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-drop.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Drop",
+  "name": "Drop",
+  "version": "0.2",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-ds1.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/DS1",
+  "name": "DS1",
+  "version": "0.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-gain.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Gain",
+  "name": "Gain",
+  "version": "1.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-gain2x2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Gain2x2",
+  "name": "Gain 2x2",
+  "version": "1.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-harmonizer.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Harmonizer",
+  "name": "Harmonizer",
+  "version": "",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-harmonizer2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/Harmonizer2",
+  "name": "Harmonizer2",
+  "version": "",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-harmonizercs.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/HarmonizerCS",
+  "name": "HarmonizerCS",
+  "version": "",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-hpf.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/HighPassFilter",
+  "name": "HighPassFilter",
+  "version": "0.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-lpf.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/LowPassFilter",
+  "name": "LowPassFilter",
+  "version": "0.0",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Ambience.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Ambience",
+  "name": "MDA Ambience",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Bandisto.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Bandisto",
+  "name": "MDA Bandisto",
+  "version": "0.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-BeatBox.lv2",
+  "uri": "http://moddevices.com/plugins/mda/BeatBox",
+  "name": "MDA BeatBox",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Combo.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Combo",
+  "name": "MDA Combo",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-DeEss.lv2",
+  "uri": "http://moddevices.com/plugins/mda/DeEss",
+  "name": "MDA De-ess",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Degrade.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Degrade",
+  "name": "MDA Degrade",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Delay.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Delay",
+  "name": "MDA Delay",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Detune.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Detune",
+  "name": "MDA Detune",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Dither.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Dither",
+  "name": "MDA Dither",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-DubDelay.lv2",
+  "uri": "http://moddevices.com/plugins/mda/DubDelay",
+  "name": "MDA DubDelay",
+  "version": "0.7",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-DX10.lv2",
+  "uri": "http://moddevices.com/plugins/mda/DX10",
+  "name": "MDA DX10",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Dynamics.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Dynamics",
+  "name": "MDA Dynamics",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-EPiano.lv2",
+  "uri": "http://moddevices.com/plugins/mda/EPiano",
+  "name": "MDA ePiano",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Image.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Image",
+  "name": "MDA Image",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-JX10.lv2",
+  "uri": "http://moddevices.com/plugins/mda/JX10",
+  "name": "MDA JX10",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Leslie.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Leslie",
+  "name": "MDA Leslie",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Limiter.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Limiter",
+  "name": "MDA Limiter",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Loudness.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Loudness",
+  "name": "MDA Loudness",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-MultiBand.lv2",
+  "uri": "http://moddevices.com/plugins/mda/MultiBand",
+  "name": "MDA MultiBand",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Overdrive.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Overdrive",
+  "name": "MDA Overdrive",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Piano.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Piano",
+  "name": "MDA Piano",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-RePsycho.lv2",
+  "uri": "http://moddevices.com/plugins/mda/RePsycho",
+  "name": "MDA RePsycho!",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-RezFilter.lv2",
+  "uri": "http://moddevices.com/plugins/mda/RezFilter",
+  "name": "MDA RezFilter",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-RingMod.lv2",
+  "uri": "http://moddevices.com/plugins/mda/RingMod",
+  "name": "MDA RingMod",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-RoundPan.lv2",
+  "uri": "http://moddevices.com/plugins/mda/RoundPan",
+  "name": "MDA RoundPan",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Shepard.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Shepard",
+  "name": "MDA Shepard",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Splitter.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Splitter",
+  "name": "MDA Splitter",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Stereo.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Stereo",
+  "name": "MDA Stereo",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-SubSynth.lv2",
+  "uri": "http://moddevices.com/plugins/mda/SubSynth",
+  "name": "MDA SubSynth",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-TalkBox.lv2",
+  "uri": "http://moddevices.com/plugins/mda/TalkBox",
+  "name": "MDA TalkBox",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-TestTone.lv2",
+  "uri": "http://moddevices.com/plugins/mda/TestTone",
+  "name": "MDA TestTone",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-ThruZero.lv2",
+  "uri": "http://moddevices.com/plugins/mda/ThruZero",
+  "name": "MDA ThruZero",
+  "version": "0.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Transient.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Transient",
+  "name": "MDA Transient",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-VocInput.lv2",
+  "uri": "http://moddevices.com/plugins/mda/VocInput",
+  "name": "MDA VocInput",
+  "version": "0.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-mda-Vocoder.lv2",
+  "uri": "http://moddevices.com/plugins/mda/Vocoder",
+  "name": "MDA Vocoder",
+  "version": "0.4",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-midi-to-cv-mono.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-to-cv-mono",
+  "name": "MIDI to CV mono",
+  "version": "3.1",
+  "declared_license": null,
+  "maintainer": "MOD Team",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-midi-to-cv-poly.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/midi-to-cv-poly",
+  "name": "MIDI to CV Poly",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "mod-mixer-stereo.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mixer-stereo",
+  "name": "Mixer Stereo",
+  "version": "2.0",
+  "declared_license": "GPLv3.0",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "mod-mixer.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mixer",
+  "name": "Mixer",
+  "version": "2.0",
+  "declared_license": "GPLv3.0",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "mod-supercapo.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/SuperCapo",
+  "name": "Super Capo",
+  "version": "",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-superwhammy.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/SuperWhammy",
+  "name": "Super Whammy",
+  "version": "",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-switchbox2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/SwitchBox2",
+  "name": "Switchbox 1-2",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-switchtrigger4.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/SwitchTrigger4",
+  "name": "SwitchTrigger4",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-tal-Reverb-2.lv2",
+  "uri": "http://moddevices.com/plugins/tal-reverb-2",
+  "name": "TAL-Reverb-II",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL"
+ },
+ {
+  "bundle": "mod-toggleswitch4.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/ToggleSwitch4",
+  "name": "ToggleSwitch",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "mod-volume-2x2.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-volume-2x2",
+  "name": "Volume 2x2",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "mod-volume.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/mod-volume",
+  "name": "Volume",
+  "version": "1.0",
+  "declared_license": "GPL v2+",
+  "maintainer": "MOD"
+ },
+ {
+  "bundle": "modfx.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/modfx",
+  "name": "Hex Chain Modulation",
+  "version": "1.34",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "modmeter.lv2",
+  "uri": "http://gareus.org/oss/lv2/modmeter",
+  "name": "Level Meter",
+  "version": "0.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "modspectre.lv2",
+  "uri": "http://gareus.org/oss/lv2/modspectre",
+  "name": "Spectrum Analyzer",
+  "version": "517.21",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "Modulay.lv2",
+  "uri": "https://github.com/ninodewit/SHIRO-Plugins/plugins/modulay",
+  "name": "Modulay",
+  "version": "2.0",
+  "declared_license": "ISC",
+  "maintainer": "SHIRO"
+ },
+ {
+  "bundle": "molot-lite-mono.lv2",
+  "uri": "http://github.com/bernhardrusch/molot-lite-mono-lv2",
+  "name": "Molot Lite Mono",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Bernhard Rusch"
+ },
+ {
+  "bundle": "mrfreeze.lv2",
+  "uri": "http://romain-hennequin.fr/plugins/mod-devel/Freeze",
+  "name": "Mr. Freeze",
+  "version": "0.1",
+  "declared_license": "GPL",
+  "maintainer": "bx5a,romi1502"
+ },
+ {
+  "bundle": "mtc.lv2",
+  "uri": "http://gareus.org/oss/lv2/mtc",
+  "name": "MIDI Timecode (MTC) Generator",
+  "version": "0.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "mud.lv2",
+  "uri": "http://remaincalm.org/plugins/mud",
+  "name": "mud",
+  "version": "2.0",
+  "declared_license": "LGPL3",
+  "maintainer": "remaincalm.org"
+ },
+ {
+  "bundle": "multivoice_chorus-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/multivoiceChorus",
+  "name": "Multivoice Chorus",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "MVerb.lv2",
+  "uri": "http://distrho.sf.net/plugins/MVerb",
+  "name": "MVerb",
+  "version": "2.0",
+  "declared_license": "GPL v3+",
+  "maintainer": "Martin Eastwood, falkTX"
+ },
+ {
+  "bundle": "nail.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/nail",
+  "name": "Hex Chain Nail",
+  "version": "1.25",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "Nekobi.lv2",
+  "uri": "http://distrho.sf.net/plugins/Nekobi",
+  "name": "Nekobi",
+  "version": "2.1",
+  "declared_license": "GPL v2+",
+  "maintainer": "Sean Bolton, falkTX"
+ },
+ {
+  "bundle": "neural_amp_modeler.lv2",
+  "uri": "http://github.com/mikeoliphant/neural-amp-modeler-lv2",
+  "name": "Neural Amp Modeler",
+  "version": "2.0",
+  "declared_license": "http://opensource.org/licenses/gpl-3-0",
+  "maintainer": "Mike Oliphant"
+ },
+ {
+  "bundle": "neuralrecord.lv2",
+  "uri": "urn:brummer10:neuralrecord",
+  "name": "Neural Record",
+  "version": "1.3",
+  "declared_license": "https://spdx.org/licenses/GPL-2.0-or-later",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "nodelay.lv2",
+  "uri": "http://gareus.org/oss/lv2/nodelay",
+  "name": "No Delay Line",
+  "version": "514.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "notes.lv2",
+  "uri": "http://open-music-kontrollers.ch/lv2/notes#notes",
+  "name": "Notes",
+  "version": "2.0",
+  "declared_license": "http://opensource.org/licenses/Artistic-2.0",
+  "maintainer": "Hanspeter Portner"
+ },
+ {
+  "bundle": "nrepel.lv2",
+  "uri": "https://github.com/lucianodato/noise-repellent",
+  "name": "Noise repellent",
+  "version": "",
+  "declared_license": "https://opensource.org/licenses/LGPL-3.0",
+  "maintainer": "Luciano Dato"
+ },
+ {
+  "bundle": "Obxd.lv2",
+  "uri": "https://obxd.wordpress.com",
+  "name": "Obxd",
+  "version": "2.0",
+  "declared_license": null,
+  "maintainer": "Datsounds"
+ },
+ {
+  "bundle": "octave.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/octave",
+  "name": "Hex Chain Octave",
+  "version": "1.26",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "OJD.lv2",
+  "uri": "https://github.com/JanosGit/Schrammel_OJD",
+  "name": "Schrammel OJD",
+  "version": "8.9",
+  "declared_license": null,
+  "maintainer": "Janos Buttgereit"
+ },
+ {
+  "bundle": "paranoia.lv2",
+  "uri": "http://remaincalm.org/plugins/paranoia",
+  "name": "paranoia",
+  "version": "2.0",
+  "declared_license": "LGPL3",
+  "maintainer": "remaincalm.org"
+ },
+ {
+  "bundle": "peak-to-cc.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/PeakToCC",
+  "name": "Peak To CC",
+  "version": "0.0",
+  "declared_license": "GPLv2+",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "PingPongPan.lv2",
+  "uri": "http://distrho.sf.net/plugins/PingPongPan",
+  "name": "Ping Pong Pan",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "DISTRHO"
+ },
+ {
+  "bundle": "Pitchotto.lv2",
+  "uri": "https://github.com/ninodewit/SHIRO-Plugins/plugins/pitchotto",
+  "name": "Pitchotto",
+  "version": "2.0",
+  "declared_license": "ISC",
+  "maintainer": "SHIRO"
+ },
+ {
+  "bundle": "portal.lv2",
+  "uri": "https://falktx.com/plugins/portal#sink",
+  "name": "Portal Sink",
+  "version": "",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "portal.lv2",
+  "uri": "https://falktx.com/plugins/portal#source",
+  "name": "Portal Source",
+  "version": "",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "PowerAmpImpulses.lv2",
+  "uri": "urn:brummer:PowerAmpImpulses",
+  "name": "PowerAmpImpulses",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "poweramps.lv2",
+  "uri": "urn:brummer:poweramps",
+  "name": "PowerAmpTubes",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "powercut.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#powercut",
+  "name": "the infamous power cut",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "PreAmpImpulses.lv2",
+  "uri": "urn:brummer:PreAmpImpulses",
+  "name": "PreAmpImpulses",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "PreAmps.lv2",
+  "uri": "urn:brummer:PreAmps",
+  "name": "PreAmpTubes",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "Prefreak.lv2",
+  "uri": "http://faust-lv2.googlecode.com/Prefreak",
+  "name": "Prefreak",
+  "version": "0.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Pjotr Lasschuit"
+ },
+ {
+  "bundle": "profiler.lv2",
+  "uri": "https://faustlv2.bitbucket.io/profiler",
+  "name": "Amp Profiler",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Micah John"
+ },
+ {
+  "bundle": "Ratatouille.lv2",
+  "uri": "urn:brummer:ratatouille",
+  "name": "Ratatouille",
+  "version": "9.5",
+  "declared_license": "https://spdx.org/licenses/BSD-3-Clause",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "Red_Zeppelin_5.lv2",
+  "uri": "http://kxstudio.linuxaudio.org/plugins/FluidPlug_Red_Zeppelin_5",
+  "name": "Red Zeppelin 5",
+  "version": "2.0",
+  "declared_license": "LGPL",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "ReFine.lv2",
+  "uri": "https://github.com/lkjbdsp/lkjb-plugins#ReFine",
+  "name": "ReFine",
+  "version": "2.1",
+  "declared_license": null,
+  "maintainer": "Lkjb"
+ },
+ {
+  "bundle": "revdelay-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/revdelay",
+  "name": "Reverse Delay",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "reverb.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/reverb",
+  "name": "Hex Chain Reverb",
+  "version": "1.32",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "rezonateur-stereo.lv2",
+  "uri": "http://jpcima.sdf1.org/lv2/rezonateur-stereo",
+  "name": "Rézonateur stereo",
+  "version": "0.0",
+  "declared_license": "http://spdx.org/licenses/BSL-1.0",
+  "maintainer": "Jean Pierre Cimalando"
+ },
+ {
+  "bundle": "rezonateur.lv2",
+  "uri": "http://jpcima.sdf1.org/lv2/rezonateur",
+  "name": "Rézonateur",
+  "version": "0.0",
+  "declared_license": "http://spdx.org/licenses/BSL-1.0",
+  "maintainer": "Jean Pierre Cimalando"
+ },
+ {
+  "bundle": "ringmod-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/ringmod_1i1o1l",
+  "name": "Ringmod with LFO",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "ringmod-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/ringmod_2i1o",
+  "name": "Ringmod with two inputs",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#awha",
+  "name": "rkr AlienWah",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#aphas",
+  "name": "rkr Analog Phaser",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Arpie",
+  "name": "rkr Arpie",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#cabe",
+  "name": "rkr Cabinet",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#CoilCrafter",
+  "name": "rkr Coil Crafter",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#CompBand",
+  "name": "rkr CompBand",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#comp",
+  "name": "rkr Compressor",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#dere",
+  "name": "rkr Derelict",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#DistBand",
+  "name": "rkr DistBand",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Dual_Flange",
+  "name": "rkr Dual Flange",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#eco",
+  "name": "rkr Echo",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Echotron",
+  "name": "rkr Echotron",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Echoverse",
+  "name": "rkr Echoverse",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#eql",
+  "name": "rkr EQ",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Exciter",
+  "name": "rkr Exciter",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Expander",
+  "name": "rkr Expander",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#har_no_mid",
+  "name": "rkr Harmonizer (no midi)",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Infinity",
+  "name": "rkr Infinity",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#delm",
+  "name": "rkr Musical Delay",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#MuTroMojo",
+  "name": "rkr MuTroMojo",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Otrem",
+  "name": "rkr OpticalTrem",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#ShelfBoost",
+  "name": "rkr Shelf Boost",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Shuffle",
+  "name": "rkr Shuffle",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#StereoHarm_no_mid",
+  "name": "rkr StereoHarmonizer (no midi)",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#StompBox",
+  "name": "rkr StompBox",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Sustainer",
+  "name": "rkr Sustainer",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Synthfilter",
+  "name": "rkr Synthfilter",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Valve",
+  "name": "rkr Valve",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#VaryBand",
+  "name": "rkr VaryBand",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Vibe",
+  "name": "rkr Vibe",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#Vocoder",
+  "name": "rkr Vocoder",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr-labs.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#wha",
+  "name": "rkr WahWah",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#StompBox_fuzz",
+  "name": "Fuzz",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#dist",
+  "name": "rkr Distortion",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#chor",
+  "name": "rkr Flanger/Chorus",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#eqp",
+  "name": "rkr Parametric EQ",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rkr.lv2",
+  "uri": "http://rakarrack.sourceforge.net/effects.html#reve",
+  "name": "rkr Reverb",
+  "version": "0.0",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Rakarrack Team"
+ },
+ {
+  "bundle": "rt-neural-generic.lv2",
+  "uri": "http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-generic",
+  "name": "AIDA-X",
+  "version": "1.1",
+  "declared_license": "http://spdx.org/licenses/GPL-3.0-or-later.html",
+  "maintainer": "Aida DSP"
+ },
+ {
+  "bundle": "rubberband.lv2",
+  "uri": "http://www.breakfastquay.com/rubberband#Mono",
+  "name": "Rubberband (Mono)",
+  "version": "8.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "rubberband.lv2",
+  "uri": "http://www.breakfastquay.com/rubberband#Stereo",
+  "name": "Rubberband (Stereo)",
+  "version": "8.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "falkTX"
+ },
+ {
+  "bundle": "Rumor.lv2",
+  "uri": "https://github.com/brummer10/Rumor",
+  "name": "Rumor",
+  "version": "1.2",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc1-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/sc1",
+  "name": "SC1",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "sc_record.lv2",
+  "uri": "https://github.com/brummer10/screcord#mono_record",
+  "name": "Record-Mono",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc_record.lv2",
+  "uri": "https://github.com/brummer10/screcord#quad_record",
+  "name": "Record-Quad",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc_record.lv2",
+  "uri": "https://github.com/brummer10/screcord#stereo_record",
+  "name": "Record-Stereo",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc_record_mini.lv2",
+  "uri": "https://github.com/brummer10/screcord#mono_record_mini",
+  "name": "Record-Mono Mini",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc_record_mini.lv2",
+  "uri": "https://github.com/brummer10/screcord#quad_record_mini",
+  "name": "Record-Quad Mini",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "sc_record_mini.lv2",
+  "uri": "https://github.com/brummer10/screcord#stereo_record_mini",
+  "name": "Record-Stereo Mini",
+  "version": "2.2",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "setbfree-controller.lv2",
+  "uri": "https://github.com/vallsv/setbfree-controller",
+  "name": "setBfree MIDI controller",
+  "version": "1.0",
+  "declared_license": "GPLv2+",
+  "maintainer": null
+ },
+ {
+  "bundle": "Shiroverb.lv2",
+  "uri": "https://github.com/ninodewit/SHIRO-Plugins/plugins/shiroverb",
+  "name": "Shiroverb",
+  "version": "2.0",
+  "declared_license": "ISC",
+  "maintainer": "SHIRO"
+ },
+ {
+  "bundle": "sooperlooper-2x2.lv2",
+  "uri": "http://moddevices.com/plugins/sooperlooper-2x2",
+  "name": "SooperLooper 2x2",
+  "version": "0.9",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "sooperlooper.lv2",
+  "uri": "http://moddevices.com/plugins/sooperlooper",
+  "name": "SooperLooper",
+  "version": "0.9",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "sorcer.lv2",
+  "uri": "http://www.openavproductions.com/sorcer",
+  "name": "Sorcer",
+  "version": "2.0",
+  "declared_license": null,
+  "maintainer": "OpenAV"
+ },
+ {
+  "bundle": "SoulForce.lv2",
+  "uri": "http://www.niallmoody.com/ndcplugs/soulforce.htm",
+  "name": "Soul Force",
+  "version": "0.1",
+  "declared_license": "MIT",
+  "maintainer": "ndc Plugs"
+ },
+ {
+  "bundle": "stepseq_s16n8.lv2",
+  "uri": "http://gareus.org/oss/lv2/stepseq#s16n8",
+  "name": "MIDI Step Sequencer16x8",
+  "version": "777.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "stepseq_s32n8.lv2",
+  "uri": "http://gareus.org/oss/lv2/stepseq#s32n8",
+  "name": "MIDI Step Sequencer32x8",
+  "version": "777.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "stepseq_s8n16.lv2",
+  "uri": "http://gareus.org/oss/lv2/stepseq#s8n16",
+  "name": "MIDI Step Sequencer8x16",
+  "version": "777.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "stepseq_s8n4.lv2",
+  "uri": "http://gareus.org/oss/lv2/stepseq#s8n4",
+  "name": "MIDI Step Sequencer8x4",
+  "version": "777.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "stepseq_s8n8.lv2",
+  "uri": "http://gareus.org/oss/lv2/stepseq#s8n8",
+  "name": "MIDI Step Sequencer8x8",
+  "version": "777.5",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "string-machine-chorus-stereo.lv2",
+  "uri": "http://jpcima.sdf1.org/lv2/string-machine-chorus-stereo",
+  "name": "String machine stereo chorus",
+  "version": "0.0",
+  "declared_license": "http://spdx.org/licenses/GPL-2.0-or-later",
+  "maintainer": "Jean Pierre Cimalando"
+ },
+ {
+  "bundle": "string-machine-chorus.lv2",
+  "uri": "http://jpcima.sdf1.org/lv2/string-machine-chorus",
+  "name": "String machine chorus",
+  "version": "0.0",
+  "declared_license": "http://spdx.org/licenses/GPL-2.0-or-later",
+  "maintainer": "Jean Pierre Cimalando"
+ },
+ {
+  "bundle": "string-machine.lv2",
+  "uri": "http://jpcima.sdf1.org/lv2/string-machine",
+  "name": "String machine",
+  "version": "0.0",
+  "declared_license": "http://spdx.org/licenses/GPL-2.0-or-later",
+  "maintainer": "Jean Pierre Cimalando"
+ },
+ {
+  "bundle": "stuck.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#stuck",
+  "name": "the infamous stuck",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "stuck.lv2",
+  "uri": "http://ssj71.github.io/infamousPlugins/plugs.html#stuckstacker",
+  "name": "the infamous stuck stacker",
+  "version": "0.1",
+  "declared_license": "http://opensource.org/licenses/GPL-2.0",
+  "maintainer": "Spencer Jackson"
+ },
+ {
+  "bundle": "svf-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/svf",
+  "name": "State Variable Filter",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "SwankyAmp.lv2",
+  "uri": "urn:distrho:SwankyAmp",
+  "name": "Swanky Amp",
+  "version": "2.4",
+  "declared_license": null,
+  "maintainer": "Resonant DSP"
+ },
+ {
+  "bundle": "switchbox_1-2_st.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/switchbox_1-2_st",
+  "name": "Switchbox 1-2 ST",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "switchbox_2-1.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/switchbox_2-1",
+  "name": "Switchbox 2-1",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "switchbox_2-1_st.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/switchbox_2-1_st",
+  "name": "Switchbox 2-1 ST",
+  "version": "1.1",
+  "declared_license": "GPL",
+  "maintainer": "MOD",
+  "artwork": "CC-BY-NC-ND-4.0"
+ },
+ {
+  "bundle": "system-compressor.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/System-Compressor",
+  "name": "Compressor",
+  "version": "1.1",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD Devices"
+ },
+ {
+  "bundle": "system-noisegate.lv2",
+  "uri": "http://moddevices.com/plugins/mod-devel/System-NoiseGate",
+  "name": "Noise Gate",
+  "version": "1.1",
+  "declared_license": "http://spdx.org/licenses/ISC.html",
+  "maintainer": "MOD Devices"
+ },
+ {
+  "bundle": "TAL-Dub-3.lv2",
+  "uri": "urn:juce:TalDub3",
+  "name": "Tal-Dub-3",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "TAL-Filter-2.lv2",
+  "uri": "urn:juce:TalFilter2",
+  "name": "Tal-Filter-2",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "TAL-Filter.lv2",
+  "uri": "urn:juce:TalFilter",
+  "name": "Tal-Filter",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "TAL-NoiseMaker-ME.lv2",
+  "uri": "http://www.moddevices.com/plugins/mod_editions/tal-noisemaker",
+  "name": "Noise Maker - ME",
+  "version": "1.1",
+  "declared_license": null,
+  "maintainer": "MOD Devices",
+  "artwork": "All rights reserved"
+ },
+ {
+  "bundle": "TAL-Reverb-3.lv2",
+  "uri": "urn:juce:TalReverb3",
+  "name": "Tal-Reverb-III",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "TAL-Reverb.lv2",
+  "uri": "urn:juce:TalReverb",
+  "name": "Tal-Reverb",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "TAL-Vocoder-2.lv2",
+  "uri": "http://kunz.corrupt.ch/products/tal-vocoder",
+  "name": "Tal-Vocoder-II",
+  "version": "",
+  "declared_license": null,
+  "maintainer": "TAL-Togu Audio Line"
+ },
+ {
+  "bundle": "tap-autopan.lv2",
+  "uri": "http://moddevices.com/plugins/tap/autopan",
+  "name": "TAP AutoPanner",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-chorusflanger.lv2",
+  "uri": "http://moddevices.com/plugins/tap/chorusflanger",
+  "name": "TAP Chorus/Flanger",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-deesser.lv2",
+  "uri": "http://moddevices.com/plugins/tap/deesser",
+  "name": "TAP DeEsser",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-doubler.lv2",
+  "uri": "http://moddevices.com/plugins/tap/doubler",
+  "name": "TAP Fractal Doubler",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-dynamics-st.lv2",
+  "uri": "http://moddevices.com/plugins/tap/dynamics-st",
+  "name": "TAP Stereo Dynamics",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-dynamics.lv2",
+  "uri": "http://moddevices.com/plugins/tap/dynamics",
+  "name": "TAP Mono Dynamics",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-echo.lv2",
+  "uri": "http://moddevices.com/plugins/tap/echo",
+  "name": "TAP Stereo Echo",
+  "version": "7.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-eq.lv2",
+  "uri": "http://moddevices.com/plugins/tap/eq",
+  "name": "TAP Equalizer",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-eqbw.lv2",
+  "uri": "http://moddevices.com/plugins/tap/eqbw",
+  "name": "TAP Equalizer/BW",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-limiter.lv2",
+  "uri": "http://moddevices.com/plugins/tap/limiter",
+  "name": "TAP Scaling Limiter",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-pinknoise.lv2",
+  "uri": "http://moddevices.com/plugins/tap/pinknoise",
+  "name": "TAP Pink/Fractal Noise",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-pitch.lv2",
+  "uri": "http://moddevices.com/plugins/tap/pitch",
+  "name": "TAP Pitch Shifter",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-reflector.lv2",
+  "uri": "http://moddevices.com/plugins/tap/reflector",
+  "name": "TAP Reflector",
+  "version": "7.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-reverb.lv2",
+  "uri": "http://moddevices.com/plugins/tap/reverb",
+  "name": "TAP Reverberator",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-rotspeak.lv2",
+  "uri": "http://moddevices.com/plugins/tap/rotspeak",
+  "name": "TAP Rotary Speaker",
+  "version": "7.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-sigmoid.lv2",
+  "uri": "http://moddevices.com/plugins/tap/sigmoid",
+  "name": "TAP Sigmoid Booster",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-tremolo.lv2",
+  "uri": "http://moddevices.com/plugins/tap/tremolo",
+  "name": "TAP Tremolo",
+  "version": "7.3",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-tubewarmth.lv2",
+  "uri": "http://moddevices.com/plugins/tap/tubewarmth",
+  "name": "TAP Tubewarmth",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tap-vibrato.lv2",
+  "uri": "http://moddevices.com/plugins/tap/vibrato",
+  "name": "TAP Vibrato",
+  "version": "7.2",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "MOD Team"
+ },
+ {
+  "bundle": "tape_delay-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/tapeDelay",
+  "name": "Tape Delay Simulation",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "Temper.lv2",
+  "uri": "https://github.com/creativeintent/temper",
+  "name": "Temper",
+  "version": "5.0",
+  "declared_license": null,
+  "maintainer": "Creative Intent"
+ },
+ {
+  "bundle": "TheCloud.lv2",
+  "uri": "urn:hvcc:TheCloud",
+  "name": "TheCloud",
+  "version": "0.1",
+  "declared_license": "GPL3",
+  "maintainer": "sensorium"
+ },
+ {
+  "bundle": "TheFunction.lv2",
+  "uri": "http://arcticanaudio.com/plugins/thefunction",
+  "name": "The Function",
+  "version": "2.0",
+  "declared_license": null,
+  "maintainer": "Artican"
+ },
+ {
+  "bundle": "ThePilgrim.lv2",
+  "uri": "http://arcticanaudio.com/plugins/thepilgrim",
+  "name": "The Pilgrim",
+  "version": "2.0",
+  "declared_license": null,
+  "maintainer": "Artican"
+ },
+ {
+  "bundle": "tinygain.lv2",
+  "uri": "http://gareus.org/oss/lv2/tinygain#mono",
+  "name": "TinyGain Mono",
+  "version": "770.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "tinygain.lv2",
+  "uri": "http://gareus.org/oss/lv2/tinygain#stereo",
+  "name": "TinyGain Stereo",
+  "version": "770.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "triceratops.lv2",
+  "uri": "http://nickbailey.co.nr/triceratops",
+  "name": "Triceratops",
+  "version": "",
+  "declared_license": "http://opensource.org/licenses/gpl-3.0",
+  "maintainer": null
+ },
+ {
+  "bundle": "TS-M1N3.lv2",
+  "uri": "https://github.com/GuitarML/TS-M1N3",
+  "name": "TS-M1N3",
+  "version": "2.1",
+  "declared_license": null,
+  "maintainer": "GuitarML"
+ },
+ {
+  "bundle": "tuna.lv2",
+  "uri": "http://gareus.org/oss/lv2/tuna#mod",
+  "name": "Instrument Tuner",
+  "version": "0.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "utility.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/utility",
+  "name": "Hex Chain Input Trim",
+  "version": "2.30",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "valve-swh.lv2",
+  "uri": "http://plugin.org.uk/swh-plugins/valve",
+  "name": "Valve saturation",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Steve Harris"
+ },
+ {
+  "bundle": "veja-1960-cab.lv2",
+  "uri": "http://VeJaPlugins.com/plugins/Release/veja-1960-cab",
+  "name": "British 1960A",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "VeJa Plugins"
+ },
+ {
+  "bundle": "veja-bass-cab.lv2",
+  "uri": "http://VeJaPlugins.com/plugins/Release/BassCab",
+  "name": "Bass Cabinets",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "VeJa plugins"
+ },
+ {
+  "bundle": "VintageAC30.lv2",
+  "uri": "https://github.com/brummer10/VintageAC30",
+  "name": "VintageAC30",
+  "version": "1.0",
+  "declared_license": null,
+  "maintainer": "brummer"
+ },
+ {
+  "bundle": "vocoder.lv2",
+  "uri": "http://home.gna.org/lv2vocoder/1",
+  "name": "Vocoder",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Nedko Arnaudov"
+ },
+ {
+  "bundle": "vocproc.lv2",
+  "uri": "http://hyperglitch.com/dev/VocProc",
+  "name": "VocProc",
+  "version": "",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Igor Brkic"
+ },
+ {
+  "bundle": "wah.lv2",
+  "uri": "https://rpowell5064.github.io/guitaramp-suite/wah",
+  "name": "Hex Chain Wah",
+  "version": "1.25",
+  "declared_license": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "maintainer": "Ryan Powell"
+ },
+ {
+  "bundle": "Wolpertinger.lv2",
+  "uri": "http://tumbetoene.tuxfamily.org",
+  "name": "Wolpertinger",
+  "version": "33.0",
+  "declared_license": null,
+  "maintainer": "tumbetoene"
+ },
+ {
+  "bundle": "XDarkTerror.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/XDarkTerror_#_darkterror_",
+  "name": "XDarkTerror",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "xfade.lv2",
+  "uri": "http://gareus.org/oss/lv2/xfade",
+  "name": "Stereo X-Fade",
+  "version": "516.0",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "XTinyTerror.lv2",
+  "uri": "http://guitarix.sourceforge.net/plugins/XTinyTerror_#_tinyterror_",
+  "name": "XTinyTerror",
+  "version": "35.0",
+  "declared_license": "http://opensource.org/licenses/isc",
+  "maintainer": "Guitarix team"
+ },
+ {
+  "bundle": "ZamAutoSat.lv2",
+  "uri": "urn:zamaudio:ZamAutoSat",
+  "name": "ZamAutoSat",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZaMaximX2.lv2",
+  "uri": "urn:zamaudio:ZaMaximX2",
+  "name": "ZaMaximX2",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamComp.lv2",
+  "uri": "urn:zamaudio:ZamComp",
+  "name": "ZamComp",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamCompX2.lv2",
+  "uri": "urn:zamaudio:ZamCompX2",
+  "name": "ZamCompX2",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamDelay.lv2",
+  "uri": "urn:zamaudio:ZamDelay",
+  "name": "ZamDelay",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamEQ2.lv2",
+  "uri": "urn:zamaudio:ZamEQ2",
+  "name": "ZamEQ2",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamGate.lv2",
+  "uri": "urn:zamaudio:ZamGate",
+  "name": "ZamGate",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamGateX2.lv2",
+  "uri": "urn:zamaudio:ZamGateX2",
+  "name": "ZamGateX2",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamGEQ31.lv2",
+  "uri": "urn:zamaudio:ZamGEQ31",
+  "name": "ZamGEQ31",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamHeadX2.lv2",
+  "uri": "urn:zamaudio:ZamHeadX2",
+  "name": "ZamHeadX2",
+  "version": "2.14",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamPhono.lv2",
+  "uri": "urn:zamaudio:ZamPhono",
+  "name": "ZamPhono",
+  "version": "2.14",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamTube.lv2",
+  "uri": "urn:zamaudio:ZamTube",
+  "name": "ZamTube",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZaMultiComp.lv2",
+  "uri": "urn:zamaudio:ZaMultiComp",
+  "name": "ZaMultiComp",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZaMultiCompX2.lv2",
+  "uri": "urn:zamaudio:ZaMultiCompX2",
+  "name": "ZaMultiCompX2",
+  "version": "2.7",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "ZamVerb.lv2",
+  "uri": "urn:zamaudio:ZamVerb",
+  "name": "ZamVerb",
+  "version": "2.14",
+  "declared_license": "GPL v2+",
+  "maintainer": "Damien Zammit"
+ },
+ {
+  "bundle": "zeroconvo.lv2",
+  "uri": "http://gareus.org/oss/lv2/zeroconvolv#CfgMono",
+  "name": "x42 - IR Convolver Mono",
+  "version": "1.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "zeroconvo.lv2",
+  "uri": "http://gareus.org/oss/lv2/zeroconvolv#CfgStereo",
+  "name": "x42 - IR Convolver Stereo",
+  "version": "1.1",
+  "declared_license": "http://usefulinc.com/doap/licenses/gpl",
+  "maintainer": "Robin Gareus"
+ },
+ {
+  "bundle": "ZynAddSubFX.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net",
+  "name": "ZynAddSubFX",
+  "version": "7.6",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynAlienWah.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#AlienWah",
+  "name": "ZynAlienWah",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynChorus.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#Chorus",
+  "name": "ZynChorus",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynDistortion.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#Distortion",
+  "name": "ZynDistortion",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynDynamicFilter.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#DynamicFilter",
+  "name": "ZynDynamicFilter",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynEcho.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#Echo",
+  "name": "ZynEcho",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynPhaser.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#Phaser",
+  "name": "ZynPhaser",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ },
+ {
+  "bundle": "ZynReverb.lv2",
+  "uri": "http://zynaddsubfx.sourceforge.net/fx#Reverb",
+  "name": "ZynReverb",
+  "version": "7.0",
+  "declared_license": "GPL v2",
+  "maintainer": "ZynAddSubFX Team"
+ }
+]

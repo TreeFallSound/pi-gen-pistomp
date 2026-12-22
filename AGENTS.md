@@ -25,7 +25,7 @@ If the cause of a problem is in `pi-stomp`, `pistomp-recovery`, `mod-ui`, `mod-h
 ./build-package-docker.sh <pkg>                      # one package → overrides/
 ./build-docker.sh -f && ./compress-img.sh            # full image → deploy/
 ./scripts/validate-packages.sh                       # what the PR check runs
-python3 -m unittest discover -s scripts/tests        # channels.py
+python3 -m unittest discover -s scripts/tests        # channels.py, licenses.py
 python3 -m unittest discover -s debpkgs/pistomp-audio/tests
 dash debpkgs/jack2-pistomp/tests/test-jack-prep.sh
 ./scripts/bump-version.sh [--pre] <pkg> "Message."   # release a package
@@ -41,6 +41,7 @@ Anything left in `overrides/` goes into the next image you build. Remove it when
 | Image builds, the kernel, a failed build | `docs/building.md` |
 | Anything in `debpkgs/`; adding a package | `debpkgs/README.md` |
 | Submodules, source pins, `update-submodules.sh` | `docs/package-submodules.md` |
+| Third-party licenses; a new plugin, plugin tarball or Python dependency | `licenses/README.md` |
 | Releasing a package or an image; tags | `docs/releasing.md` |
 | `.github/workflows/`, `scripts/channels.py`, apt suites | `docs/OTA.md` |
 | JACK, sound cards, mixer state, IRQ priority | `docs/audio.md` |
