@@ -210,7 +210,7 @@ Python packages installed in the runtime environment, extracted via `pip-license
 | PowerAmpTubes | 1.1 | — |
 | PreAmpImpulses | 1.1 | — |
 | PreAmpTubes | 1.1 | — |
-| Ratatouille | 9.5 | https://spdx.org/licenses/BSD-3-Clause |
+| Ratatouille | 9.12 | https://spdx.org/licenses/BSD-3-Clause |
 | Record-Mono | 2.2 | isc |
 | Record-Mono Mini | 2.2 | isc |
 

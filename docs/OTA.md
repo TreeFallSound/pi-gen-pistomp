@@ -268,6 +268,7 @@ directory or a git submodule checked out at the same path (see
 | `cabsim-lv2` | cmake, lv2-dev |
 | `veja-bass-cab-lv2` | cmake, lv2-dev |
 | `veja-1960-cab-lv2` | cmake, lv2-dev |
+| `ratatouille-lv2` | Repackages the upstream arm64 release; curl, xz-utils |
 | `pistomp-usb-automount` | udev rule + shell script; no compilation |
 | `pistomp-bluetooth` | systemd drop-in only; no compilation |
 | `pistomp-wifi` | modprobe.d conf file; no compilation |

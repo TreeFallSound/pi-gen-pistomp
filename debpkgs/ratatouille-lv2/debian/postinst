@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+BUNDLE=Ratatouille.lv2
+
+# Remove the lv2plugins.tar.gz copy so the deb version takes precedence:
+# mod-host scans ~/.lv2 before /usr/lib/lv2. A copy the user installed from
+# PatchStorage carries patchstorage.json and is left alone.
+home=$(getent passwd 1000 | cut -d: -f6)
+if [ -n "$home" ] && [ ! -e "$home/.lv2/$BUNDLE/patchstorage.json" ]; then
+    rm -rf "$home/.lv2/$BUNDLE"
+fi
+
+# Images built before this package do not list the bundle, so a factory plugin
+# reset in pistomp-recovery would extract the old copy again.
+list=/etc/pistomp/factory-lv2-system-bundles.list
+if [ -f "$list" ] && ! grep -qx "$BUNDLE" "$list"; then
+    echo "$BUNDLE" >> "$list"
+fi
+#DEBHELPER#
