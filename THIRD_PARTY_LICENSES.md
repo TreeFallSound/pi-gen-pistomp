@@ -27,6 +27,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | cabsim-lv2 | (VeJa Cabinet Simulator) | ISC (assumed) ³ | VeJa-Plugins (Jan Janssen) | [github.com/VeJa-Plugins/Cabinet-Simulator](https://github.com/VeJa-Plugins/Cabinet-Simulator.git) |
 | ffmpeg-pistomp | 7.1.1 | GPL-3.0+ ² | FFmpeg team | [ffmpeg.org](https://ffmpeg.org) |
 | fluidsynth-headless / libfluidsynth2-compat | 2.5.2 | LGPL-2.1+ | FluidSynth contributors | [github.com/FluidSynth/fluidsynth](https://github.com/FluidSynth/fluidsynth) |
+| helm-pistomp | 0.9.0 (headless fork) | GPL-3.0+; MOD UI used with permission ⁴ | Matt Tytel; MOD UI by popololo46 | [github.com/TreeFallSound/helm](https://github.com/TreeFallSound/helm/tree/pistomp) |
 | hylia | 1.0.1 | GPL v2+ | FalkTX | [github.com/falkTX/Hylia](https://github.com/falkTX/Hylia.git) |
 | jack-capture | git a539d44 | GPL-2.0+ | kmatheussen | [github.com/kmatheussen/jack_capture](https://github.com/kmatheussen/jack_capture.git) |
 | jack-example-tools | Debian release 4-4 | GPL 2 | Debian Multimedia Team | [salsa.debian.org/multimedia-team/jack-example-tools](https://salsa.debian.org/multimedia-team/jack-example-tools.git) |
@@ -39,6 +40,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | mod-ui | v0.99.8 | AGPL-3.0 | mod-audio | [github.com/TreeFallSound/mod-ui](https://github.com/TreeFallSound/mod-ui.git) |
 | pi-gen | 2025-11-24-raspios-bookworm-arm64 | BSD-3-Clause ([full text](./LICENSE-pi-gen)) | RPi-Distro | [github.com/RPi-Distro/pi-gen](https://github.com/RPi-Distro/pi-gen) |
 | sfizz-pistomp (sfizz-ui) | 1.2.3 | BSD-2-Clause | sfztools | [github.com/sfztools/sfizz-ui](https://github.com/sfztools/sfizz-ui.git) |
+| temper-pistomp | 1.0.3 (headless build) | GPL-3.0+ ⁴ | Creative Intent, ported by DISTRHO | [github.com/TreeFallSound/DISTRHO-Ports](https://github.com/TreeFallSound/DISTRHO-Ports/tree/pistomp) |
 | touchosc2midi | 0.0.12 | MIT | BlokasLabs | [github.com/BlokasLabs/touchosc2midi](https://github.com/BlokasLabs/touchosc2midi.git) |
 | veja-1960-cab-lv2 | (Marshall 1960) | ISC (assumed) ³ | VeJa-Plugins (Jan Janssen) | [github.com/VeJa-Plugins/Marshall-1960](https://github.com/VeJa-Plugins/Marshall-1960.git) |
 | veja-bass-cab-lv2 | (Bass Cabinets) | ISC (assumed) ³ | VeJa-Plugins (Jan Janssen) | [github.com/VeJa-Plugins/Bass-Cabinets](https://github.com/VeJa-Plugins/Bass-Cabinets.git) |
@@ -48,6 +50,8 @@ These are the core audio/MIDI services and supporting tools built from source an
 > ³ **`cabsim-lv2`, `veja-1960-cab-lv2`, and `veja-bass-cab-lv2`'s upstream repos have no LICENSE file, which appears to be an oversight** — every other plugin in the VeJa-Plugins org (e.g. [Noise-Gate](https://github.com/VeJa-Plugins/Noise-Gate/blob/master/LICENSE)) ships the same ISC-style notice ("VEJA \<Plugin\>, Copyright (C) Jan Janssen \<jan@moddevices.com\>"). Assumed to carry the same license pending confirmation from the author; `debian/copyright` in each package records this assumption.
 >
 > ² `ffmpeg-pistomp` is built with `--enable-gpl --enable-version3 --enable-libx264`, which places the resulting binary under GPL-3.0-or-later (not LGPL).
+>
+> ⁴ Built from the commits pinned as `HELM_REF` and `DISTRHO_PORTS_REF` in [`config.sh`](./config.sh); each `.deb` also records its commit in `Pistomp-Upstream-Commit`. Helm's MOD UI is from [popololo46/modgui](https://github.com/popololo46/modgui). Temper's is built from the [MOD SDK](https://github.com/mod-audio/mod-sdk) templates (GPL-3.0).
 
 ---
 
@@ -242,7 +246,7 @@ Python packages installed in the runtime environment, extracted via `pip-license
 
 | Plugin | Version | License |
 |--------|---------|---------|
-| Temper | 5.0 | — |
+| Temper | 5.0 | GPL v3+ |
 
 ### Damien Zammit
 
