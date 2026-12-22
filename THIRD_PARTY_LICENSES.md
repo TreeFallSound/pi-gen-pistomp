@@ -8,7 +8,7 @@ This document lists third-party software components included in or distributed w
 
 **Original LV2 plugin authors retain rights to their respective plugins and branding.** The same goes for the authors of every other component listed here; we claim no rights to their work.
 
-> **A note on accuracy:** The plugin and Python sections are generated from the data in [`licenses/`](./licenses/README.md); do not edit them here. If you are a rights holder or maintainer and believe an entry is missing, incorrect, or needs attribution changes, please [open an issue](../../issues) or contact the maintainer of this repository.
+> **A note on accuracy:** The plugin and Python sections were compiled in December 2026 from a scan of `lv2plugins.tar.gz` and of a pedal's Python environments. We then checked the plugin licenses against each project's source where we could find it. Both sections are now maintained by hand. If you are a rights holder or maintainer and believe an entry is missing, incorrect, or needs attribution changes, please [open an issue](../../issues) or contact the maintainer of this repository.
 
 Full license texts are in [`licenses/texts/`](./licenses/texts), and the copyright notices of permissively licensed plugins are in [`licenses/notices/`](./licenses/notices).
 
@@ -67,8 +67,6 @@ These are the core audio/MIDI services and supporting tools built from source an
 Packages in the virtual environments that our packages install under `/opt/pistomp/venvs`. Python packages from Debian are not listed; their licenses are on the device in `/usr/share/doc/<package>/copyright`.
 
 ### Runtime Dependencies
-
-<!-- BEGIN GENERATED: python -->
 
 | Package | Version | License | Used by |
 |---|---|---|---|
@@ -130,8 +128,6 @@ Packages in the virtual environments that our packages install under `/opt/pisto
 | uvloop | 0.22.1 | Apache Software License; MIT License | pi-stomp |
 | websockets | 16.0 | BSD-3-Clause | pi-stomp |
 
-<!-- END GENERATED: python -->
-
 ### Development / Build / Documentation Tools (not distributed at runtime)
 
 <details>
@@ -175,8 +171,6 @@ The plugins in `lv2plugins.tar.gz`, grouped by author and source repository.
 **How the license was found.** The words in brackets give the evidence, strongest first: the source files' headers, the repository's license file, or only the plugin's own metadata. Where they disagree, the stronger evidence is listed: many plugins declare ISC in their metadata, but their source is GPL. A GPL or LGPL version without `-only` or `-or-later` means that the source includes the license text but does not say whether later versions apply. Source headers were read from the current upstream source. Repository license files were also checked at the recipe commits below.
 
 **Source revisions.** The tarball does not record which commit each plugin was built from. Where [mod-plugin-builder](https://github.com/mod-audio/mod-plugin-builder) has a recipe that builds the same bundle, its commit is given as the most likely one.
-
-<!-- BEGIN GENERATED: lv2 -->
 
 675 plugins in 523 bundles.
 
@@ -1100,5 +1094,3 @@ The `modgui` artwork in these bundles is from MOD (MOD Devices GmbH) and has its
 
 - **All rights reserved**: `TAL-NoiseMaker-ME.lv2`, `mod-ams.lv2`.
 - **CC-BY-NC-ND-4.0**: `AudioToCVPitch.lv2`, `distrho-a-fluidsynth.lv2`, `gx_bajatubedriver.lv2`, `gx_shimmizita.lv2`, `gx_studiopre.lv2`, `gx_supersonic.lv2`, `gx_timray.lv2`, `logic-operators.lv2`, `midi-switchbox_1-2.lv2`, `midi-switchbox_1-2_2C.lv2`, `midi-switchbox_1-3.lv2`, `midi-switchbox_2-1.lv2`, `midi-switchbox_2-1_2C.lv2`, `midi-switchbox_3-1.lv2`, `mod-arpeggiator.lv2`, `mod-audio-to-cv.lv2`, `mod-cv-abs.lv2`, `mod-cv-attenuverter.lv2`, `mod-cv-clock.lv2`, `mod-cv-control.lv2`, `mod-cv-gate.lv2`, `mod-cv-meter.lv2`, `mod-cv-parameter-modulation.lv2`, `mod-cv-random.lv2`, `mod-cv-range.lv2`, `mod-cv-round.lv2`, `mod-cv-slew.lv2`, `mod-cv-switch1.lv2`, `mod-cv-switch2.lv2`, `mod-cv-switch3.lv2`, `mod-cv-switch4.lv2`, `mod-midi-to-cv-mono.lv2`, `mod-midi-to-cv-poly.lv2`, `switchbox_1-2_st.lv2`, `switchbox_2-1.lv2`, `switchbox_2-1_st.lv2`.
-
-<!-- END GENERATED: lv2 -->

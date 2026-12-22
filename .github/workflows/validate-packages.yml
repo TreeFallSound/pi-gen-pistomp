@@ -2,8 +2,8 @@ name: validate-packages
 
 # PR-time validation of the debpkg/CI contract; the checks are listed at the
 # top of scripts/validate-packages.sh so it can be run locally. Also runs the
-# unit tests for scripts/: that THIRD_PARTY_LICENSES.md matches licenses/, and
-# that channels.py picks the right builds for packages.yml and the apt suites.
+# unit tests for scripts/channels.py, which decides what packages.yml builds
+# and what each apt suite serves.
 #
 # Add this as a required status check on the `main` branch protection rule
 # (Settings → Branches → `main` → Require status checks).
@@ -37,5 +37,5 @@ jobs:
       - name: Run validate-packages.sh
         run: ./scripts/validate-packages.sh
 
-      - name: Unit tests for scripts/
+      - name: Unit tests for scripts/channels.py
         run: python3 -m unittest discover -s scripts/tests -v
