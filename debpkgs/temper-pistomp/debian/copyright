@@ -1,0 +1,10 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Temper
+Source: https://github.com/DISTRHO/DISTRHO-Ports
+Comment: modgui-bundle/ is copied from pi-Stomp's factory lv2plugins tarball.
+
+Files: *
+Copyright: Creative Intent
+License: GPL-3+
+ On Debian systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.

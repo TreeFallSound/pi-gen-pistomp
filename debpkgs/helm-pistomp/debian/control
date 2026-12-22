@@ -1,0 +1,19 @@
+Source: helm-pistomp
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13), quilt, pkg-config, libasound2-dev,
+ libcurl4-openssl-dev, libfreetype-dev, libx11-dev, libxcursor-dev, libxext-dev,
+ libxinerama-dev,
+ lv2-dev
+Standards-Version: 4.6.2
+Homepage: https://tytel.org/helm
+
+Package: helm-pistomp
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Conflicts: helm
+Replaces: helm
+Description: Helm polyphonic synthesizer, headless LV2 build
+ DSP-only LV2 build of Matt Tytel's Helm for pi-Stomp: no editor and no
+ OpenGL dependency. MOD UI included.

@@ -35,6 +35,8 @@ PISTOMP_PACKAGES="
     cabsim-lv2
     veja-bass-cab-lv2
     veja-1960-cab-lv2
+    helm-pistomp
+    temper-pistomp
 "
 
 # SKIP_PACKAGES (from check-packages.sh via build-docker.sh): published only

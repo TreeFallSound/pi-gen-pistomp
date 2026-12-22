@@ -1,0 +1,6 @@
+helm-pistomp (1.0.0-1~pre1) trixie; urgency=medium
+
+  * Headless Helm.lv2 with its MOD UI, replacing the factory tarball copy
+    that fails to load without libGL.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 22 Dec 2026 18:00:00 +0000

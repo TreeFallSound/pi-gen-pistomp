@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+# Limit parallelism to avoid OOM (JUCE translation units are memory-hungry)
+PARALLEL_JOBS := $(shell nproc | awk '{j=int($$1/2); print (j>4)?4:(j<1)?1:j}')
+BUNDLE = debian/helm-pistomp/usr/lib/lv2/Helm.lv2
+
+%:
+	dh $@ --with quilt
+
+override_dh_auto_configure:
+
+override_dh_auto_clean:
+
+# JUCE in this tree predates GCC 14, hence gnu++14 and -fpermissive.
+override_dh_auto_build:
+	$(MAKE) -j$(PARALLEL_JOBS) lv2 CXXFLAGS="-std=gnu++14 -fpermissive"
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	install -m 644 builds/linux/LV2/helm.lv2/* $(BUNDLE)/
+	cp -r modgui-bundle/. $(BUNDLE)/
+	echo '<http://tytel.org/helm> rdfs:seeAlso <modgui.ttl> .' >> $(BUNDLE)/manifest.ttl
+
+override_dh_auto_test:
