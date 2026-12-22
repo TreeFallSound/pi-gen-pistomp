@@ -189,13 +189,7 @@ Where a plugin's own metadata disagrees with its source code, the license here i
 | The Function | 2.0 | None found | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 | The Pilgrim | 2.0 | None found | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 
-### Bernhard Rusch
-
-| Plugin | Version | License | Source |
-|--------|---------|---------|--------|
-| Molot Lite Mono | 0.1 | GPL-3.0-or-later | [bernhardrusch/molot-lite-mono-lv2](https://github.com/bernhardrusch/molot-lite-mono-lv2) |
-
-### blablack
+### Aurelien Leblond (blablack)
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
@@ -204,23 +198,18 @@ Where a plugin's own metadata disagrees with its source code, the license here i
 | Granulator - Mono | — | GPL-3.0 | [blablack/deteriorate-lv2](https://github.com/blablack/deteriorate-lv2) |
 | Granulator - Stereo | — | GPL-3.0 | [blablack/deteriorate-lv2](https://github.com/blablack/deteriorate-lv2) |
 
-### blablack; MOD port
+### Bernhard Rusch
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| AMS Envelope | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
-| AMS LFO2 - Freq | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
-| AMS VCA Exp | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
-| AMS VCA Lin | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
-| AMS VCF | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
-| AMS VCO3 | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| Molot Lite Mono | 0.1 | GPL-3.0-or-later | [bernhardrusch/molot-lite-mono-lv2](https://github.com/bernhardrusch/molot-lite-mono-lv2) |
 
 ### Bollie
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| Bollie Delay | 2.6 | GPL-3.0-or-later | [MrBollie/bolliedelay.lv2](https://github.com/MrBollie/bolliedelay.lv2) |
 | Bollie Delay XT | 0.1 | GPL-3.0-or-later | [MrBollie/bolliedelayxt.lv2](https://github.com/MrBollie/bolliedelayxt.lv2) |
+| Bollie Delay | 2.6 | GPL-3.0-or-later | [MrBollie/bolliedelay.lv2](https://github.com/MrBollie/bolliedelay.lv2) |
 
 ### brummer
 
@@ -237,12 +226,12 @@ Where a plugin's own metadata disagrees with its source code, the license here i
 | PowerAmpTubes | 1.1 | GPL-3.0-or-later | [brummer10/ModularAmpToolKit.lv2](https://github.com/brummer10/ModularAmpToolKit.lv2) |
 | PreAmpImpulses | 1.1 | GPL-3.0-or-later | [brummer10/ModularAmpToolKit.lv2](https://github.com/brummer10/ModularAmpToolKit.lv2) |
 | PreAmpTubes | 1.1 | GPL-3.0-or-later | [brummer10/ModularAmpToolKit.lv2](https://github.com/brummer10/ModularAmpToolKit.lv2) |
-| Record-Mono | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
 | Record-Mono Mini | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
-| Record-Quad | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
+| Record-Mono | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
 | Record-Quad Mini | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
-| Record-Stereo | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
+| Record-Quad | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
 | Record-Stereo Mini | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
+| Record-Stereo | 2.2 | GPL-2.0-or-later | [brummer10/screcord.lv2](https://github.com/brummer10/screcord.lv2) |
 | Rumor | 1.2 | 0BSD AND GPL-3.0-or-later | [brummer10/Rumor](https://github.com/brummer10/Rumor) |
 | VintageAC30 | 1.0 | 0BSD | [brummer10/VintageAC30.lv2](https://github.com/brummer10/VintageAC30.lv2) |
 
@@ -339,16 +328,16 @@ Mr. Freeze: The author states only "GPL", with no version. Section 9 of the GPL 
 | ZaMultiCompX2 | 2.7 | GPL-2.0-or-later | [zamaudio/zam-plugins](https://github.com/zamaudio/zam-plugins) |
 | ZamVerb | 2.14 | GPL-2.0-or-later | [zamaudio/zam-plugins](https://github.com/zamaudio/zam-plugins) |
 
-### Damien Zammit, Robin Gareus, DISTRHO
+### Damien Zammit, Robin Gareus and others; ported by DISTRHO
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| DIE Compressor | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE Compressor (stereo) | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
+| DIE Compressor | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE Delay | 4.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE EQ | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
-| DIE Expander | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE Expander (stereo) | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
+| DIE Expander | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE Fluid Synth | 2.2 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 | DIE Reverb | 2.4 | GPL-2.0-or-later | [DISTRHO/DIE-Plugins](https://github.com/DISTRHO/DIE-Plugins) |
 
@@ -393,8 +382,8 @@ Mr. Freeze: The author states only "GPL", with no version. Section 9 of the GPL 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
 | dRowAudio Tremolo | — | None found | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| dRowAudio: Distortion | — | GPL-2.0-or-later | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 | dRowAudio: Distortion Shaper | — | GPL-2.0-or-later | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| dRowAudio: Distortion | — | GPL-2.0-or-later | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 | dRowAudio: Flanger | — | GPL-2.0-or-later | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 | dRowAudio: Reverb | — | GPL-2.0-or-later | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 
@@ -432,7 +421,6 @@ dRowAudio Tremolo: The other dRowAudio plugins carry GPL headers; this one says 
 | Fluid SynthPads | 2.0 | LGPL-2.0-or-later ([notice](./licenses/notices/fluid-soundfont.txt)) | [mod-audio/FluidPlug](https://github.com/mod-audio/FluidPlug) |
 | FluidGM | 2.0 | LGPL-2.0-or-later ([notice](./licenses/notices/fluid-soundfont.txt)) | [mod-audio/FluidPlug](https://github.com/mod-audio/FluidPlug) |
 | Kars | 2.1 | ISC ([notice](./licenses/notices/kars.txt)) | [DISTRHO/DPF-Plugins](https://github.com/DISTRHO/DPF-Plugins) |
-| MIDI Channel A/B | — | GPL-2.0-or-later ¹ | [falkTX/Carla](https://github.com/falkTX/Carla) |
 | MIDI Channel Filter | — | GPL-2.0-or-later ¹ | [falkTX/Carla](https://github.com/falkTX/Carla) |
 | MIDI Channelize | — | GPL-2.0-or-later ¹ | [falkTX/Carla](https://github.com/falkTX/Carla) |
 | MIDI File | 150.22 | GPL-2.0-or-later ¹ | [falkTX/Carla](https://github.com/falkTX/Carla) |
@@ -460,8 +448,8 @@ Fluid plugins (FluidR3 soundfont): MIT, Frank Wen. FluidR3's embedded comment sa
 | Auto-wah | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | CS Chorus 1 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | CS Chorus 2 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
-| CS Phaser 1 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | CS Phaser 1 with LFO | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
+| CS Phaser 1 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | Moog High-Pass Filter 1 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | Moog Low-Pass Filter 1 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
 | Moog Low-Pass Filter 2 | 0.0 | GPL-2.0-or-later | [gitlab.com/drobilla/fomp](https://gitlab.com/drobilla/fomp) |
@@ -554,8 +542,8 @@ Fluid plugins (FluidR3 soundfont): MIT, Frank Wen. FluidR3's embedded comment sa
 | GxHornet | 28.3 | GPL-2.0-or-later | [mod-audio/guitarix](https://github.com/mod-audio/guitarix) |
 | GxHotBox | 34.0 | GPL-2.0-or-later | [brummer10/GxHotBox.lv2](https://github.com/brummer10/GxHotBox.lv2) |
 | GxHyperion | 28.3 | GPL-2.0-or-later | [brummer10/GxHyperion.lv2](https://github.com/brummer10/GxHyperion.lv2) |
-| GxJCM800pre | 28.3 | GPL-2.0-or-later | [mod-audio/guitarix](https://github.com/mod-audio/guitarix) |
 | GxJCM800pre ST | 28.3 | GPL-2.0-or-later | [mod-audio/guitarix](https://github.com/mod-audio/guitarix) |
+| GxJCM800pre | 28.3 | GPL-2.0-or-later | [mod-audio/guitarix](https://github.com/mod-audio/guitarix) |
 | GxKnightFuzz | 34.0 | GPL-2.0-or-later | [brummer10/GxKnightFuzz.lv2](https://github.com/brummer10/GxKnightFuzz.lv2) |
 | GxLiquidDrive | 34.0 | GPL-2.0-or-later | [brummer10/GxLiquidDrive.lv2](https://github.com/brummer10/GxLiquidDrive.lv2) |
 | GxLuna | 35.0 | GPL-2.0-or-later | [brummer10/GxLuna.lv2](https://github.com/brummer10/GxLuna.lv2) |
@@ -639,7 +627,7 @@ Notes: The address works with `git clone`, not in a browser.
 
 VocProc: The plugin's original site was hyperglitch.com. This repository is another copy of its source.
 
-### Jacube (Battery-not-included)
+### Jacube
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
@@ -649,10 +637,10 @@ VocProc: The plugin's original site was hyperglitch.com. This repository is anot
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| Compressor | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
 | Compressor Advanced | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
-| Noise Gate | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
+| Compressor | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
 | Noise Gate Advanced | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
+| Noise Gate | 1.1 | ISC ([notice](./licenses/notices/mod-system-plugins.txt)) | [mod-audio/mod-system-plugins](https://github.com/mod-audio/mod-system-plugins) |
 
 ### Jan Janssen (VeJa Plugins)
 
@@ -676,18 +664,18 @@ VocProc: The plugin's original site was hyperglitch.com. This repository is anot
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| Rézonateur | 0.0 | BSL-1.0 ([notice](./licenses/notices/rezonateur.txt)) | [jpcima/rezonateur](https://github.com/jpcima/rezonateur) |
 | Rézonateur stereo | 0.0 | BSL-1.0 ([notice](./licenses/notices/rezonateur.txt)) | [jpcima/rezonateur](https://github.com/jpcima/rezonateur) |
-| String machine | 0.0 | GPL-2.0-or-later | [jpcima/string-machine](https://github.com/jpcima/string-machine) |
+| Rézonateur | 0.0 | BSL-1.0 ([notice](./licenses/notices/rezonateur.txt)) | [jpcima/rezonateur](https://github.com/jpcima/rezonateur) |
 | String machine chorus | 0.0 | GPL-2.0-or-later | [jpcima/string-machine](https://github.com/jpcima/string-machine) |
 | String machine stereo chorus | 0.0 | GPL-2.0-or-later | [jpcima/string-machine](https://github.com/jpcima/string-machine) |
+| String machine | 0.0 | GPL-2.0-or-later | [jpcima/string-machine](https://github.com/jpcima/string-machine) |
 
 ### Jesse Chappell; MOD port
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| SooperLooper | 0.9 | GPL-2.0-or-later | [mod-audio/sooperlooper-lv2-plugin](https://github.com/mod-audio/sooperlooper-lv2-plugin) |
 | SooperLooper 2x2 | 0.9 | GPL-2.0-or-later | [mod-audio/sooperlooper-lv2-plugin](https://github.com/mod-audio/sooperlooper-lv2-plugin) |
+| SooperLooper | 0.9 | GPL-2.0-or-later | [mod-audio/sooperlooper-lv2-plugin](https://github.com/mod-audio/sooperlooper-lv2-plugin) |
 
 ### Jim Auge'
 
@@ -727,13 +715,30 @@ Noise repellent: The shipped version declares LGPL-3.0. The current repository i
 |--------|---------|---------|--------|
 | MVerb | 2.0 | GPL-3.0-or-later | [DISTRHO/DPF-Plugins](https://github.com/DISTRHO/DPF-Plugins) |
 
+### Matthias Nagorni and AlsaModularSynth contributors; LV2 port by Aurelien Leblond
+
+| Plugin | Version | License | Source |
+|--------|---------|---------|--------|
+| AMS Envelope | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| AMS LFO2 - Freq | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| AMS VCA Exp | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| AMS VCA Lin | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| AMS VCF | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+| AMS VCO3 | 1.0 | GPL-2.0 | [mod-audio/mod-ams-lv2](https://github.com/mod-audio/mod-ams-lv2) |
+
+### Mayank Sanganeria, Pjotr Lasschuit
+
+| Plugin | Version | License | Source |
+|--------|---------|---------|--------|
+| Granulator | 1.0 | GPL-2.0 | [pjotrompet/freaked](https://github.com/pjotrompet/freaked) |
+
 ### Micah John
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
 | Amp Profiler | — | GPL-3.0-or-later | [micahvdm/profiler](https://github.com/micahvdm/profiler) |
 
-### Michael Willis, Rob vd Berg
+### Michael Willis, Rob van den Berg
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
@@ -756,32 +761,26 @@ Noise repellent: The shipped version declares LGPL-3.0. The current repository i
 | Square | 0.0 | GPL-3.0-or-later | [gitlab.com/drobilla/blop.lv2](https://gitlab.com/drobilla/blop.lv2) |
 | Triangle | 0.0 | GPL-3.0-or-later | [gitlab.com/drobilla/blop.lv2](https://gitlab.com/drobilla/blop.lv2) |
 
+### Milk Brewster, falkTX
+
+| Plugin | Version | License | Source |
+|--------|---------|---------|--------|
+| MIDI Channel A/B | — | GPL-2.0-or-later ¹ | [falkTX/Carla](https://github.com/falkTX/Carla) |
+
 ### MOD
 
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
-| Arpeggiator | 1.2 | GPL-2.0-or-later | [mod-audio/mod-arpeggiator-lv2](https://github.com/mod-audio/mod-arpeggiator-lv2) |
-| AudioToCV Pitch | 2.0 | GPL-3.0-or-later | [DISTRHO/PitchTrackingSeries](https://github.com/DISTRHO/PitchTrackingSeries) |
-| Cabinet Loader | 2.0 | ISC ([notice](./licenses/notices/mod-convolution-loader.txt)) | [mod-audio/mod-convolution-loader](https://github.com/mod-audio/mod-convolution-loader) |
-| Convolution Loader | 2.0 | ISC ([notice](./licenses/notices/mod-convolution-loader.txt)) | [mod-audio/mod-convolution-loader](https://github.com/mod-audio/mod-convolution-loader) |
-| IR loader cabsim | 1.0 | GPL-1.0-or-later ¹ | [mod-audio/mod-cabsim-IR-loader](https://github.com/mod-audio/mod-cabsim-IR-loader) |
-| Mixer | 2.0 | GPL-3.0 ¹ | [mod-audio/mod-audio-mixer-lv2](https://github.com/mod-audio/mod-audio-mixer-lv2) |
-| Mixer Stereo | 2.0 | GPL-3.0 ¹ | [mod-audio/mod-audio-mixer-lv2](https://github.com/mod-audio/mod-audio-mixer-lv2) |
-| Volume | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-volume-lv2](https://github.com/mod-audio/mod-volume-lv2) |
-| Volume 2x2 | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-volume-lv2](https://github.com/mod-audio/mod-volume-lv2) |
-
-IR loader cabsim: The author states only "GPL", with no version. Section 9 of the GPL then allows any published version.
-
-### MOD Team
-
-| Plugin | Version | License | Source |
-|--------|---------|---------|--------|
 | 2Voices | 0.4 | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
+| Arpeggiator | 1.2 | GPL-2.0-or-later | [mod-audio/mod-arpeggiator-lv2](https://github.com/mod-audio/mod-arpeggiator-lv2) |
 | Attenuverter Booster | 3.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | Audio to CV | 3.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
+| AudioToCV Pitch | 2.0 | GPL-3.0-or-later | [DISTRHO/PitchTrackingSeries](https://github.com/DISTRHO/PitchTrackingSeries) |
 | BandPassFilter | 0.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| Cabinet Loader | 2.0 | ISC ([notice](./licenses/notices/mod-convolution-loader.txt)) | [mod-audio/mod-convolution-loader](https://github.com/mod-audio/mod-convolution-loader) |
 | Capo | 0.4 | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | Control to CV | 3.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
+| Convolution Loader | 2.0 | ISC ([notice](./licenses/notices/mod-convolution-loader.txt)) | [mod-audio/mod-convolution-loader](https://github.com/mod-audio/mod-convolution-loader) |
 | CrossOver 2 | 1.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | CrossOver 3 | 1.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | CV ABS | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
@@ -797,34 +796,41 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | CV Switchbox 3-1 | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | Drop | 0.2 | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | DS1 | 0.0 | GPL-3.0 | [mod-audio/mod-distortion](https://github.com/mod-audio/mod-distortion) |
-| Gain | 1.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | Gain 2x2 | 1.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| Gain | 1.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | Harmonizer | — | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | Harmonizer2 | — | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | HarmonizerCS | — | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | HighPassFilter | 0.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| IR loader cabsim | 1.0 | GPL-1.0-or-later ¹ | [mod-audio/mod-cabsim-IR-loader](https://github.com/mod-audio/mod-cabsim-IR-loader) |
 | Logic Operators | 2.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | LowPassFilter | 0.0 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
-| MIDI SwitchBox 1-2 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | MIDI SwitchBox 1-2 2C | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
+| MIDI SwitchBox 1-2 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | MIDI SwitchBox 1-3 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
-| MIDI SwitchBox 2-1 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | MIDI SwitchBox 2-1 2C | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
+| MIDI SwitchBox 2-1 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | MIDI SwitchBox 3-1 | 2.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | MIDI to CV mono | 3.1 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | MIDI to CV Poly | 1.1 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
+| Mixer Stereo | 2.0 | GPL-3.0 ¹ | [mod-audio/mod-audio-mixer-lv2](https://github.com/mod-audio/mod-audio-mixer-lv2) |
+| Mixer | 2.0 | GPL-3.0 ¹ | [mod-audio/mod-audio-mixer-lv2](https://github.com/mod-audio/mod-audio-mixer-lv2) |
 | Open Big Muff | 0.0 | GPL-3.0 | [mod-audio/mod-distortion](https://github.com/mod-audio/mod-distortion) |
 | Peak To CC | 0.0 | GPL-2.0-or-later | [mod-audio/mod-midi-utilities](https://github.com/mod-audio/mod-midi-utilities) |
 | Random Generator | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | Slew Rate Limiter | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-cv-plugins](https://github.com/mod-audio/mod-cv-plugins) |
 | Super Capo | — | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
 | Super Whammy | — | GPL-1.0-or-later ¹ | [mod-audio/mod-pitchshifter](https://github.com/mod-audio/mod-pitchshifter) |
-| Switchbox 1-2 | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | Switchbox 1-2 ST | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
-| Switchbox 2-1 | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| Switchbox 1-2 | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | Switchbox 2-1 ST | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| Switchbox 2-1 | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | SwitchTrigger4 | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
 | ToggleSwitch | 1.1 | GPL-2.0 | [mod-audio/mod-utilities](https://github.com/mod-audio/mod-utilities) |
+| Volume 2x2 | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-volume-lv2](https://github.com/mod-audio/mod-volume-lv2) |
+| Volume | 1.0 | GPL-2.0-or-later ¹ | [mod-audio/mod-volume-lv2](https://github.com/mod-audio/mod-volume-lv2) |
+
+IR loader cabsim: The author states only "GPL", with no version. Section 9 of the GPL then allows any published version.
 
 2Voices, Capo, Drop, Harmonizer, Harmonizer2, HarmonizerCS, Super Capo, Super Whammy: The author states only "GPL", with no version. Section 9 of the GPL then allows any published version.
 
@@ -863,6 +869,18 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | Kuiza | 2.0 | GPL-2.0-or-later | [openAVproductions/openAV-ArtyFX](https://github.com/openAVproductions/openAV-ArtyFX) |
 | Roomy | 2.0 | GPL-2.0-or-later | [openAVproductions/openAV-ArtyFX](https://github.com/openAVproductions/openAV-ArtyFX) |
 | Sorcer | 2.0 | GPL-3.0-or-later | [openAVproductions/openAV-Sorcer](https://github.com/openAVproductions/openAV-Sorcer) |
+
+### Patrick Kunz (TAL)
+
+| Plugin | Version | License | Source |
+|--------|---------|---------|--------|
+| Tal-Dub-3 | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| Tal-Filter | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| Tal-Filter-2 | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| Tal-Reverb | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| TAL-Reverb-II | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| Tal-Reverb-III | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
+| Tal-Vocoder-II | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 
 ### Patrick Kunz (TAL); MOD port
 
@@ -928,7 +946,6 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 |--------|---------|---------|--------|
 | Freakclip | 1.2 | GPL-2.0 | [pjotrompet/freaked](https://github.com/pjotrompet/freaked) |
 | Freaktail | 1.0 | GPL-2.0 | [pjotrompet/freaked](https://github.com/pjotrompet/freaked) |
-| Granulator | 1.0 | GPL-2.0 | [pjotrompet/freaked](https://github.com/pjotrompet/freaked) |
 | Prefreak | 0.1 | GPL-2.0 | [pjotrompet/freaked](https://github.com/pjotrompet/freaked) |
 
 ### Plainweave Software
@@ -1040,9 +1057,9 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | setBfree DSP Tonewheel Organ | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
 | setBfree Organ Overdrive | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
 | setBfree Organ Reverb | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
-| setBfree Whirl Speaker | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
 | setBfree Whirl Speaker (Old version) | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
 | setBfree Whirl Speaker - Extended Version | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
+| setBfree Whirl Speaker | 2058.0 | GPL-2.0-or-later | [pantherb/setBfree](https://github.com/pantherb/setBfree) |
 | Spectrum Analyzer | 517.21 | GPL-2.0-or-later | [x42/modspectre.lv2](https://github.com/x42/modspectre.lv2) |
 | Stereo Balance Control | 1538.0 | GPL-2.0-or-later | [x42/balance.lv2](https://github.com/x42/balance.lv2) |
 | Stereo X-Fade | 516.0 | GPL-2.0-or-later | [x42/xfade.lv2](https://github.com/x42/xfade.lv2) |
@@ -1050,9 +1067,9 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | TinyGain Stereo | 770.0 | GPL-2.0-or-later | [x42/tinyamp.lv2](https://github.com/x42/tinyamp.lv2) |
 | x42 - IR Convolver Mono | 1.1 | GPL-3.0-or-later | [x42/zconvo.lv2](https://github.com/x42/zconvo.lv2) |
 | x42 - IR Convolver Stereo | 1.1 | GPL-3.0-or-later | [x42/zconvo.lv2](https://github.com/x42/zconvo.lv2) |
-| x42-Autotune | 2049.11 | GPL-3.0-or-later | [x42/fat1.lv2](https://github.com/x42/fat1.lv2) |
 | x42-Autotune (microtonal) | 2049.11 | GPL-3.0-or-later | [x42/fat1.lv2](https://github.com/x42/fat1.lv2) |
 | x42-Autotune (scales) | 2049.11 | GPL-3.0-or-later | [x42/fat1.lv2](https://github.com/x42/fat1.lv2) |
+| x42-Autotune | 2049.11 | GPL-3.0-or-later | [x42/fat1.lv2](https://github.com/x42/fat1.lv2) |
 | x42-eq - Parametric Equalizer Mono | 1.1 | GPL-2.0-or-later | [x42/fil4.lv2](https://github.com/x42/fil4.lv2) |
 | x42-eq - Parametric Equalizer Stereo | 1.1 | GPL-2.0-or-later | [x42/fil4.lv2](https://github.com/x42/fil4.lv2) |
 
@@ -1106,8 +1123,8 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | the infamous Hip2B | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
 | the infamous mindi | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
 | the infamous power cut | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
-| the infamous stuck | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
 | the infamous stuck stacker | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
+| the infamous stuck | 0.1 | GPL-2.0-or-later | [ssj71/infamousPlugins](https://github.com/ssj71/infamousPlugins) |
 
 ### Stefan
 
@@ -1150,23 +1167,6 @@ IR loader cabsim: The author states only "GPL", with no version. Section 9 of th
 | Plugin | Version | License | Source |
 |--------|---------|---------|--------|
 | Loopor | — | MIT ([notice](./licenses/notices/loopor.txt)) | [stevie67/loopor](https://github.com/stevie67/loopor) |
-
-### TAL
-
-| Plugin | Version | License | Source |
-|--------|---------|---------|--------|
-| TAL-Reverb-II | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-
-### TAL (Patrick Kunz)
-
-| Plugin | Version | License | Source |
-|--------|---------|---------|--------|
-| Tal-Dub-3 | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| Tal-Filter | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| Tal-Filter-2 | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| Tal-Reverb | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| Tal-Reverb-III | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
-| Tal-Vocoder-II | — | GPL-2.0-only | [DISTRHO/DISTRHO-Ports](https://github.com/DISTRHO/DISTRHO-Ports) |
 
 ### Tim Goetze; MOD port
 
