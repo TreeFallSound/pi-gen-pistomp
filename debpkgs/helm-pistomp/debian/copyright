@@ -22,8 +22,7 @@ License: distributed-with-permission
  MOD UI from https://github.com/popololo46/modgui, distributed by the pi-Stomp
  project with permission. See modgui-bundle/CREDITS.txt.
 
-Files: modgui-bundle/modgui/pedals/*
- modgui-bundle/modgui/utils/dropdown-white.png
+Files: modgui-bundle/modgui/utils/dropdown-white.png
 Copyright: MOD Devices GmbH and mod-sdk contributors
 License: GPL-3
 Comment: From https://github.com/mod-audio/mod-sdk.

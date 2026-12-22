@@ -84,7 +84,7 @@ SFIZZ_TAG="1.2.3"
 
 # --- Helm and Temper (headless LV2 rebuilds) ---
 HELM_REPO="https://github.com/TreeFallSound/helm.git"
-HELM_REF="9e06f5beeb73c17f3aa391c44da6cef04ab60d0e"
+HELM_REF="664add6bad1bed6cd62846d9273b62b4851143d8"
 DISTRHO_PORTS_REPO="https://github.com/TreeFallSound/DISTRHO-Ports.git"
 DISTRHO_PORTS_REF="d02f5c1d63ac5fd08e60c1336e180fd73e2d28c4"
 
