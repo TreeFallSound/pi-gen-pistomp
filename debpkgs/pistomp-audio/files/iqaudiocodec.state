@@ -78,8 +78,8 @@ state.IQaudIOCODEC {
 	control.6 {
 		iface MIXER
 		name 'DAC Volume'
-		value.0 114
-		value.1 114
+		value.0 112
+		value.1 112
 		comment {
 			access 'read write'
 			type INTEGER
@@ -87,8 +87,8 @@ state.IQaudIOCODEC {
 			range '0 - 127'
 			dbmin -9999999
 			dbmax 1125
-			dbvalue.0 150
-			dbvalue.1 150
+			dbvalue.0 0
+			dbvalue.1 0
 		}
 	}
 	control.7 {
@@ -409,8 +409,8 @@ state.IQaudIOCODEC {
 	control.32 {
 		iface MIXER
 		name 'Aux ZC Switch'
-		value.0 false
-		value.1 false
+		value.0 true
+		value.1 true
 		comment {
 			access 'read write'
 			type BOOLEAN

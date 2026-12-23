@@ -53,6 +53,8 @@ The enabled `dtoverlay=` line is the only source of truth for which HAT is fitte
 
 **Mixer state must be right before JACK starts.** The IQaudio codec powers up with its playback path off, and JACK then times out. `seed.sh <overlay>` writes the known-good state; first boot, a HAT change and Factory Reset call it. A normal boot restores the user's own state.
 
+**A new default level does not reach existing pedals**, because each keeps its own mixer state. `pistomp-codec-levels` runs once, before JACK, and moves the IQaudio codec off two levels we used to ship: the DAC at +1.5 dB, which clipped, and input gain changes that clicked. It leaves any other value alone. For another change like it, add a step with a new marker.
+
 The list of overlays is repeated in `seed.sh`, `pistomp-audio-select.py`, `firstboot.sh`, recovery's `constants.py` and pi-stomp's `change-audio-card.sh`. Change them together.
 
 ## Interrupt priority
