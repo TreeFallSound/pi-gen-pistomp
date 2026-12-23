@@ -277,8 +277,9 @@ def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
             raise SystemExit(f"{d}: debpkgs/{d} is a submodule; name its repo in debpkgs/{d}/source instead")
         if mode != "040000":
             continue
-        source_text = show(rev, f"{path}/source")
-        source = parse_source(d, source_text) if source_text is not None else None
+        # libzita-convolver4 has a directory of that name.
+        is_file = " blob " in git("ls-tree", rev, f"{path}/source")
+        source = parse_source(d, show(rev, f"{path}/source") or "") if is_file else None
         changelog = show(rev, f"{path}/debian/changelog")
         control = show(rev, f"{path}/debian/control") or ""
         upstream, release_sha, words = None, None, ""

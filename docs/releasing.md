@@ -13,12 +13,7 @@ Merge the bump to `main`. The `packages` workflow builds it, publishes the GitHu
 
 Merging a change without a bump is normal. It goes to `trixie-unstable` and waits. The pinned "Pending promotion" issue lists everything that is waiting.
 
-A package that is a submodule is released from its own repo:
-
-- **`pi-stomp`**: cut the version there (its `docs/releasing.md`). Then pin the tag here, in a PR of its own: `./scripts/update-submodules.sh debpkgs/pi-stomp vX.Y.Z`. Merging that PR releases it.
-- **`pistomp-recovery`**: `bump-version.sh` edits the changelog inside the submodule and prints the two commits to make. Push the submodule commit first.
-
-The daily `chore/update-submodules` PR normally publishes only snapshots. If its title starts with `Release`, merging it is a release.
+**`pi-stomp` and `pistomp-recovery` are released from their own repos.** Merging a new `debian/changelog` version to `main` there is the whole release; each has a `docs/releasing.md`. Nothing changes here.
 
 ## Releasing an image
 
