@@ -1,6 +1,6 @@
 #!/bin/bash
 # pistomp-gen build configuration — source this, do not execute.
-# All upstream URLs, branches, and version pins live here.
+# Upstream URLs, branches and version pins, except those in debpkgs/<pkg>/source.
 #
 # set -a auto-exports every variable so dpkg-buildpackage's make subprocess
 # can read them directly in debian/rules without explicit export statements.
@@ -41,8 +41,6 @@ MOD_UI_BRANCH="main"
 BROWSEPY_REPO="https://github.com/micahvdm/browsepy.git"
 BROWSEPY_REF="master"
 
-# amidithru: source pinned by the debpkgs/amidithru/src submodule.
-
 # --- touchosc2midi ---
 TOUCHOSC2MIDI_REPO="https://github.com/BlokasLabs/touchosc2midi.git"
 TOUCHOSC2MIDI_REF="master"
@@ -58,10 +56,6 @@ MOD_TTYMIDI_REF="master"
 # --- rpi-preseed (Raspberry Pi Imager customisation handler) ---
 RPI_PRESEED_REPO="https://github.com/raspberrypi/rpi-preseed.git"
 RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
-
-# pi-stomp and pistomp-recovery are submodules at debpkgs/pi-stomp and
-# debpkgs/pistomp-recovery (each owns its own packaging); their pins are the
-# gitlinks, not config.sh URLs/refs.
 
 # --- JackBridge (netJACK2 DAW recording over Ethernet) ---
 JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"

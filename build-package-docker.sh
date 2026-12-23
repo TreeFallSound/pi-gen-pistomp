@@ -8,31 +8,39 @@
 # build-docker.sh refuses to build a production image while it sits in
 # overrides/ — pass --pre or remove it.
 #
-# Usage: ./build-package-docker.sh <pkg>
+# --source builds your working tree instead of the repo in debpkgs/<pkg>/source,
+# uncommitted changes included.
+#
+# Usage: ./build-package-docker.sh <pkg> [--source <dir>]
 #   e.g. ./build-package-docker.sh jack2-pistomp
+#        ./build-package-docker.sh pi-stomp --source ../pi-stomp
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-    echo "Usage: $0 <pkg>"
+    echo "Usage: $0 <pkg> [--source <dir>]"
     echo "  e.g. $0 jack2-pistomp"
     exit 1
 fi
 
 PKG="$1"
+SOURCE_DIR=""
+if [ $# -gt 1 ]; then
+    if [ "$2" != "--source" ] || [ $# -ne 3 ]; then
+        echo "Usage: $0 <pkg> [--source <dir>]"
+        exit 1
+    fi
+    SOURCE_DIR="$(cd "$3" && pwd)"
+fi
 DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 if [ ! -d "${DIR}/debpkgs/${PKG}" ]; then
-    echo "Error: debpkgs/${PKG} not found (submodule initialized?)."
+    echo "Error: debpkgs/${PKG} not found."
     exit 1
 fi
 
-if [ ! -f "${DIR}/debpkgs/${PKG}/build.sh" ] && [ ! -f "${DIR}/debpkgs/${PKG}/debian/changelog" ]; then
-    echo "Error: debpkgs/${PKG} has neither build.sh nor debian/changelog."
+if [ -n "${SOURCE_DIR}" ] && [ ! -f "${DIR}/debpkgs/${PKG}/source" ]; then
+    echo "Error: --source needs a package with a debpkgs/${PKG}/source file."
     exit 1
-fi
-
-if git -C "${DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git -C "${DIR}" submodule update --init --recursive
 fi
 
 DOCKER=${DOCKER:-docker}
@@ -44,6 +52,24 @@ if ! ${DOCKER} image inspect pi-gen &>/dev/null; then
 fi
 
 mkdir -p "${DIR}/overrides" "${DIR}/cache"
+
+LOCAL_SOURCE=""
+if [ -n "${SOURCE_DIR}" ]; then
+    # What git would track, so a venv or build output stays out of the package.
+    # Without .git: a worktree's points at a path the container does not have.
+    staged="${DIR}/cache/local-source/${PKG}"
+    rm -rf "${staged}"
+    mkdir -p "${staged}"
+    (
+        cd "${SOURCE_DIR}"
+        git ls-files -z --cached --others --exclude-standard \
+            | while IFS= read -r -d '' f; do
+                if [ -e "$f" ] || [ -L "$f" ]; then printf '%s\0' "$f"; fi
+            done \
+            | tar -cf - --null -T -
+    ) | tar -xf - -C "${staged}"
+    LOCAL_SOURCE="/pistomp-cache/local-source/${PKG}"
+fi
 
 # Mount cache/ at /pistomp-cache and overrides/ at /pistomp-overrides (same as
 # build-docker.sh). Repo is mounted rw because lcd-splash and
@@ -60,6 +86,7 @@ ${DOCKER} run --rm ${TTY_FLAG} \
     --volume "${DIR}":/pistomp:rw \
     -e "CACHE_DIR=/pistomp-overrides" \
     -e "WORKDIR=/tmp/build-pkg" \
+    -e "LOCAL_SOURCE=${LOCAL_SOURCE}" \
     -e "UV_CACHE_DIR=/pistomp-cache/uv-cache" \
     -e "UV_PYTHON_INSTALL_DIR=/pistomp-cache/uv-python" \
     -e "PIP_CACHE_DIR=/pistomp-cache/pip-cache" \
@@ -77,7 +104,8 @@ ${DOCKER} run --rm ${TTY_FLAG} \
         # The Build-Depends field of the package we are building, flattened to one
         # line. Cached debs outside this set are installed opportunistically; only
         # a failure inside it is fatal.
-        control=/pistomp/debpkgs/'"${PKG}"'/debian/control
+        export SOURCE_TREE=$(bash /pistomp/scripts/source-tree.sh '"${PKG}"')
+        control=$SOURCE_TREE/debian/control
         build_deps=$(awk "/^Build-Depends:/{f=1} f{print} f&&!/^(Build-Depends:| )/{exit}" "$control" | tr "\n," "  ")
         is_build_dep() {
             case " $build_deps " in *" $1 "*|*" $1("*) return 0 ;; *) return 1 ;; esac
