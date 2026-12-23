@@ -95,6 +95,9 @@ class CodecLevels(unittest.TestCase):
             block = next(b for b in blocks if f"name '{control}'" in b)
             self.assertIn(f"value.0 {value}\n", block)
             self.assertIn(f"value.1 {value}\n", block)
+        for band in range(1, 6):
+            block = next(b for b in blocks if f"name 'DAC EQ{band} Volume'" in b)
+            self.assertIn("dbvalue.0 0\n", block)
 
 
 if __name__ == "__main__":
