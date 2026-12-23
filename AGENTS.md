@@ -13,7 +13,7 @@ Builds the SD-card image for pi-Stomp guitar pedals, and builds and publishes th
 | `stage2` | Package installs, RT kernel, networking, services, `firstboot.sh` |
 | `stage3` | Pedalboards, LV2 plugins, user files, factory state for recovery |
 | `debpkgs/` | One package per entry; `pi-stomp` and `pistomp-recovery` are built from their own repos' `main` |
-| `config.sh` | Every upstream URL, ref and version pin, exported to all builds |
+| `config.sh` | Upstream URLs, refs and version pins not in a `debpkgs/<pkg>/source`, exported to all builds |
 | `config` | pi-gen settings: image name, Debian release, locale, user |
 | `stage2/05-pistomp/files/pistomp.conf` | The user's settings, applied once by `firstboot.sh` |
 

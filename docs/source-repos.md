@@ -1,6 +1,6 @@
 # Repos that own their packaging
 
-`pi-stomp` and `pistomp-recovery` keep `debian/` in their own repo. Merging a new `debian/changelog` version to `main` there releases it to pedals; any other merge becomes an unstable snapshot.
+`pi-stomp` and `pistomp-recovery` keep `debian/` in their own repo. Merging a new `debian/changelog` version to `main` there releases it: to every pedal, or only to testers if it has a `~`. Any other merge becomes an unstable snapshot.
 
 ```
 merge to main there → its CI passes → its Publish job → packages.yml here → apt
@@ -33,8 +33,8 @@ The token belongs to whoever made it, and stops working when it expires or they 
 
 ## Moving another package to its own repo
 
-1. **There:** make it a standard Debian source tree that builds with `dpkg-buildpackage` alone; nothing from `config.sh` reaches it. Keep the changelog, so versions continue from the last release. One binary package must be named `<pkg>`.
-2. **There:** copy the `package` and `publish` jobs from `pistomp-recovery`'s `.github/workflows/test.yml`, change the package name, and set the secret.
+1. **There:** make it a standard Debian source tree that builds with `dpkg-buildpackage` alone. Don't use `config.sh` variables: CI there lacks them, and changing one would not trigger a rebuild. Keep the changelog, so versions continue from the last release. One binary package must be named `<pkg>`.
+2. **There:** copy the `package` and `publish` jobs from `pistomp-recovery`'s `.github/workflows/test.yml`, change the package name and `needs`, and set the secret.
 3. **Here, after that merges:** replace everything in `debpkgs/<pkg>/` with one file, `source`:
    ```ini
    git = https://github.com/TreeFallSound/<pkg>.git

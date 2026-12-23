@@ -3,7 +3,7 @@
 Each `debpkgs/<pkg>` builds one arm64 `.deb`.
 
 ```bash
-./build-package-docker.sh <pkg>          # always rebuilds → overrides/; --source <dir> builds your checkout
+./build-package-docker.sh <pkg>          # always rebuilds → overrides/; --source <dir> builds your checkout of the repo in `source`
 scp overrides/<pkg>_*_arm64.deb pistomp@pistomp.local:/tmp/
 ssh pistomp@pistomp.local "sudo apt-get install -y /tmp/<pkg>_*_arm64.deb"
 ```
@@ -20,13 +20,11 @@ commit = e4b2527d0a297ee2abec762bac2613ead004d829
 ```
 
 - **`commit`** pins it, for code other people publish. To update, change the SHA.
-- **`branch`** follows it, for our own repos. Nothing here changes when it moves: a push there starts the `packages` workflow, or the nightly run finds it.
+- **`branch`** follows it, for our own repos. Nothing here changes when it moves; the next `packages` run builds it.
 
-**Where `debian/` is decides who owns the version.** If `debpkgs/<pkg>/debian/` exists, it is copied over the source's own: our files win, files only upstream has stay, and the version is bumped here. If it does not, the source repo must be a standard Debian source tree, and a new `debian/changelog` version on its `main` is a release. It builds from that tree alone, without `config.sh`. `pi-stomp` and `pistomp-recovery` work this way.
+**Where `debian/` is decides who owns the version.** If `debpkgs/<pkg>/debian/` exists, it is copied over the source's own: our files win, files only upstream has stay, and the version is bumped here. If it does not, the source repo must be a standard Debian source tree, and a new `debian/changelog` version on its `main` is a release. `pi-stomp` and `pistomp-recovery` work this way; `docs/source-repos.md` has the setup.
 
 A package with no `source` file has its source here, or an older `build.sh` that fetches a URL and ref from `config.sh`.
-
-To find what a published package was built from, read `Pistomp-Upstream-Commit` in `apt show <pkg>`; git here does not record it.
 
 ## How a package builds
 

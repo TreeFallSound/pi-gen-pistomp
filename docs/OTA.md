@@ -36,7 +36,7 @@ publish     publish-apt-repo.yml: rebuild all three suites, force-push gh-pages
 promotion   rewrite the pinned "Pending promotion" issue
 ```
 
-**Our own repos release from here without a commit here.** `pi-stomp` and `pistomp-recovery` have their `debian/` in their own repo, and `debpkgs/<pkg>/source` follows its `main`. When CI passes there, it starts this workflow with the `PI_GEN_PISTOMP_TOKEN` secret; `source-repos.md` has the setup. A release builds the commit that added the version, so later merges stay out of it. Any run publishes what it finds, a merge here or the nightly one included, and none of them look at the other repo's CI.
+**`pi-stomp` and `pistomp-recovery` release without a commit here.** Their `debian/` is in their own repo, and CI there starts this workflow when it passes on `main` (`source-repos.md`). A release builds the commit that added the version, so later merges stay out of it. Every run, whatever started it, publishes what it finds on those branches without looking at their CI.
 
 Pull requests run `plan` and `build` only. A failed build publishes nothing for that package, and the next run plans it again. To rebuild the index alone, run `publish-apt-repo.yml` by hand.
 
