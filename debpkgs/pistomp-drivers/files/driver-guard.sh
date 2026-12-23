@@ -17,7 +17,8 @@ log() {
 guard() {
     file="$(echo "$1" | tr _ -).ko.xz"
     ours="$MODULES/updates/pistomp/$file"
-    [ -e "$ours" ] || return 0
+    # .disabled: an earlier fallback, which may have lost power before depmod finished.
+    [ -e "$ours" ] || [ -e "$ours.disabled" ] || return 0
     grep -rqs --include=compatible "$2" "$DEVICE_TREE/" || return 0
 
     if "$MODPROBE" "$1"; then
@@ -25,11 +26,12 @@ guard() {
         return 0
     fi
 
-    log "$1 from pistomp-drivers failed to load; using the kernel's own"
+    log "$1 failed to load; using the kernel's own"
     # insmod by path first: it works even if the disk is read-only.
     stock="$(find "$MODULES/kernel" -name "$file" 2> /dev/null | head -n 1)"
     [ -n "$stock" ] && "$INSMOD" "$stock"
-    mv -f "$ours" "$ours.disabled" && "$DEPMOD" "$(basename "$MODULES")"
+    [ -e "$ours" ] && mv -f "$ours" "$ours.disabled"
+    "$DEPMOD" "$(basename "$MODULES")"
     "$MODPROBE" "$1" || log "$1 does not load at all"
 }
 

@@ -1,13 +1,14 @@
 [Unit]
 Description=Load the pi-Stomp drivers, or fall back to the kernel's own
-ConditionPathExistsGlob=/usr/lib/modules/%v/updates/pistomp/*.ko.xz
+ConditionPathExistsGlob=/usr/lib/modules/%v/updates/pistomp/*.ko.xz*
 After=local-fs.target
 Before=pistomp-pcm-check.service jack.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-TimeoutStartSec=15
+# The fallback runs depmod, which took 10 s on a Pi 3A+.
+TimeoutStartSec=90
 ExecStart=/usr/lib/pistomp/driver-guard
 
 [Install]

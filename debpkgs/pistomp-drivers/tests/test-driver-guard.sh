@@ -12,16 +12,17 @@ check() { # name, expected, actual
 
 # A pedal with our module and the kernel's. Stubs append to $T/calls.
 setup() {
-    rm -rf "$T/m" "$T/dt" "$T/calls" "$T/broken"
+    rm -rf "$T/m" "$T/dt" "$T/calls" "$T/broken" "$T/stale"
     mkdir -p "$T/m/6.18/updates/pistomp" "$T/m/6.18/kernel/sound" "$T/dt/i2c/codec" "$T/bin"
     : > "$T/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz"
     : > "$T/m/6.18/kernel/sound/snd-soc-da7213.ko.xz"
     printf 'dlg,da7213\0' > "$T/dt/i2c/codec/compatible"
     : > "$T/calls"
-    # modprobe fails while our module is enabled and $T/broken exists.
-    printf '#!/bin/sh\necho "modprobe $*" >> "%s/calls"\n[ -e "%s/broken" ] && [ -e "%s/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz" ] && exit 1\nexit 0\n' "$T" "$T" "$T" > "$T/bin/modprobe"
+    # modprobe fails while our module is enabled and $T/broken exists, and while $T/stale
+    # exists: an index that still names a module we disabled. depmod clears that.
+    printf '#!/bin/sh\necho "modprobe $*" >> "%s/calls"\n[ -e "%s/stale" ] && exit 1\n[ -e "%s/broken" ] && [ -e "%s/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz" ] && exit 1\nexit 0\n' "$T" "$T" "$T" "$T" > "$T/bin/modprobe"
     printf '#!/bin/sh\necho "insmod $*" >> "%s/calls"\n' "$T" > "$T/bin/insmod"
-    printf '#!/bin/sh\necho "depmod $*" >> "%s/calls"\n' "$T" > "$T/bin/depmod"
+    printf '#!/bin/sh\necho "depmod $*" >> "%s/calls"\nrm -f "%s/stale"\n' "$T" "$T" > "$T/bin/depmod"
     chmod +x "$T/bin/"*
 }
 
@@ -42,6 +43,13 @@ check "broken driver: stock, disable, reindex, load" \
     "modprobe snd_soc_da7213;insmod $T/m/6.18/kernel/sound/snd-soc-da7213.ko.xz;depmod 6.18;modprobe snd_soc_da7213;" "$(calls)"
 check "broken driver: disabled for the next boot" disabled "$(ours)"
 check "broken driver: boot goes on" 0 "$status"
+
+setup; mv "$T/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz" "$T/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz.disabled"; run
+check "after a fallback: only loads the kernel's" "modprobe snd_soc_da7213;" "$(calls)"
+
+setup; mv "$T/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz" "$T/m/6.18/updates/pistomp/snd-soc-da7213.ko.xz.disabled"; : > "$T/stale"; run
+check "fallback cut short last boot: finishes it" \
+    "modprobe snd_soc_da7213;insmod $T/m/6.18/kernel/sound/snd-soc-da7213.ko.xz;depmod 6.18;modprobe snd_soc_da7213;" "$(calls)"
 
 setup; printf 'cirrus,wm8731\0' > "$T/dt/i2c/codec/compatible"; run
 check "another HAT: nothing loaded" "" "$(calls)"

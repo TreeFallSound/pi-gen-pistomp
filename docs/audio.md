@@ -63,7 +63,7 @@ OTA never updates a pedal's kernel, so `pistomp-drivers` ships replacement modul
 `snd-soc-da7213` is the only one so far. The IQaudio codec's output amp runs from half its supply until the signal is loud, and the chip's default switches it over only after it has clipped. Between about -5.5 and -1.5 dBFS at 0 dB output volume that adds up to 15% distortion. The patch sets the threshold and hold time the datasheet recommends.
 
 - **Add a line to `debpkgs/pistomp-drivers/kernels` when the kernel changes, and keep the old ones.** The package builds for every kernel listed there. Removing one takes the fix away from the pedals that still run it.
-- **A driver that fails to load must not leave the pedal silent.** `pistomp-driver-guard` loads ours before anything needs the card. If that fails it loads the kernel's copy and disables ours until the package is next installed.
+- **A driver that fails to load must not leave the pedal silent.** `pistomp-driver-guard` loads ours before anything needs the card. If that fails it loads the kernel's copy and disables ours until the package is next installed. If power is lost halfway, the next boot finishes the job.
 - **The codec keeps its registers through a warm reboot.** To compare drivers, power the pedal off.
 - Ship a package built for a new kernel before the kernel itself, or build the patch into that kernel.
 - The kernel `.deb` ships its own `modules.dep`, so a dpkg trigger runs `depmod` again whenever a kernel is installed. Images install the kernel after this package.
