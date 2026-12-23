@@ -91,7 +91,7 @@ class CodecLevels(unittest.TestCase):
 
     def test_new_pedals_ship_the_new_levels(self):
         blocks = (FILES / "iqaudiocodec.state").read_text().split("\n\tcontrol.")
-        for control, value in ((DAC, "112"), (ZC, "true")):
+        for control, value in ((DAC, "112"), (ZC, "true"), ("Aux Volume", "50")):
             block = next(b for b in blocks if f"name '{control}'" in b)
             self.assertIn(f"value.0 {value}\n", block)
             self.assertIn(f"value.1 {value}\n", block)

@@ -1,6 +1,7 @@
 pistomp-audio (1.1.0-5~pre3) trixie; urgency=medium
 
   * New IQaudio codec levels, on new and existing pedals: the DAC at 0 dB instead of +1.5 dB, which clipped loud signals, and no clicks when input gain changes. Existing pedals become 1.5 dB quieter.
+  * New pedals start with Input Gain at -4.5 dB instead of -9 dB, which was quieter without preventing any more input clipping. Existing pedals keep theirs.
 
  -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 02:26:35 -0500
 

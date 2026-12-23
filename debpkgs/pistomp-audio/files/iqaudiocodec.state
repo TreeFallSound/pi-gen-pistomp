@@ -30,8 +30,8 @@ state.IQaudIOCODEC {
 	control.3 {
 		iface MIXER
 		name 'Aux Volume'
-		value.0 47
-		value.1 47
+		value.0 50
+		value.1 50
 		comment {
 			access 'read write'
 			type INTEGER
@@ -39,8 +39,8 @@ state.IQaudIOCODEC {
 			range '0 - 63'
 			dbmin -5400
 			dbmax 1500
-			dbvalue.0 -900
-			dbvalue.1 -900
+			dbvalue.0 -450
+			dbvalue.1 -450
 		}
 	}
 	control.4 {
