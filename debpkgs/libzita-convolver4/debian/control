@@ -1,0 +1,6 @@
+Package: libzita-convolver4
+Section: libs
+Priority: optional
+Architecture: arm64
+Description: Debian's libzita-convolver4, republished unmodified
+ The package metadata pedals see is in the .deb beside this directory.

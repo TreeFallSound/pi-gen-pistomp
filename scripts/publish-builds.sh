@@ -37,10 +37,6 @@ ensure_unstable() {
         --notes "Rolling store for the trixie-unstable apt suite: one .deb and one .inputs.json per package whose inputs on main differ from its latest release. Maintained by packages.yml; never download from here directly."
 }
 
-changelog_stanza() {
-    awk 'NR > 1 && /^[^ ]/ { exit } { print }' "debpkgs/$1/debian/changelog"
-}
-
 failed=0
 while read -r build; do
     pkg="$(jq -r .pkg <<<"${build}")"
@@ -59,10 +55,8 @@ while read -r build; do
         tag="debpkg/${pkg}/${version//\~/_}"
         prerelease=()
         [[ "${version}" == *"~"* ]] && prerelease=(--prerelease)
-        notes="$(mktemp)"
-        changelog_stanza "${pkg}" > "${notes}"
         if gh release create "${tag}" "${deb}" "${dir}/${pkg}.inputs.json" \
-            --title "${pkg} ${version}" --notes-file "${notes}" \
+            --title "${pkg} ${version}" --notes-file "${dir}/${pkg}.notes" \
             --target "${GITHUB_SHA}" "${prerelease[@]}"; then
             echo "==> released ${tag}"
             drop_snapshot "${pkg}"

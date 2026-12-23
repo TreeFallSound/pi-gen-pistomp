@@ -95,8 +95,8 @@ To change what goes into the image:
 - **Default settings**: `stage2/05-pistomp/files/pistomp.conf`
 - **Debian packages**: `stage*/*/00-packages`
 - **Our own packages**: [`debpkgs/`](./debpkgs/README.md)
-- **Sources and versions**: `config.sh`
-- **pi-stomp version**: `./scripts/update-submodules.sh debpkgs/pi-stomp <ref>`, then `./build-package-docker.sh pi-stomp`
+- **Sources and versions**: `debpkgs/<pkg>/source` and `config.sh`
+- **pi-stomp**: `./build-package-docker.sh pi-stomp --source <your checkout>`
 
 ## Updates
 

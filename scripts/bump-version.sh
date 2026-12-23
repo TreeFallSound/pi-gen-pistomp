@@ -34,14 +34,13 @@ MSG="$2"
 PKG_DIR="${ROOT_DIR}/debpkgs/${PKG}"
 CHANGELOG="${PKG_DIR}/debian/changelog"
 
-if [ ! -f "${CHANGELOG}" ]; then
-    echo "Error: ${CHANGELOG} not found." >&2
+if [ -f "${PKG_DIR}/source" ] && [ ! -f "${CHANGELOG}" ]; then
+    echo "Error: ${PKG} owns its packaging. Cut its release in the repo debpkgs/${PKG}/source names; merging there releases it." >&2
     exit 1
 fi
 
-# Its debian/changelog is generated, and that repo's CI rejects a hand-written entry.
-if [ -f "${PKG_DIR}/tools/release.py" ]; then
-    echo "Error: debpkgs/${PKG} cuts its releases with its own tools/release.py; run it in that repo." >&2
+if [ ! -f "${CHANGELOG}" ]; then
+    echo "Error: ${CHANGELOG} not found." >&2
     exit 1
 fi
 
@@ -115,17 +114,3 @@ mv "${CHANGELOG}.tmp" "${CHANGELOG}"
 
 echo "==> ${PKG}: ${CURRENT_VER} → ${NEW_VER}"
 echo "    ${CHANGELOG}"
-
-# Packaging in a submodule (a fully-packaged dependency at debpkgs/<pkg>):
-# the edit lives in the dependency repo and releases when the superproject
-# advances the gitlink. Source-only deps keep packaging in the superproject,
-# so the ordinary single-repo commit is all that is needed.
-OWNER_TOP="$(git -C "${PKG_DIR}" rev-parse --show-toplevel 2>/dev/null || true)"
-ROOT_TOP="$(cd "${ROOT_DIR}" && git rev-parse --show-toplevel 2>/dev/null || true)"
-if [ -n "${OWNER_TOP}" ] && [ -n "${ROOT_TOP}" ] \
-   && [ "$(cd "${OWNER_TOP}" && pwd -P)" != "$(cd "${ROOT_TOP}" && pwd -P)" ]; then
-    echo ""
-    echo "    packaging for ${PKG} lives in the submodule debpkgs/${PKG}:"
-    echo "      git -C debpkgs/${PKG} commit -am '${PKG}: ${MSG}'"
-    echo "      git add debpkgs/${PKG} && git commit -m '${PKG}: bump to ${NEW_VER}'"
-fi

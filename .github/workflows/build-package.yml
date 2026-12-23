@@ -46,16 +46,7 @@ jobs:
       CHANNEL: ${{ inputs.channel }}
       PROVENANCE: ${{ inputs.provenance }}
     steps:
-      # debian:trixie ships without git. Without it actions/checkout falls back
-      # to the REST API tarball, which cannot fetch submodules.
-      - name: Install git for checkout
-        run: |
-          apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates git
-
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - name: Install base tools
         run: |
@@ -114,9 +105,16 @@ jobs:
           fi
           apt-get update -qq
 
+      - name: Prepare the source tree
+        env:
+          UPSTREAM_PIN: ${{ inputs.upstream_pin }}
+        run: |
+          tree="$(WORKDIR=/tmp CACHE_DIR="$GITHUB_WORKSPACE/cache" bash scripts/source-tree.sh "${PKG}")"
+          echo "SOURCE_TREE=${tree}" >> "$GITHUB_ENV"
+
       - name: Install build dependencies
         run: |
-          CONTROL="debpkgs/${PKG}/debian/control"
+          CONTROL="${SOURCE_TREE}/debian/control"
           mkdir -p "$GITHUB_WORKSPACE/cache"
 
           # Extract package names from dpkg-checkbuilddeps stderr, stripping
@@ -168,7 +166,7 @@ jobs:
       - name: Snapshot changelog entry
         if: inputs.kind == 'snapshot'
         run: |
-          CL="debpkgs/${PKG}/debian/changelog"
+          CL="${SOURCE_TREE}/debian/changelog"
           DIST="$(head -1 "$CL" | sed 's/.*) \([^;]*\);.*/\1/')"
           {
             printf '%s (%s) %s; urgency=medium\n\n' "$PKG" "$VERSION" "$DIST"
@@ -202,7 +200,14 @@ jobs:
           fi
           cp "${debs[0]}" out/
           jq . <<<"${PROVENANCE}" > "out/${PKG}.inputs.json"
-          bash scripts/stamp-deb.sh "out/$(basename "${debs[0]}")" "out/${PKG}.inputs.json" "${GITHUB_SHA}"
+          awk 'NR > 1 && /^[^ ]/ { exit } { print }' "${SOURCE_TREE}/debian/changelog" > "out/${PKG}.notes"
+          deb="$(basename "${debs[0]}")"
+          # Stamping would change a republished Debian package; its build.sh says why that matters.
+          if cmp -s "out/${deb}" "debpkgs/${PKG}/${deb}"; then
+            echo "${deb} is republished unmodified; not stamped"
+          else
+            bash scripts/stamp-deb.sh "out/${deb}" "out/${PKG}.inputs.json" "${GITHUB_SHA}"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
