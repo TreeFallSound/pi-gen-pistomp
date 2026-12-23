@@ -142,6 +142,23 @@ ${DOCKER} run --rm ${TTY_FLAG} \
             fi
             echo "Skipped: $dep (not a build dependency of '"${PKG}"')"
         done
+        # Our own build dependencies that overrides/ lacks come from the published
+        # repo, pinned below Debian so nothing else does.
+        missing=""
+        for dep in $build_deps; do
+            if [ -d "/pistomp/debpkgs/$dep" ] && ! is_installed "$dep"; then missing="$missing $dep"; fi
+        done
+        if [ -n "$missing" ]; then
+            echo "Installing from the published repo:$missing"
+            (
+                . /pistomp/config.sh
+                echo "deb [arch=$APT_REPO_ARCH trusted=yes] $APT_REPO_URL $APT_REPO_SUITE $APT_REPO_COMPONENT" > /etc/apt/sources.list.d/pistomp.list
+                host="${APT_REPO_URL#https://}"
+                printf "Package: *\nPin: origin %s\nPin-Priority: 100\n" "${host%%/*}" > /etc/apt/preferences.d/pistomp
+            )
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends $missing > /dev/null
+        fi
         exec bash /pistomp/scripts/build-deb.sh '"${PKG}"'
     '
 
