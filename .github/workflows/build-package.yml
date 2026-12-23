@@ -202,7 +202,13 @@ jobs:
           fi
           cp "${debs[0]}" out/
           jq . <<<"${PROVENANCE}" > "out/${PKG}.inputs.json"
-          bash scripts/stamp-deb.sh "out/$(basename "${debs[0]}")" "out/${PKG}.inputs.json" "${GITHUB_SHA}"
+          deb="$(basename "${debs[0]}")"
+          # Stamping would change a republished Debian package; its build.sh says why that matters.
+          if cmp -s "out/${deb}" "debpkgs/${PKG}/${deb}"; then
+            echo "${deb} is republished unmodified; not stamped"
+          else
+            bash scripts/stamp-deb.sh "out/${deb}" "out/${PKG}.inputs.json" "${GITHUB_SHA}"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

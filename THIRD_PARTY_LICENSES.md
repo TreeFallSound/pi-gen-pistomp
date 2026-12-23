@@ -36,6 +36,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | jack2 | 1.9.22 | GPL 2 | jackaudio | [github.com/jackaudio/jack2](https://github.com/jackaudio/jack2.git) |
 | jackbridge | (JackRouter fork) | MIT | TreeFallSound, orig. madhatter68 | [github.com/TreeFallSound/JackRouter](https://github.com/TreeFallSound/JackRouter.git) |
 | lg-pistomp | v0.2.2 | Unlicense | joan2937 | [github.com/joan2937/lg](https://github.com/joan2937/lg.git) |
+| libzita-convolver4 | 4.0.3-2+b2 (Debian's package, unmodified) | GPL-3.0+ | Fons Adriaensen | [debpkgs/libzita-convolver4/source](./debpkgs/libzita-convolver4/source) |
 | mod-host | 0.10.6 | GPL v3+ | mod-audio | [github.com/mod-audio/mod-host](https://github.com/mod-audio/mod-host) |
 | mod-midi-merger | None | ISC | mod-audio | [github.com/mod-audio/mod-midi-merger](https://github.com/mod-audio/mod-midi-merger) |
 | mod-ttymidi | None | GPL | mod_audio | [github.com/moddevices/mod-ttymidi](https://github.com/moddevices/mod-ttymidi.git) |

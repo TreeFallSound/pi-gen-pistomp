@@ -1,0 +1,9 @@
+libzita-convolver4 (4.0.3-2+b2) trixie; urgency=medium
+
+  * Debian's own package, unmodified. mod-host-pistomp needs it, and
+    pistomp-recovery before 0.1.0-38 deletes the Debian package index, so
+    those pedals can only install what this repo offers.
+  * GPL-3+. Source: debpkgs/libzita-convolver4/source in
+    https://github.com/TreeFallSound/pi-gen-pistomp
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 04:49:34 +0000
