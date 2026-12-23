@@ -1,0 +1,14 @@
+[Unit]
+Description=Load the pi-Stomp drivers, or fall back to the kernel's own
+ConditionPathExistsGlob=/usr/lib/modules/%v/updates/pistomp/*.ko.xz
+After=local-fs.target
+Before=pistomp-pcm-check.service jack.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=15
+ExecStart=/usr/lib/pistomp/driver-guard
+
+[Install]
+WantedBy=multi-user.target

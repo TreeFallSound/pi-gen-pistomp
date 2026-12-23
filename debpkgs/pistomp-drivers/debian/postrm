@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove | purge)
+        for dir in /usr/lib/modules/*/; do
+            release="$(basename "$dir")"
+            rm -f "$dir"updates/pistomp/*.disabled
+            rmdir "$dir"updates/pistomp "$dir"updates 2> /dev/null || true
+            [ -d "$dir"kernel ] && { depmod "$release" || true; }
+        done
+        wants=/etc/systemd/system/multi-user.target.wants/pistomp-driver-guard.service
+        if [ "$(readlink "$wants" 2> /dev/null)" = /usr/lib/systemd/system/pistomp-driver-guard.service ]; then
+            rm -f "$wants"
+        fi
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload 2> /dev/null || true
+        fi
+        ;;
+esac
+exit 0

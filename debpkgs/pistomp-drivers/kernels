@@ -1,0 +1,3 @@
+# Every kernel a pedal may be running. OTA never updates the kernel, so removing a line takes the drivers away from the pedals that run it.
+# deb version | release | raspberrypi/linux commit | sha256 of the linux-headers .deb
+6.18.36-1 6.18.36-rpi-v8-rt 954341c412dd48b7c7f8125d81212ec4c0e42ed3 2b7b2ceb3fe74013d885f60ffa7f642a3855b5b8e27a6a65ec439ebc826185f9
