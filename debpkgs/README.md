@@ -1,18 +1,34 @@
 # Custom packages
 
-Each `debpkgs/<pkg>` builds one arm64 `.deb`. It is an ordinary directory or a git submodule; `docs/package-submodules.md` describes both.
+Each `debpkgs/<pkg>` builds one arm64 `.deb`.
 
 ```bash
-./build-package-docker.sh <pkg>          # always rebuilds → overrides/
+./build-package-docker.sh <pkg>          # always rebuilds → overrides/; --source <dir> builds your checkout of the repo in `source`
 scp overrides/<pkg>_*_arm64.deb pistomp@pistomp.local:/tmp/
 ssh pistomp@pistomp.local "sudo apt-get install -y /tmp/<pkg>_*_arm64.deb"
 ```
 
 Most packages take effect at the next boot. `pi-stomp` has its own steps, in that repo's `docs/releasing.md`.
 
+## Where the source comes from
+
+`debpkgs/<pkg>/source` names a git repo and what to build from it:
+
+```ini
+git = https://github.com/BlokasLabs/amidithru.git
+commit = e4b2527d0a297ee2abec762bac2613ead004d829
+```
+
+- **`commit`** pins it, for code other people publish. To update, change the SHA.
+- **`branch`** follows it, for our own repos. Nothing here changes when it moves; the next `packages` run builds it.
+
+**Where `debian/` is decides who owns the version.** If `debpkgs/<pkg>/debian/` exists, it is copied over the source's own: our files win, files only upstream has stay, and the version is bumped here. If it does not, the source repo must be a standard Debian source tree, and a new `debian/changelog` version on its `main` is a release. `pi-stomp` and `pistomp-recovery` work this way; `docs/source-repos.md` has the setup.
+
+A package with no `source` file has its source here, or an older `build.sh` that fetches a URL and ref from `config.sh`.
+
 ## How a package builds
 
-If `build.sh` exists, it runs. Otherwise the package is a standard Debian source tree and `scripts/build-deb.sh` runs `dpkg-buildpackage`. A `build.sh` sources `scripts/build-common.sh`, which provides:
+If `build.sh` exists, it runs. Otherwise `scripts/source-tree.sh` prepares the tree and `scripts/build-deb.sh` runs `dpkg-buildpackage` in it. A `build.sh` sources `scripts/build-common.sh`, which provides:
 
 - every `config.sh` variable, `WORKDIR` and the output directory `CACHE_DIR`;
 - `sync_upstream <repo> <ref> <dir>`: a clean checkout. CI pins it to the commit it planned;
@@ -31,7 +47,7 @@ mod-ui is the odd one out: it needs `tornado==4.3`, which does not run on the sy
 ## Adding a package
 
 1. Create `debpkgs/<pkg>/debian/` with `control`, `changelog` and `rules`. For a custom build, copy `docs/package-template/build.sh`.
-2. Pin the source: a submodule at `debpkgs/<pkg>/src`, or a URL and ref in `config.sh`.
+2. Name the source in `debpkgs/<pkg>/source`, unless it is in this repo.
 3. To ship it in the image, add its name on its own line to `PISTOMP_PACKAGES` in `stage2/05-pistomp/02-run.sh`.
 
 **Merging a new package releases it.** Start at a `~` version, such as `1.0.0-1~pre1`, to keep it off stable pedals.

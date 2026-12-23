@@ -3,7 +3,7 @@
 
   trixie           stable    changelog bumps with a plain version
   trixie-testing   testing   changelog bumps with a '~' version
-  trixie-unstable  unstable  main HEAD, rebuilt whenever a package's inputs change
+  trixie-unstable  unstable  main, here and in the repos we follow, rebuilt when a package's inputs change
 
 Subcommands:
   inputs   [--offline] [pkg...]       print each package's input record and hash
@@ -27,7 +27,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -149,20 +149,54 @@ def ls_tree_entries(text: str) -> list[tuple[str, str, str, str]]:
     return entries
 
 
-def gitmodules(rev: str) -> dict[str, dict[str, str]]:
-    """Parse .gitmodules at rev, keyed by submodule path."""
-    text = show(rev, ".gitmodules") or ""
-    sections: dict[str, dict[str, str]] = {}
-    cur = None
+def parse_source(pkg: str, text: str) -> dict[str, str]:
+    """Read debpkgs/<pkg>/source: `git = <url>` and either `branch` or `commit`."""
+    keys: dict[str, str] = {}
     for line in text.splitlines():
-        s = line.strip()
-        m = re.fullmatch(r'\[submodule\s+"([^"]+)"\]', s)
-        if m:
-            cur = sections.setdefault(m.group(1), {})
-        elif cur is not None and "=" in s and not s.startswith("#"):
-            k, v = s.split("=", 1)
-            cur[k.strip()] = v.strip()
-    return {v["path"]: {"name": name, **v} for name, v in sections.items() if "path" in v}
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        k, sep, v = (part.strip() for part in line.partition("="))
+        if not sep or not v or k not in ("git", "branch", "commit") or k in keys:
+            raise SystemExit(f"{pkg}: bad line in debpkgs/{pkg}/source: {line!r}")
+        keys[k] = v
+    if "git" not in keys or ("branch" in keys) == ("commit" in keys):
+        raise SystemExit(f"{pkg}: debpkgs/{pkg}/source needs git, and one of branch or commit")
+    if "commit" in keys and not re.fullmatch(r"[0-9a-f]{40}", keys["commit"]):
+        raise SystemExit(f"{pkg}: commit in debpkgs/{pkg}/source must be a full SHA")
+    return keys
+
+
+def fetch_source(pkg: str, source: dict[str, str]) -> tuple[Path, str]:
+    """Fetch a source repo's history, without file contents; returns it and the commit to read."""
+    repo = ROOT / "cache" / "sources" / f"{pkg}.git"
+    ref = source.get("commit") or f"refs/heads/{source['branch']}"
+    try:
+        if not (repo / "HEAD").exists():
+            repo.mkdir(parents=True, exist_ok=True)
+            git_at(repo, "init", "-q", "--bare")
+            git_at(repo, "remote", "add", "origin", source["git"])
+        git_at(repo, "remote", "set-url", "origin", source["git"])
+        git_at(repo, "fetch", "-q", "--force", "--filter=blob:none", "origin", ref)
+        return repo, git_at(repo, "rev-parse", "FETCH_HEAD^{commit}").strip()
+    except subprocess.CalledProcessError as e:
+        raise SystemExit(f"{pkg}: could not fetch {ref} from {source['git']}: {e.stderr.strip()}")
+
+
+def version_commit(repo: Path, tip: str, version: str) -> str:
+    """The commit on the branch that introduced `version`, the top changelog version at tip.
+
+    A release builds this one, so work merged after the cut stays out of it.
+    """
+    found = tip
+    for sha in git_at(repo, "log", "--first-parent", "--format=%H", tip, "--", "debian/changelog").split():
+        try:
+            if changelog_version(git_at(repo, "show", f"{sha}:debian/changelog")) != version:
+                break
+        except subprocess.CalledProcessError:  # the commit that deleted or moved it
+            break
+        found = sha
+    return found
 
 
 def config_values(rev: str) -> dict[str, str]:
@@ -225,105 +259,55 @@ class Package:
     repo_var: str | None
     ref_var: str | None
     runtime_deps: set[str] = field(default_factory=set)
-    gitlink: str | None = None
-    gitlinks: list[dict] = field(default_factory=list)
     upstream: dict | None = None
+    # The commit that introduced `version`, when debian/ lives in the source repo.
+    release_sha: str | None = None
     record: dict = field(default_factory=dict)
+    release_record: dict | None = None
     hash: str = ""
     layer: int = 0
 
 
-@dataclass
-class PackageTree:
-    """Where a package's files are read from.
-
-    `repo`/`rev`/`prefix` read the superproject tree for a normal directory;
-    a submodule package reads its own git object store at the pinned commit.
-    """
-
-    name: str
-    repo: Path
-    rev: str
-    prefix: str
-    submodule: bool = False
-    pin: str | None = None
-
-    def show(self, path: str) -> str | None:
-        rel = f"{self.prefix}{path}"
-        try:
-            if self.submodule:
-                return git_at(self.repo, "show", f"{self.pin}:{rel}")
-            return show(self.rev, rel)
-        except subprocess.CalledProcessError:
-            return None
-
-    def grep_words(self, pattern: str) -> str:
-        try:
-            if self.submodule:
-                return git_at(self.repo, "grep", "-I", "-h", "-o", "-E", pattern, self.pin, "--", ".")
-            return git("grep", "-I", "-h", "-o", "-E", pattern, self.rev, "--", self.prefix.rstrip("/"))
-        except subprocess.CalledProcessError:
-            return ""
-
-
 def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
     config = config_values(rev)
-    modules = gitmodules(rev)
     pkgs = {}
-    entries = ls_tree_entries(git("ls-tree", rev, "debpkgs/"))
-    for mode, _kind, oid, path in entries:
-        if not path.startswith("debpkgs/") or path.count("/") != 1:
-            continue
+    for mode, _kind, _oid, path in ls_tree_entries(git("ls-tree", rev, "debpkgs/")):
         d = path.split("/", 1)[1]
-        gitlink = None
-        gitlinks: list[dict] = []
-        pkg_upstream = None
-
         if mode == "160000":
-            sub = ROOT / "debpkgs" / d
-            if not (sub / ".git").exists():
-                raise SystemExit(
-                    f"{d}: submodule at debpkgs/{d} is not initialized; "
-                    "run git submodule update --init --recursive"
-                )
-            try:
-                git_at(sub, "cat-file", "-e", f"{oid}^{{commit}}")
-            except subprocess.CalledProcessError:
-                raise SystemExit(
-                    f"{d}: gitlink {oid} is not present in debpkgs/{d}; "
-                    f"fetch it with: git -C debpkgs/{d} fetch origin {oid}"
-                )
-            tree = PackageTree(d, sub, rev, "", submodule=True, pin=oid)
-            if tree.show("debian/changelog") is None:
-                raise SystemExit(f"{d}: submodule at debpkgs/{d} has no debian/changelog")
-            gitlink = oid
-            url = modules.get(f"debpkgs/{d}", {}).get("url")
-            pkg_upstream = {"repo": url, "ref": oid, "sha": oid, "kind": "submodule"}
-        elif mode == "040000":
-            tree = PackageTree(d, ROOT, rev, f"debpkgs/{d}/")
-            if tree.show("debian/changelog") is None:
-                if tree.show("build.sh") is not None or tree.show("debian/control") is not None:
-                    raise SystemExit(f"{d}: no debian/changelog — it is the only version source")
-                continue
-            for lmode, _lkind, loid, lpath in ls_tree_entries(
-                git("ls-tree", "-r", rev, f"debpkgs/{d}")
-            ):
-                if lmode == "160000":
-                    relp = lpath[len(f"debpkgs/{d}/"):]
-                    url = modules.get(f"debpkgs/{d}/{relp}", {}).get("url")
-                    gitlinks.append({"path": relp, "sha": loid, "url": url})
-            if gitlinks:
-                primary = next((g for g in gitlinks if g["path"] == "src"), gitlinks[0])
-                pkg_upstream = {
-                    "repo": primary["url"],
-                    "ref": primary["sha"],
-                    "sha": primary["sha"],
-                    "kind": "submodule",
-                }
-        else:
+            raise SystemExit(f"{d}: debpkgs/{d} is a submodule; name its repo in debpkgs/{d}/source instead")
+        if mode != "040000":
             continue
+        # libzita-convolver4 has a directory of that name.
+        is_file = " blob " in git("ls-tree", rev, f"{path}/source")
+        source = parse_source(d, show(rev, f"{path}/source") or "") if is_file else None
+        changelog = show(rev, f"{path}/debian/changelog")
+        control = show(rev, f"{path}/debian/control") or ""
+        upstream, release_sha, words = None, None, ""
+        if source:
+            if show(rev, f"{path}/build.sh") is not None:
+                raise SystemExit(f"{d}: has both a source file and a build.sh")
+            kind = "commit" if "commit" in source else "branch"
+            upstream = {"repo": source["git"], "ref": source[kind], "sha": source.get("commit"), "kind": kind}
+        if source and changelog is None:
+            # debian/ lives in the source repo, which then owns the version too.
+            repo, tip = fetch_source(d, source)
+            try:
+                changelog = git_at(repo, "show", f"{tip}:debian/changelog")
+                control = git_at(repo, "show", f"{tip}:debian/control")
+            except subprocess.CalledProcessError:
+                raise SystemExit(f"{d}: no debian/changelog and debian/control, here or in {source['git']}")
+            upstream["sha"] = tip
+            release_sha = version_commit(repo, tip, changelog_version(changelog)) if kind == "branch" else tip
+        elif changelog is None:
+            if control or show(rev, f"{path}/build.sh") is not None:
+                raise SystemExit(f"{d}: no debian/changelog — it is the only version source")
+            continue
+        else:
+            try:
+                words = git("grep", "-I", "-h", "-o", "-E", r"[A-Z][A-Z0-9_]+", rev, "--", path)
+            except subprocess.CalledProcessError:
+                pass
 
-        control = tree.show("debian/control") or ""
         paras = control_paragraphs(control)
         binaries = {p["Package"] for p in paras if "Package" in p}
         bdeps, rdeps = set(), set()
@@ -335,26 +319,27 @@ def load_packages(rev: str) -> tuple[dict[str, Package], dict[str, str]]:
                 for k in ("Depends", "Pre-Depends"):
                     if k in p:
                         rdeps |= dep_names(p[k])
-        words = tree.grep_words(r"[A-Z][A-Z0-9_]+")
+        if release_sha and d not in binaries:
+            # The scripts that cannot read its debian/control go by the directory name.
+            raise SystemExit(f"{d}: {source['git']} builds {sorted(binaries)}, not {d}")
         refs = sorted({w.split(":")[-1] for w in words.split()} & config.keys())
         repo_vars = [v for v in refs if v.endswith("_REPO")]
         ref_vars = [v for v in refs if re.search(r"_(REF|BRANCH|TAG)$", v)]
         if len(repo_vars) > 1 or len(ref_vars) > 1 or bool(repo_vars) != bool(ref_vars):
             raise SystemExit(f"{d}: expected one *_REPO and one *_REF/_BRANCH/_TAG, found {repo_vars + ref_vars}")
-        if pkg_upstream is not None and repo_vars:
-            raise SystemExit(f"{d}: has both a source submodule and config upstream refs {repo_vars + ref_vars}")
+        if source and repo_vars:
+            raise SystemExit(f"{d}: has both a source file and config.sh refs {repo_vars + ref_vars}")
         pkgs[d] = Package(
             name=d,
-            version=changelog_version(tree.show("debian/changelog") or ""),
+            version=changelog_version(changelog),
             binaries=binaries,
             build_deps=bdeps,
             config_refs=refs,
             repo_var=repo_vars[0] if repo_vars else None,
             ref_var=ref_vars[0] if ref_vars else None,
             runtime_deps=rdeps,
-            gitlink=gitlink,
-            gitlinks=gitlinks,
-            upstream=pkg_upstream,
+            upstream=upstream,
+            release_sha=release_sha,
         )
     by_binary = {b: p.name for p in pkgs.values() for b in p.binaries}
     for p in pkgs.values():
@@ -406,6 +391,11 @@ def assign_layers(pkgs: dict[str, Package]) -> None:
         visit(name, ())
 
 
+def record_hash(record: dict) -> str:
+    blob = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(blob).hexdigest()[:16]
+
+
 def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Package]:
     pkgs, config = load_packages(rev)
     build_common = object_id(rev, "scripts/build-common.sh")
@@ -423,6 +413,8 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
             repo, ref = config[p.repo_var], config[p.ref_var]
             sha, kind = (None, None) if offline else resolve_ref(repo, ref)
             upstream = {"repo": repo, "ref": ref, "sha": sha, "kind": kind}
+        elif upstream and not upstream["sha"] and not offline:
+            upstream = {**upstream, "sha": resolve_ref(upstream["repo"], upstream["ref"])[0]}
         p.record = {
             "tree": object_id(rev, f"debpkgs/{name}"),
             "build_common": build_common,
@@ -430,10 +422,9 @@ def compute_inputs(rev: str = "HEAD", offline: bool = False) -> dict[str, Packag
             "upstream": upstream,
             "build_deps": deps,
         }
-        if p.gitlinks:
-            p.record["submodules"] = p.gitlinks
-        blob = json.dumps(p.record, sort_keys=True, separators=(",", ":")).encode()
-        p.hash = hashlib.sha256(blob).hexdigest()[:16]
+        p.hash = record_hash(p.record)
+        if p.release_sha and p.release_sha != upstream["sha"]:
+            p.release_record = {**p.record, "upstream": {**upstream, "sha": p.release_sha}}
         done[name] = p.hash
         return p.hash
 
@@ -540,6 +531,8 @@ def plan(pkgs: dict[str, Package], rels: Releases, stamp: str, token: str | None
         snap = fetch_inputs(rels.unstable, name, token)
         if release is None:
             kind, version = "release", p.version
+            if p.release_record:
+                p = replace(p, record=p.release_record, hash=record_hash(p.release_record))
         else:
             released = fetch_inputs(release, name, token)
             if released and released["hash"] == p.hash:
@@ -644,7 +637,7 @@ def tag_commit(tag: str) -> str | None:
 def package_commits(pkg: str, base: str | None, head: str, config_vars: set[str], since: datetime | None) -> list[tuple[str, str]]:
     """Commits on main since the base release that changed what `pkg` is built from.
 
-    That is its debpkgs/<pkg> tree (a submodule pin move counts) and the
+    That is its debpkgs/<pkg> tree and the
     config.sh lines for the variables its files mention. Changes to
     scripts/build-common.sh touch every package and are left out.
 
@@ -680,79 +673,27 @@ def _upstream_compare(old: dict | None, new: dict | None) -> str | None:
     return f"[upstream](https://github.com/{gh}/compare/{a['sha'][:12]}...{b['sha'][:12]})"
 
 
-def upstream_drift(rev: str, token: str | None) -> list[dict]:
-    """Branch-tracked submodules whose branch has moved past the pin at rev.
-
-    A submodule follows a branch when its .gitmodules entry has `branch =`.
-    Its new commits reach no apt channel until the pin moves (the
-    update-submodules workflow, or scripts/update-submodules.sh), so they are
-    invisible to the channel sections. A lookup that fails is reported in
-    the row, not raised: one unreachable remote must not block the report.
-    """
-    out = []
-    for path, sub in sorted(gitmodules(rev).items()):
-        if not sub.get("branch"):
-            continue
-        row = {"path": path, "url": sub.get("url", ""), "branch": sub["branch"], "pin": object_id(rev, path),
-               "tip": None, "ahead": None, "commits": [], "error": None}
-        try:
-            row["tip"] = resolve_ref(row["url"], row["branch"])[0]
-        except (SystemExit, subprocess.CalledProcessError) as e:
-            row["error"] = f"could not resolve `{row['branch']}`: {e}"
-            out.append(row)
-            continue
-        if row["tip"] == row["pin"]:
-            continue
-        if gh := _github_repo(row["url"]):
-            try:
-                cmp = _get(f"https://api.github.com/repos/{gh}/compare/{row['pin']}...{row['tip']}", token)
-                row["ahead"] = cmp["ahead_by"]
-                row["commits"] = [(c["sha"], c["commit"]["message"].split("\n", 1)[0]) for c in reversed(cmp["commits"])]
-            except (OSError, KeyError, ValueError) as e:  # URLError/HTTPError/timeout, or a malformed reply
-                row["error"] = f"compare failed: {e}"
-        out.append(row)
-    return out
-
-
-# The rolling branch .github/workflows/update-submodules.yml pushes its PR from.
-UPDATER_BRANCH = "chore/update-submodules"
-
-
-def updater_pr(repo: str, paths: list[str], token: str | None) -> dict | None:
-    """The open update-submodules PR, with the pin it sets for each of paths.
-
-    None when there is no open PR, or when GitHub cannot be asked: the
-    report then lists every unpinned commit itself, which is the safe side.
-    """
-    owner = repo.split("/")[0]
+def upstream_commits(old: dict | None, new: dict | None, token: str | None) -> list[tuple[str, str]]:
+    """Commits in the source repo between two builds, newest first; [] when GitHub cannot say."""
+    if not _upstream_compare(old, new):
+        return []
+    a, b = old["inputs"]["upstream"], new["inputs"]["upstream"]
     try:
-        prs = _get(f"https://api.github.com/repos/{repo}/pulls?state=open&head={owner}:{UPDATER_BRANCH}", token)
-        if not prs:
-            return None
-        pr = prs[0]
-        pins = {}
-        for path in paths:
-            entry = _get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={pr['head']['sha']}", token)
-            if isinstance(entry, dict) and entry.get("type") == "submodule":
-                pins[path] = entry["sha"]
-        return {"number": pr["number"], "url": pr["html_url"], "pins": pins}
-    except (OSError, KeyError, ValueError) as e:
-        print(f"warning: could not read the {UPDATER_BRANCH} PR: {e}", file=sys.stderr)
-        return None
+        cmp = _get(f"https://api.github.com/repos/{_github_repo(b['repo'])}/compare/{a['sha']}...{b['sha']}", token)
+        return [(c["sha"], c["commit"]["message"].split("\n", 1)[0]) for c in reversed(cmp["commits"])]
+    except (OSError, KeyError, ValueError) as e:  # URLError/HTTPError/timeout, or a malformed reply
+        print(f"warning: could not compare {b['repo']}: {e}", file=sys.stderr)
+        return []
 
 
 def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha: str,
-           drift: list[dict] = (), pr: dict | None = None, commits=package_commits, commit_of=tag_commit) -> str:
+           commits=package_commits, commit_of=tag_commit, upstream=upstream_commits) -> str:
     """The pinned "pending" issue: what each stage has that the next one does not.
 
     Section 1: testing pre-releases above stable. Section 2: unstable
-    snapshots (main) above both. Each row links the superproject commits
-    between the two (`commit_of` resolves a release tag) and, for git-backed
-    packages, the upstream compare between the two pinned commits.
-    Section 3: tracked submodule branches ahead of their pin (`drift`, from
-    upstream_drift), which no channel carries yet. A row the open updater
-    PR (`pr`, from updater_pr) already pins at the tip links that PR instead
-    of repeating its commits.
+    snapshots above both. Each row links this repo's commits between the two
+    (`commit_of` resolves a release tag) and, for git-backed packages, the
+    source repo's.
     """
     names = {t.split("/")[1] for t in rels.by_tag}
     names |= {a["name"][: -len(".inputs.json")] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
@@ -792,17 +733,25 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
         if up := _upstream_compare(old_inputs, new_inputs):
             parts.append(up)
         detail = []
+
+        def listing(label, gh, rows):
+            n = len(rows)
+            title = f"{n} {label}commit{'s' * (n != 1)}"
+            parts.append(title)
+            if rows:
+                detail.append(f"<details><summary><code>{name}</code>: {title}</summary>\n")
+                for sha, subject in rows[:REPORT_MAX_COMMITS]:
+                    detail.append(f"- [`{sha[:8]}`](https://github.com/{gh}/commit/{sha}) {subject}")
+                if n > REPORT_MAX_COMMITS:
+                    detail.append(f"- … {n - REPORT_MAX_COMMITS} more in the diff")
+                detail.extend(["", "</details>", ""])
+
+        if up and (rows := upstream(old_inputs, new_inputs, token)):
+            listing("upstream ", _github_repo(new_inputs["inputs"]["upstream"]["repo"]), rows)
         if found is None:
             parts.append("commits unknown")
         else:
-            parts.append(f"{len(found)} commit{'s' * (len(found) != 1)}")
-            if found:
-                detail.append(f"<details><summary><code>{name}</code>: {len(found)} commit{'s' * (len(found) != 1)}</summary>\n")
-                for sha, subject in found[:REPORT_MAX_COMMITS]:
-                    detail.append(f"- [`{sha[:8]}`](https://github.com/{repo}/commit/{sha}) {subject}")
-                if len(found) > REPORT_MAX_COMMITS:
-                    detail.append(f"- … {len(found) - REPORT_MAX_COMMITS} more in the diff")
-                detail += ["", "</details>", ""]
+            listing("", repo, found)
         return " · ".join(parts), detail
 
     def testing_row(name, testing, stable):
@@ -823,7 +772,7 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
 
     lines = [
         "What each apt channel carries that the next one up does not. "
-        "**diff** compares pi-gen-pistomp between the two builds; **upstream** compares the pinned source commits. "
+        "**diff** compares pi-gen-pistomp between the two builds; **upstream** compares the source repo. "
         "The commit lists cover `debpkgs/<pkg>` and the package's `config.sh` variables.",
         "",
         "_Maintained by `packages.yml`; edits are overwritten._",
@@ -838,53 +787,11 @@ def report(rels: Releases, now: datetime, repo: str, token: str | None, main_sha
     lines += [
         "## main → released",
         "",
-        "Snapshots of `main` on `trixie-unstable` that no release carries yet. "
-        "Release with `./scripts/bump-version.sh [--pre] <pkg> \"...\"`.",
+        "Snapshots on `trixie-unstable` that no release carries yet. "
+        "Release with `./scripts/bump-version.sh [--pre] <pkg> \"...\"`, or by cutting a version in the package's own repo if it has its `debian/`.",
         "",
     ]
     lines += section(unstable_rows, "Unstable", "Released", unstable_row)
-    lines += [
-        "## Upstream → pinned",
-        "",
-        "Submodules that follow a branch (`branch =` in `.gitmodules`) whose branch has moved past the pin on `main`. "
-        "No channel carries these commits until the pin moves: `./scripts/update-submodules.sh <path>`, "
-        "or the daily `update-submodules` workflow's PR.",
-        "",
-    ]
-    if pr:
-        lines += [f"Open update PR: [#{pr['number']}]({pr['url']}).", ""]
-    if not drift:
-        lines += ["Nothing pending.", ""]
-    else:
-        lines += ["| Package | Submodule | Branch | Pinned | Tip | Changes |", "| :--- | :--- | :--- | :--- | :--- | :--- |"]
-        details = []
-        for d in drift:
-            pkg = d["path"].split("/")[1] if d["path"].startswith("debpkgs/") else d["path"]
-            gh = _github_repo(d["url"])
-            parts = []
-            if gh and d["tip"]:
-                parts.append(f"[upstream](https://github.com/{gh}/compare/{d['pin'][:12]}...{d['tip'][:12]})")
-            if d["ahead"] is not None:
-                parts.append(f"{d['ahead']} commit{'s' * (d['ahead'] != 1)}")
-            if d["error"]:
-                parts.append(d["error"])
-            pr_pin = (pr or {}).get("pins", {}).get(d["path"])
-            in_pr = bool(pr_pin) and pr_pin == d["tip"]
-            if in_pr:
-                parts.append(f"pinned at the tip in [#{pr['number']}]({pr['url']})")
-            elif pr_pin and pr_pin != d["pin"]:
-                parts.append(f"[#{pr['number']}]({pr['url']}) pins `{pr_pin[:12]}`, behind the tip")
-            tip = f"`{d['tip'][:12]}`" if d["tip"] else "—"
-            lines.append(f"| `{pkg}` | `{d['path']}` | `{d['branch']}` | `{d['pin'][:12]}` | {tip} | {' · '.join(parts)} |")
-            if d["commits"] and gh and not in_pr:
-                n = len(d["commits"])
-                details.append(f"<details><summary><code>{pkg}</code>: {n} commit{'s' * (n != 1)} not pinned</summary>\n")
-                for sha, subject in d["commits"][:REPORT_MAX_COMMITS]:
-                    details.append(f"- [`{sha[:8]}`](https://github.com/{gh}/commit/{sha}) {subject}")
-                if n > REPORT_MAX_COMMITS:
-                    details.append(f"- … {n - REPORT_MAX_COMMITS} more in the compare")
-                details += ["", "</details>", ""]
-        lines += [""] + details
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -925,7 +832,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--rev", default="HEAD")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("inputs")
-    s.add_argument("--offline", action="store_true", help="skip git ls-remote; validates structure only")
+    s.add_argument("--offline", action="store_true", help="do not resolve branches; still fetches a repo that owns its debian/")
     s.add_argument("pkgs", nargs="*")
     s = sub.add_parser("plan")
     s.add_argument("--stamp", default=datetime.now(timezone.utc).strftime("%Y%m%d%H%M"))
@@ -955,10 +862,7 @@ def main(argv: list[str]) -> int:
     elif args.cmd == "select":
         json.dump(select(rels, token), sys.stdout, indent=2)
     elif args.cmd == "report":
-        drift = upstream_drift(args.rev, token)
-        pr = updater_pr(args.repo, [d["path"] for d in drift], token) if drift else None
-        sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip(),
-                                drift=drift, pr=pr))
+        sys.stdout.write(report(rels, datetime.now(timezone.utc), args.repo, token, git("rev-parse", "HEAD").strip()))
         return 0
     elif args.cmd == "adopt":
         for tag, path in adopt(compute_inputs(args.rev), rels, args.pkgs, args.out):

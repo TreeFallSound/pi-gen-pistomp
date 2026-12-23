@@ -36,14 +36,16 @@ publish     publish-apt-repo.yml: rebuild all three suites, force-push gh-pages
 promotion   rewrite the pinned "Pending promotion" issue
 ```
 
+**`pi-stomp` and `pistomp-recovery` release without a commit here.** Their `debian/` is in their own repo, and CI there starts this workflow when it passes on `main` (`source-repos.md`). A release builds the commit that added the version, so later merges stay out of it. Every run, whatever started it, publishes what it finds on those branches without looking at their CI.
+
 Pull requests run `plan` and `build` only. A failed build publishes nothing for that package, and the next run plans it again. To rebuild the index alone, run `publish-apt-repo.yml` by hand.
 
 **What gets rebuilt.** `scripts/channels.py` hashes each package's inputs, and builds a snapshot when the hash differs from both its release and its current snapshot. The inputs are:
 
-- the git tree of `debpkgs/<pkg>`, or the pinned commit of a submodule;
+- the git tree of `debpkgs/<pkg>`;
 - `scripts/build-common.sh`;
 - the value of each `config.sh` variable the package's files mention;
-- the commit its upstream ref points at now, which is how the nightly run notices a branch that moved;
+- the commit its source points at now, which is how a run notices a branch that moved;
 - the hashes of its build dependencies in this repo. The workflow has two build layers, so a longer chain is an error.
 
 The hash does not see Debian's own packages, or PyPI packages installed without a pin. To pick those up, bump the package.
