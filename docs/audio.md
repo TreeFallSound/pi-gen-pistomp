@@ -56,6 +56,8 @@ The enabled `dtoverlay=` line is the only source of truth for which HAT is fitte
 
 **A new default level does not reach existing pedals**, because each keeps its own mixer state. `pistomp-codec-levels` runs once, before JACK, and moves the IQaudio codec off two levels we used to ship: the DAC at +1.5 dB, which clipped, and input gain changes that clicked. It leaves any other value alone. For another change like it, add a step with a new marker.
 
+**The IQaudio EQ is at unity with every band at +9 dB, not 0.** Measured on a v3, all bands at 0 dB cut the whole signal by 12 dB. At +9 dB it is within 1 dB from 100 Hz to 3 kHz, and 3 dB down at 15 kHz.
+
 The list of overlays is repeated in `seed.sh`, `pistomp-audio-select.py`, `firstboot.sh`, recovery's `constants.py` and pi-stomp's `change-audio-card.sh`. Change them together.
 
 ## Patched drivers
