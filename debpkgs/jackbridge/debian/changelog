@@ -1,3 +1,16 @@
+jackbridge (1.0-6~pre1) trixie; urgency=medium
+
+  * Build from pistomp-companion instead of JackRouter. Use the latest
+    PiStomp Companion, and the jack2 it asks for, on the Mac.
+  * The Mac now starts the bridge and sends its settings. The service
+    restarts itself when the link fails, and an unplugged cable is no longer
+    an error.
+  * Raise the default buffering, and run the network threads above the
+    plugins, for fewer dropouts.
+  * Add jackbridge-pi-status, jackbridge-napi-rt and jackbridge-napi-rt-down.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 17:59:08 -0000
+
 jackbridge (1.0-5) trixie; urgency=medium
 
   * Add ExecStartPre=wait-for-jack.sh before jackbridge-pin-route. jack.service is Type=simple, so After=jack.service only waits for jackd to fork — not for its server socket to accept clients. jackbridge-pi-up calls jack_load against jackd, which races socket readiness on a busy boot.
