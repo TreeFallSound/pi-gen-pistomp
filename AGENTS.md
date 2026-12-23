@@ -41,6 +41,7 @@ Anything left in `overrides/` goes into the next image you build. Remove it when
 | Image builds, the kernel, a failed build | `docs/building.md` |
 | Anything in `debpkgs/`; adding a package | `debpkgs/README.md` |
 | Releasing a package or an image; tags | `docs/releasing.md` |
+| Packages with their own repo, `PI_GEN_PISTOMP_TOKEN`, publishing by hand | `docs/source-repos.md` |
 | `.github/workflows/`, `scripts/channels.py`, apt suites | `docs/OTA.md` |
 | JACK, sound cards, mixer state, IRQ priority | `docs/audio.md` |
 | `firstboot.sh`, SSH, users, networking, Bluetooth, clock, memory | `docs/boot.md` |

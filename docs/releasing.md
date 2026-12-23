@@ -13,7 +13,7 @@ Merge the bump to `main`. The `packages` workflow builds it, publishes the GitHu
 
 Merging a change without a bump is normal. It goes to `trixie-unstable` and waits. The pinned "Pending promotion" issue lists everything that is waiting.
 
-**`pi-stomp` and `pistomp-recovery` are released from their own repos.** Merging a new `debian/changelog` version to `main` there is the whole release; each has a `docs/releasing.md`. Nothing changes here.
+**`pi-stomp` and `pistomp-recovery` are released from their own repos.** Merging a new `debian/changelog` version to `main` there is the whole release; each has a `docs/releasing.md`. Nothing changes here. `source-repos.md` covers the setup, and publishing by hand.
 
 ## Releasing an image
 
