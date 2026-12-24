@@ -10,7 +10,7 @@
  * Usage:
  *   lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]
  *   lcd-splash exited <stage>         (ExecStopPost: reads $SERVICE_RESULT)
- *   lcd-splash screen shutdown|reboot|poweroff|fatal [text]
+ *   lcd-splash screen shutdown|reboot|poweroff|recovery|fatal [text]
  *   lcd-splash handoff                (the app takes the LCD next)
  *   lcd-splash daemon [first-stage]
  *   lcd-splash <image.rgb565> [message]   (1.0 call sites, mapped to events)
@@ -636,7 +636,7 @@ static void usage(void)
     fprintf(stderr,
         "usage: lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]\n"
         "       lcd-splash exited <stage>\n"
-        "       lcd-splash screen shutdown|reboot|poweroff|fatal [text]\n"
+        "       lcd-splash screen shutdown|reboot|poweroff|recovery|fatal [text]\n"
         "       lcd-splash handoff\n"
         "       lcd-splash daemon [first-stage]\n"
         "       lcd-splash <image.rgb565> [message]\n");

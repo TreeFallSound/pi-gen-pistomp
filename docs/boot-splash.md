@@ -15,7 +15,7 @@ Units do not draw. Each appends one event to `/run/lcd-splash/events`, and the s
 ```
 lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]
 lcd-splash exited <stage>                                  # from ExecStopPost
-lcd-splash screen shutdown|reboot|poweroff|fatal [text]
+lcd-splash screen shutdown|reboot|poweroff|recovery|fatal [text]
 lcd-splash handoff                                         # another program needs the LCD
 ```
 
@@ -48,6 +48,6 @@ The calls ship as drop-ins here, so that those packages need not depend on `lcd-
 Only one process can hold GPIO 6 and 8.
 
 - The daemon claims them only while it pushes a frame. When a claim fails, another program has the LCD and the daemon exits. pi-stomp therefore needs no handoff.
-- Recovery and the fatal screen call `lcd-splash handoff` first, which waits for the daemon to exit.
+- `lcd-splash screen` and `lcd-splash handoff` wait for the daemon to exit, so the caller can claim the LCD next. Recovery starts with `screen recovery`.
 - The last frame stays on the panel. `/run/lcd.init` tells the next program not to reset it, so there is no flash.
 - The log is not in `/run/pistomp`, because systemd deletes that directory when JACK stops.
