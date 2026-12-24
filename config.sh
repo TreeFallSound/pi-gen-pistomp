@@ -57,10 +57,6 @@ MOD_TTYMIDI_REF="master"
 RPI_PRESEED_REPO="https://github.com/raspberrypi/rpi-preseed.git"
 RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
 
-# --- JackBridge (netJACK2 DAW recording over Ethernet) ---
-JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"
-JACKROUTER_REF="master"
-
 # --- Pedalboards / user files ---
 PEDALBOARDS_REPO="https://github.com/TreeFallSound/pi-stomp-pedalboards.git"
 PEDALBOARDS_BRANCH="master"
