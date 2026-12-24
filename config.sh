@@ -57,6 +57,10 @@ MOD_TTYMIDI_REF="master"
 RPI_PRESEED_REPO="https://github.com/raspberrypi/rpi-preseed.git"
 RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
 
+# --- pistomp-mobile (phone web UI for MOD-UI) ---
+PISTOMP_MOBILE_REPO="https://github.com/rosenauproductions/Pistomp-Mobile.git"
+PISTOMP_MOBILE_REF="main"
+
 # --- JackBridge (netJACK2 DAW recording over Ethernet) ---
 JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"
 JACKROUTER_REF="master"
