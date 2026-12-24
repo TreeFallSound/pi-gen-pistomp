@@ -1,6 +1,7 @@
 lcd-splash (1.0-25) trixie; urgency=medium
 
   * Show "Starting recovery" from the moment recovery is started, instead of leaving the panel black until its menu is ready. Promotes 1.0-25~pre1: the pi-stomp version is in the top-left corner of every screen.
+  * A pi-Stomp restart no longer shows the time since boot under its icon, and a unit that crashes after the boot is named instead of "Loading pedalboard".
 
  -- Cam Gorrie <sastraxi@gmail.com>  Thu, 24 Dec 2026 16:28:08 +0000
 

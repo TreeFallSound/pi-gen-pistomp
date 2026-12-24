@@ -142,8 +142,10 @@ void story_apply(struct story *s, const char *line)
         if (clean[0]) {
             c->sub = SUB_NOTE;
             set_text(c->text, clean);
-        } else if (c->sub == SUB_NOTE) {
-            c->sub = SUB_NONE;
+        } else {
+            c->t_start = t;     /* no text: the unit started, maybe again */
+            if (c->sub == SUB_NOTE)
+                c->sub = SUB_NONE;
         }
     } else if (strcmp(verb, "wait") == 0) {
         if (s->current != i) enter(s, i, t);
@@ -164,6 +166,9 @@ void story_apply(struct story *s, const char *line)
         set_text(c->text, clean);
     } else if (strcmp(verb, "fail") == 0) {
         if (c->state == SS_PENDING) enter(s, i, t);
+        for (int j = i + 1; j <= flow_last(s->flow); j++)
+            memset(&s->st[j], 0, sizeof(s->st[j]));     /* they need this one */
+        s->current = i;
         c->state = SS_FAILED;
         c->sub = SUB_FAIL;
         c->t_end = t;
