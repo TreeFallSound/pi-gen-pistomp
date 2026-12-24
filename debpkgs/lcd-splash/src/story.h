@@ -36,7 +36,7 @@ enum sub_state {
     SUB_NOTE,       /* free-text label (first-boot messages) */
 };
 
-enum final_screen { FIN_NONE, FIN_HANDOFF, FIN_SHUTDOWN, FIN_REBOOT, FIN_POWEROFF, FIN_FATAL };
+enum final_screen { FIN_NONE, FIN_HANDOFF, FIN_SHUTDOWN, FIN_REBOOT, FIN_POWEROFF, FIN_RECOVERY, FIN_FATAL };
 
 struct stage_info {
     const char *key;        /* event name */
