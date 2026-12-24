@@ -116,7 +116,8 @@ void story_apply(struct story *s, const char *line)
     if (strcmp(verb, "screen") == 0) {
         static const struct { const char *k; enum final_screen f; } map[] = {
             { "handoff", FIN_HANDOFF }, { "shutdown", FIN_SHUTDOWN },
-            { "reboot", FIN_REBOOT }, { "poweroff", FIN_POWEROFF }, { "fatal", FIN_FATAL },
+            { "reboot", FIN_REBOOT }, { "poweroff", FIN_POWEROFF },
+            { "recovery", FIN_RECOVERY }, { "fatal", FIN_FATAL },
         };
         for (size_t k = 0; k < sizeof(map) / sizeof(map[0]); k++)
             if (strcmp(map[k].k, key) == 0) {
