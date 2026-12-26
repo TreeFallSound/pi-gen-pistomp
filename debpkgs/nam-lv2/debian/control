@@ -10,4 +10,4 @@ Architecture: arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Neural Amp Modeler LV2 plugin
  Plays Neural Amp Modeler (NAM) captures of amps and pedals. Repackaged from
- the upstream Raspberry Pi 4 release.
+ the upstream Raspberry Pi 4 and 5 releases; the CPU decides which one loads.
