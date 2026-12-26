@@ -36,6 +36,7 @@ PISTOMP_PACKAGES="
     veja-bass-cab-lv2
     veja-1960-cab-lv2
     ratatouille-lv2
+    nam-lv2
     helm-pistomp
     temper-pistomp
 "

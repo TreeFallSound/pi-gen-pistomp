@@ -1,0 +1,13 @@
+Source: nam-lv2
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+
+Package: nam-lv2
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Neural Amp Modeler LV2 plugin
+ Plays Neural Amp Modeler (NAM) captures of amps and pedals. Repackaged from
+ the upstream Raspberry Pi 4 release.
