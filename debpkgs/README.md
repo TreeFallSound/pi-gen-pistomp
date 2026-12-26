@@ -49,5 +49,6 @@ mod-ui is the odd one out: it needs `tornado==4.3`, which does not run on the sy
 1. Create `debpkgs/<pkg>/debian/` with `control`, `changelog` and `rules`. For a custom build, copy `docs/package-template/build.sh`.
 2. Name the source in `debpkgs/<pkg>/source`, unless it is in this repo.
 3. To ship it in the image, add its name on its own line to `PISTOMP_PACKAGES` in `stage2/05-pistomp/02-run.sh`.
+4. For third-party software, add a row to the core components table in `THIRD_PARTY_LICENSES.md`. If it replaces a plugin from `lv2plugins.tar.gz`, update the plugin section too.
 
 **Merging a new package releases it.** Start at a `~` version, such as `1.0.0-1~pre1`, to keep it off stable pedals.
