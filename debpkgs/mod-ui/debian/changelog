@@ -1,3 +1,9 @@
+mod-ui (3.1-2~pre1) trixie; urgency=medium
+
+  * Test live JACK audio route reconciliation against the opt-in mixed-count JACK package.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 19:36:41 +0000
+
 mod-ui (3.1-1) trixie; urgency=medium
 
   * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
