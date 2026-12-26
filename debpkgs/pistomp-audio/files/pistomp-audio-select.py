@@ -2,7 +2,8 @@
 """Choose pi-Stomp's audio device, sample rate, period and HAT. Runs as root (sudo -n).
 
   list                     JSON: the current JACK_DEVICE, the HAT, and the external cards
-  device <hw:0|hw:CARD=id> set JACK_DEVICE, then restart the sound
+  device <hw:0|hw:CARD=id> set JACK_DEVICE, then reload or restart the sound
+  refresh                  apply the current device on a reload-capable JACK unit
   rate <hz>                set JACK_SAMPLE_RATE, then restart the sound
   period <frames|default>  set JACK_PERIOD, then restart the sound
   hat <overlay>            enable the HAT's overlay in config.txt, seed its mixer state, reboot
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 
 JACK_DEFAULTS = "/etc/default/jack"
+JACK_BACKEND = "/run/pistomp/jack-backend"
 ASOUND = "/proc/asound"
 CONFIG_TXT = "/boot/firmware/config.txt"
 HAT_STATES = "/usr/lib/pistomp/alsa"
@@ -207,6 +209,30 @@ def restart_sound() -> None:
     subprocess.run(["systemctl", "--no-block", "restart", "jack"], check=True)
 
 
+def can_reload() -> bool:
+    return jack_unit("CanReload").strip() == "yes"
+
+
+def reload_sound() -> None:
+    subprocess.run(["systemctl", "start", "jack"], check=True)
+    path = Path(JACK_BACKEND)
+    try:
+        before = path.stat()
+    except FileNotFoundError:
+        before = None
+    subprocess.run(["systemctl", "reload", "jack"], check=True)
+    with path.open() as status:
+        after = os.fstat(status.fileno())
+        restart_needed = next((line.strip().partition("=")[2] for line in status
+                               if line.startswith("RESTART_NEEDED=")), "")
+    if before and (before.st_ino, before.st_mtime_ns) == (after.st_ino, after.st_mtime_ns):
+        raise Refused("JACK reload did not publish a new backend status")
+    if restart_needed == "1":
+        restart_sound()
+    elif restart_needed != "0":
+        raise Refused("JACK reload did not report whether a restart is needed")
+
+
 def cmd_device(target: str) -> None:
     if target != "hw:0":
         m = CARD_RE.fullmatch(target)
@@ -226,7 +252,10 @@ def cmd_device(target: str) -> None:
             if not card["supported"]:
                 raise Refused(f"{card_id} does not run at {current_rate()} Hz")
     set_jack_value("JACK_DEVICE", target)
-    restart_sound()
+    if can_reload():
+        reload_sound()
+    else:
+        restart_sound()
 
 
 def cmd_rate(value: str) -> None:
@@ -278,7 +307,7 @@ def main(argv: list[str]) -> int:
     if argv == ["list"]:
         print(json.dumps(device_list()))
         return 0
-    if not (argv == ["reset"] or (len(argv) == 2 and argv[0] in commands)):
+    if not (argv in (["reset"], ["refresh"]) or (len(argv) == 2 and argv[0] in commands)):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     if os.geteuid() != 0:
@@ -294,6 +323,10 @@ def main(argv: list[str]) -> int:
         try:
             if argv == ["reset"]:
                 cmd_device("hw:0")
+            elif argv == ["refresh"]:
+                if not can_reload():
+                    raise Refused("the JACK unit cannot reload")
+                reload_sound()
             else:
                 commands[argv[0]](argv[1])
         except (Refused, OSError, subprocess.CalledProcessError) as e:
