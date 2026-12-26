@@ -1,0 +1,21 @@
+Changelogs: https://treefallsound.github.io/pi-gen-pistomp/changelogs/@CHANGEPATH@
+Origin: pistomp
+Label: pistomp
+Suite: trixie-unstable
+Codename: trixie-unstable
+Date: Sat, 26 Dec 2026 17:00:02 UTC
+Architectures: arm64
+Components: main
+Description: pi-Stomp custom packages (main HEAD snapshots)
+MD5Sum:
+ f87f338e8c783d367b3dde8bf0eec1e8 3957 main/binary-arm64/Packages
+ d34d6626f5c07dc87fd65cf1fcc07a36 1807 main/binary-arm64/Packages.gz
+ 39caae512b30cb196839b763a65d1958 152 main/binary-arm64/Release
+SHA1:
+ 365c77455b80750e51c32f458598e483696f36cc 3957 main/binary-arm64/Packages
+ 212ff8c916273f276d62ad471271945cf66e1a97 1807 main/binary-arm64/Packages.gz
+ 8792eb8acd3d9fe1d1c1ad3efd4cdfdd521cd5b2 152 main/binary-arm64/Release
+SHA256:
+ a64146a679b97f5ea826a5c17edd3c337256cbc596c6eed0c5f522c111762e84 3957 main/binary-arm64/Packages
+ 2c51ca4adeed21dee887a0699806df5e6092ad597b94fc3dfb48f235d12fd06f 1807 main/binary-arm64/Packages.gz
+ 58a5a91507c4a791b66dcb7e6c7b8ce1c4f26723af84ff26d733775cf1c6b6a7 152 main/binary-arm64/Release

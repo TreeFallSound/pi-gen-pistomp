@@ -1,0 +1,190 @@
+mod-ui (3.1-1) trixie; urgency=medium
+
+  * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
+    pi-Stomp divergences it superseded (TreeFallSound/mod-ui#16).
+  * PatchStorage pedalboard sharing: install, update, upload, and the plugin
+    pedalboard hub on the P button (TreeFallSound/mod-ui#17).
+  * Keep the Tone3000 browse/download entry off (T3K_ENABLED=0): it needs a
+    publishable key, a registered redirect_uri and a TONE3000 commercial
+    agreement, and its upstream splash still credits MOD and Starless.
+  * Broadcast pedalboard_edited and snapshot_edited, so pi-Stomp can tell an
+    unsaved edit from a footswitch press; a save keeps the current snapshot's
+    values (TreeFallSound/mod-ui#22).
+  * Keep the wiring of an input-only MIDI device across replugs
+    (TreeFallSound/mod-ui#19).
+  * Keep the wiring of an absent MIDI device in the board: it is saved, it
+    no longer leaks into the next board, and it survives another device
+    taking its port number (TreeFallSound/mod-ui#20).
+  * MIDI devices left unchecked no longer feed the board. They are cut from
+    mod-host at load, at plug-in, when mod-host connects them and after a
+    switch back from aggregated mode. Midi Through, which carries the
+    footswitch MIDI, stays connected (TreeFallSound/mod-ui#3).
+  * Follow serial (DIN) MIDI ports that appear or disappear while mod-ui
+    runs, and keep their wiring while they are absent
+    (TreeFallSound/mod-ui#23).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 20:00:00 +0000
+
+mod-ui (3.0-18) trixie; urgency=medium
+
+  * Drop the boot splash calls from mod-ui.service; lcd-splash ships them as a drop-in.
+  * Stay starting until the web server answers on port 80, so the splash charges that wait to the web interface stage.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
+mod-ui (3.0-17) trixie; urgency=medium
+
+  * Fix the build: patch pyvenv.cfg after pip, not before, so pip can import _posixsubprocess.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 22:22:52 +0000
+
+mod-ui (3.0-16) trixie; urgency=medium
+
+  * Add an on-device SFZ builder: create sfizz samplers from your own
+    samples (TreeFallSound/mod-ui#13).
+  * Sort file selectors to the top of LV2 plugin settings
+    (TreeFallSound/mod-ui#14).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 25 Sep 2026 04:05:58 +0000
+
+mod-ui (3.0-15) trixie; urgency=medium
+
+  * Broadcast midi_map -1:-1 when a MIDI addressing is removed, on both
+    removal paths: kMidiUnlearnURI (which also now pops the addressing and
+    resets bypassCC/midiCCs instead of returning early) and the
+    actuator_uri="null" path taken when a control is set back to None.
+    Previously only the browser that made the change knew the mapping was
+    gone — pi-stomp's LCD and any second browser kept showing it, and the
+    stale pluginData was replayed to the next client to connect.
+  * Never save pprops:trigger port values.
+  * Prune stale connections when the MIDI mode changes.
+    set_midi_devices_change_mode passed the combined "in;out" device symbol
+    to remove_port_from_connections, which matches single JACK port names, so
+    nothing was ever removed. mod-host tears those edges down itself in
+    effects_aggregated_midi_enable, leaving self.connections holding edges
+    that no longer existed; connect() then short-circuited on its
+    "already exists" guard and the user's cable silently never connected,
+    unrecoverably for the rest of the session. Split the symbol first.
+  * jack_port_appeared: retry the alias lookup (6 x 0.5s) in separated mode
+    when the alias is not ready yet. Aggregated mode keeps the upstream
+    behaviour of ignoring new ports — mod-midi-merger owns the merged-stream
+    wiring via its own port-registration callback and reconcile burst.
+  * Depend on mod-midi-merger (>= 1.0-5) and mod-host-pistomp (>= 0.10.6-7).
+    Dropping the aggregated-mode connect above is only safe once the merger
+    owns that wiring, which it does from 1.0-5 (port-registration NULL guard
+    plus the reconcile burst); against an older merger a hot-plugged device
+    would join no merged stream at all.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 01 Sep 2026 21:39:02 +0000
+
+mod-ui (3.0-14) trixie; urgency=medium
+
+  * Show the correct file parameters (NAM models, cabsim IRs) on
+    pedalboard load. mod-host restores plugin state from the bundle via
+    state_load but reports nothing back, so mod-ui kept serving the LV2
+    defaults to the web UI until a snapshot round-trip refreshed them.
+    Most visible after a cold boot, where the plugins' own patch:Set
+    notifications are lost. Seed the parameter cache from the snapshot
+    being loaded instead of relying on those notifications.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 07 Aug 2026 02:51:08 +0000
+
+mod-ui (3.0-13) trixie; urgency=medium
+
+  * Add mod-ui-owned session recording: toolbar record button, 32-bit
+    float WAV capture to Audio Recordings/ (no clipping, no duration
+    cap), multi-tab WebSocket sync, and a crash watchdog. Fixes
+    jack_capture exiting instantly under systemd (missing --no-stdin).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 23 Jul 2026 03:20:40 +0000
+
+mod-ui (3.0-12) trixie; urgency=medium
+
+  * Fix broken pedalboard thumbnails on save: modtools.pedalboard used
+    the removed Image.ANTIALIAS constant, which crashed screenshot
+    generation under Pillow 10+ (device runs 12.3.0) and left the web UI
+    showing broken images. Switch to Image.LANCZOS.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 22 Jul 2026 04:26:11 +0000
+
+mod-ui (3.0-11) trixie; urgency=medium
+
+  * Point mod-ui.service splash at the per-stage image.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 14 Jul 2026 03:42:39 +0000
+
+mod-ui (3.0-10) trixie; urgency=medium
+
+  * Fix crash when opening plugins whose lv2:project maintainer lacks
+    a foaf:homepage (AMS Envelope, Ratatouille, guitarix distortion
+    pedals, and 24 others).
+
+ -- pi-gen-pistomp <noreply@github.com>  Sun, 05 Jul 2026 20:15:55 +0000
+
+mod-ui (3.0-9) trixie; urgency=medium
+
+  * Set PYTHONUNBUFFERED=1 in the service unit so print()-based error
+    paths and Python tracebacks reach journald on crash instead of
+    being lost to block-buffered stdout when piped to systemd.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 05 Jul 2026 00:00:00 +0000
+
+mod-ui (3.0-8) trixie; urgency=medium
+
+  * Sync browser tab title with the active pedalboard and snapshot:
+    tab now shows "pi-Stomp: <Pedalboard> - <Snapshot>" and updates
+    whenever the pedalboard or snapshot changes, including switches
+    triggered by pi-stomp over WebSocket.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 27 Jun 2026 22:00:00 +0000
+
+mod-ui (3.0-7) trixie; urgency=medium
+
+  * Cut web UI startup time from ~7s to under 2s to interactive.
+  * Bulk-fetch plugin metadata on pedalboard load: buffer plugins between
+    loading_start and loading_end and request them in one POST /effect/bulk/
+    call (run in parallel with /snapshot/name) instead of one serial
+    GET /effect/get per plugin.
+  * Gate non-forced scheduleAdapt calls during pedalboard load so the per-knob
+    getAndSetSize bumps can no longer saturate the adapt drain timer, which had
+    been delaying /effect/list by ~5s.
+  * Drop the "Loading pedalboard..." overlay as soon as the pedalboard is laid
+    out, instead of chaining it behind the plugin-browser search render.
+  * Cache the EffectList / get_all_plugins() result server-side, invalidated on
+    plugin install and removal.
+  * Lazy-load plugin thumbnails via IntersectionObserver so the browser no
+    longer fetches the entire catalog of PNGs on load.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 27 Jun 2026 04:42:52 +0000
+
+mod-ui (3.0-5) trixie; urgency=medium
+
+  * Fix bypass feedback stall when mod-ui runs in a background browser tab.
+    send_output_data_ready is now called for local clients so mod-host does
+    not stall its feedback stream waiting for the data_ready handshake.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 26 Jun 2026 00:00:00 +0000
+
+mod-ui (3.0-4) trixie; urgency=medium
+
+  * Add rsync to Build-Depends.
+
+ -- pi-gen-pistomp <noreply@github.com>  Thu, 25 Jun 2026 18:04:57 +0000
+
+mod-ui (3.0-3) trixie; urgency=medium
+
+  * Add OnFailure=pistomp-recovery.service to mod-ui.service.
+
+ -- pistomp <pistomp@example.com>  Mon, 23 Jun 2026 00:00:00 +0000
+
+mod-ui (3.0-2) trixie; urgency=medium
+
+  * Remove wait-for-mod-host.sh ExecStartPre from mod-ui.service.
+
+ -- pistomp <pistomp@example.com>  Mon, 23 Jun 2026 00:00:00 +0000
+
+mod-ui (3.0-1) trixie; urgency=medium
+
+  * Initial package. Python 3.11 venv with tornado==4.3.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

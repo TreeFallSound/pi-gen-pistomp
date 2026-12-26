@@ -1,0 +1,21 @@
+{
+  "os_list": [
+    {
+      "name": "pi-Stomp OS 3.2.1-rc1",
+      "description": "Low-latency audio OS for pi-Stomp guitar pedal hardware (Pi 3/4/5, Zero 2 W). Includes RT kernel, JACK audio, MOD-Host, MOD-UI.",
+      "icon": "https://treefallsound.github.io/pi-gen-pistomp/imager/icon.svg",
+      "url": "https://github.com/TreeFallSound/pi-gen-pistomp/releases/download/release/3.2.1-rc1/pistompOS-3.2.1-rc1.img.xz",
+      "extract_size": 4726980608,
+      "extract_sha256": "f505670716b279c720833abc9f911ef7362a33c11106b7c6919bc25dc584afac",
+      "image_download_size": 1315355072,
+      "image_download_sha256": "b131b52182b41d031ee3af19d86a74797731a1c3ab16d0a77b605abf5ed206be",
+      "release_date": "2026-07-19",
+      "init_format": "rpi-preseed",
+      "devices": [
+        "pi5-64bit",
+        "pi4-64bit",
+        "pi3-64bit"
+      ]
+    }
+  ]
+}

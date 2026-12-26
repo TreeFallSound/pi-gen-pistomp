@@ -1,0 +1,40 @@
+cabsim-lv2 (1.1.1-5) trixie; urgency=medium
+
+  * Add debian/copyright documenting assumed ISC license.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sun, 05 Jul 2026 15:45:51 +0000
+
+cabsim-lv2 (1.1.1-4) trixie; urgency=medium
+
+  * Install modgui/ directory so MOD-UI shows the cabinet pedal GUI.
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 27 Jun 2026 00:00:00 +0000
+
+cabsim-lv2 (1.1.1-3) trixie; urgency=medium
+
+  * Bump to track upstream branch HEAD.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 27 Jun 2026 04:19:45 +0000
+
+cabsim-lv2 (1.1.1-2) trixie; urgency=medium
+
+  * Add missing Build-Depends: libsndfile1-dev, libsamplerate0-dev.
+  * Add libsndfile1, libsamplerate0 to runtime Depends.
+
+ -- pi-gen-pistomp <noreply@github.com>  Thu, 26 Jun 2026 01:35:00 +0000
+
+cabsim-lv2 (1.1.1-1) trixie; urgency=medium
+
+  * Generalize overlap-add to support arbitrary JACK period sizes.
+    The upstream plugin only handled 128- and 256-sample periods; a
+    JACK period of 64 samples caused silence because multiplier defaulted
+    to 1 and the output branch was never executed. The fix computes
+    multiplier = SIZE / n_samples and uses a single overlap buffer that
+    works for any block size dividing SIZE (512).
+  * Remove dead commented-out libsndfile loading code and its include.
+  * Fix memset(IR, 0, sizeof(SIZE)) bug (cleared 4 bytes, not the full
+    IR buffer); the memset was redundant so it has been removed.
+  * Change overlap buffer allocation from malloc to calloc so the first
+    audio block is not mixed with uninitialised data.
+
+ -- pi-gen-pistomp <noreply@github.com>  Thu, 26 Jun 2026 00:00:00 +0000

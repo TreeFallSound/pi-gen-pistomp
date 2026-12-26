@@ -1,0 +1,93 @@
+jack2-pistomp (1.9.22-9) trixie; urgency=medium
+
+  * Drop the boot splash calls from jack.service; lcd-splash ships them as a drop-in.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
+jack2-pistomp (1.9.22-9~pre1) trixie; urgency=medium
+
+  * Fall back to a loopback card when JACK_DEVICE=hw:CARD=<id> (or
+    hw:<id>) names an interface that is not connected, so the stack still starts and boards
+    can be edited. jack-prep (ExecStartPre) loads snd-aloop with the port
+    counts the card had last time, waits up to 8 s for the card on the
+    first start after power-on, and writes /run/pistomp/jack-backend for
+    pi-stomp. The loopback uses the ALSA driver, so system:midi_* stays.
+    SuccessExitStatus=SIGKILL lets pi-stomp restart a dead driver without
+    starting recovery.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 01:22:41 +0000
+
+jack2-pistomp (1.9.22-8) trixie; urgency=medium
+
+  * Ship wait-for-jack.sh; bound each jack_lsp probe with timeout(1)
+    to prevent mod-host et al hanging on a JACK startup race.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 07 Sep 2026 18:20:08 +0000
+
+jack2-pistomp (1.9.22-7) trixie; urgency=medium
+
+  * Conflict with, replace and provide libjack-jackd2-dev, so dpkg can install jack2-pistomp on systems that already have Debian's dev package (promotes 1.9.22-7~pre1).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 14 Aug 2026 04:32:23 +0000
+
+jack2-pistomp (1.9.22-7~pre1) trixie; urgency=medium
+
+  * Conflict with, replace and provide libjack-jackd2-dev. The package
+    ships /usr/include/jack, jack.pc and the libjack*.so dev symlinks,
+    which libjack-jackd2-dev owns; without the relationship dpkg refuses
+    to install jack2-pistomp on any system that already has Debian's dev
+    package (e.g. the pi-gen build container).
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 11 Jul 2026 19:43:37 +0000
+
+jack2-pistomp (1.9.22-6) trixie; urgency=medium
+
+  * Point jack.service splash at the per-stage image.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 14 Jul 2026 03:42:39 +0000
+
+jack2-pistomp (1.9.22-5) trixie; urgency=medium
+
+  * Derive JACK_PERIOD from board (128 on Pi 5, 256 otherwise) when unset.
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 10 Jul 2026 04:46:54 +0000
+
+jack2-pistomp (1.9.22-4) trixie; urgency=medium
+
+  * Expose JACK_DEVICE/NPERIODS/RTPRIO/PORT_MAX/EXTRA_ARGS/DRIVER_ARGS via
+    /etc/default/jack.
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 10 Jul 2026 04:32:48 +0000
+
+jack2-pistomp (1.9.22-3) trixie; urgency=medium
+
+  * Shrink JACK shm segment: build with --clients=64
+    --ports-per-application=512 (36MB fixed base -> 8MB).
+  * Ship jackdrc and jack.service so JACK startup changes reach devices over
+    OTA. jackdrc moves to /usr/lib/pistomp/jackdrc so it is not a conffile;
+    postinst renames any pre-existing /etc/jackdrc to /etc/jackdrc.obsolete
+    with a header explaining the move.
+  * jackdrc passes --port-max, derived from the board model (512 on Pi 5, else
+    256) and overridable via JACK_PORT_MAX in /etc/default/jack. Upstream's
+    2048-port default cost 102MB of mlocked shm; a pedalboard uses ~42 ports.
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 10 Jul 2026 03:31:46 +0000
+
+jack2-pistomp (1.9.22-2) trixie; urgency=medium
+
+  * Conflicts/Replaces/versioned-Provides libjack-jackd2-0 so Debian's stock
+    libjackserver.so.0 is never installed alongside this build.
+  * Install libraries to the arm64 multiarch dir (/usr/lib/aarch64-linux-gnu)
+    so the patched libjackserver wins in ld.so.cache. Previously the package
+    installed to /usr/lib (not on the linker search path); jackd loaded the
+    stock Debian libjackserver instead of the patched one, causing
+    jack.service to crash-loop and mod-host to hang at boot.
+
+ -- pistomp <pistomp@example.com>  Tue, 23 Jun 2026 00:00:00 +0000
+
+jack2-pistomp (1.9.22-1) trixie; urgency=medium
+
+  * Initial package. Based on upstream v1.9.22 with pi-controller-reset
+    fix and libdb 5.3 linkage.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

@@ -1,0 +1,33 @@
+lg-pistomp (0.2.2-5) trixie; urgency=medium
+
+  * Conflict/Replace liblgpio1 to prevent file overwrite on Trixie
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 26 Jun 2026 04:09:54 +0000
+
+lg-pistomp (0.2.2-4) trixie; urgency=medium
+
+  * Install liblgpio.so.1 to /usr/lib/aarch64-linux-gnu/ (multiarch path)
+    so that build systems using -L/usr/lib/aarch64-linux-gnu (e.g. the PyPI
+    lgpio wheel in pistomp-recovery) can find the library.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 23:00:00 +0000
+
+lg-pistomp (0.2.2-3) trixie; urgency=medium
+
+  * Fix debian/rules: change PKG=lg to PKG=lg-pistomp so files are staged
+    in debian/lg-pistomp/ and actually end up in the built .deb.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 22:45:00 +0000
+
+lg-pistomp (0.2.2-2) trixie; urgency=medium
+
+  * Rename package to lg-pistomp to avoid collision with Debian's lg package.
+  * Add Provides/Replaces/Conflicts: lg so dependents are satisfied.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 22:00:00 +0000
+
+lg-pistomp (0.2.2-1) trixie; urgency=medium
+
+  * Initial package — build liblgpio.so.1 + Python SWIG bindings from source.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

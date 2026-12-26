@@ -1,0 +1,494 @@
+pistomp-recovery (0.1.0-41) trixie; urgency=medium
+
+  * When an update fails to download, recovery refreshes every package list
+    and tries once more, which repairs pedals whose Debian lists an older
+    recovery had deleted.
+  * New, sharper screens. The main menu is titled "Recovery and Updates".
+  * The Audio menu can go back from an external interface to the internal
+    audio card, on pedals that support choosing one.
+  * Loading a pedalboard checkpoints only that pedalboard.
+  * Restarting jack works when its audio driver is stuck, and no longer
+    brings up the crash screen the next time recovery opens.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 05:24:37 +0000
+
+pistomp-recovery (0.1.0-41~pre3) trixie; urgency=medium
+
+  * When an update fails to download, recovery refreshes every package list
+    and tries once more. Packages that need something new from Debian
+    install again on pedals whose lists an older recovery had deleted.
+  * Loading a pedalboard checkpoints only that pedalboard. Before, it also
+    checkpointed unsaved changes to every other one, so Reset to Checkpoint
+    could not undo them.
+  * Opening recovery soon after restarting jack from its menu no longer
+    shows the crash screen.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 05:19:01 +0000
+
+pistomp-recovery (0.1.0-41~pre2) trixie; urgency=medium
+
+  * The screen is drawn as a 40x15 grid of character cells from bundled
+    CP437 bitmap fonts instead of with pygame. pygame, pillow and numpy
+    are no longer bundled.
+  * The main menu is titled "Recovery and Updates".
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 05:42:50 +0000
+
+pistomp-recovery (0.1.0-41~pre1) trixie; urgency=medium
+
+  * The Audio menu offers "Reset to internal audio" when jack is set to an
+    external interface and pistomp-audio-select is installed. Its confirm
+    and the main menu's Audio row name the interface.
+  * Recovery no longer holds the HAT while it runs (SDL_AUDIODRIVER=dummy),
+    so jack can start on the HAT from inside recovery.
+  * Restart jack sends SIGKILL first when the jack unit counts it as
+    success, so a dead ALSA driver cannot block the restart.
+  * pistomp-stamp stamp --facet stamps only the named facets. Stamping a
+    pedalboard bundle or a plugin stamps only that, not boot, config and
+    packages too.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 23:22:30 +0000
+
+pistomp-recovery (0.1.0-40) trixie; urgency=medium
+
+  * Resume frees the panel's GPIO lines before it starts the stack, so the
+    boot splash can draw the web interface stage.
+  * Crash recovery names the unit that failed first, not a dependent that
+    systemd stopped while it was still starting.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 16 Dec 2026 00:34:59 +0000
+
+pistomp-recovery (0.1.0-39) trixie; urgency=medium
+
+  * Drop the boot splash handoff and the lcd-splash dependency; lcd-splash ships the handoff as a drop-in.
+  * Add the pull-up on the panel reset line (gpio=5=pu) to config.txt: recovery adopts the panel without a reset.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:45 +0000
+
+pistomp-recovery (0.1.0-38) trixie; urgency=medium
+
+  * Updates no longer deletes the Debian and Raspberry Pi package indexes
+    when it refreshes the pi-Stomp repo, so packages with new Debian
+    dependencies install again.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 18:28:57 +0000
+
+pistomp-recovery (0.1.0-37) trixie; urgency=medium
+
+  * Add an update channel switch (Stable, Testing, Unstable) to the main
+    menu. Moving to a more stable channel reinstalls, at that channel's
+    version, every pi-Stomp package newer than anything it offers.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 18:19:16 +0000
+
+pistomp-recovery (0.1.0-35) trixie; urgency=medium
+
+  * Adopt the lcd-splash panel on pi-Stomp Core instead of resetting it, so
+    entering recovery no longer flashes white. Depends on lcd-splash 1.0-22,
+    which pulls up the panel reset line that recovery's reset used to cover.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 04:39:49 +0000
+
+pistomp-recovery (0.1.0-34) trixie; urgency=medium
+
+  * Write root-owned boot files through sudo. Recovery runs as pistomp,
+    so the Audio Card menu, Factory Reset's card seeding and boot-file
+    restores failed with Permission denied on /boot/firmware/config.txt
+    and /var/lib/alsa/asound.state. A failed card switch now shows an
+    error screen instead of silently staying on the menu.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 25 Sep 2026 03:57:08 +0000
+
+pistomp-recovery (0.1.0-33) trixie; urgency=medium
+
+  * Add the Audio Card menu. Select one of the supported cards (IQaudIO
+    CODEC, HiFiBerry, AudioInjector) and recovery configures the next boot
+    for it: it rewrites the dtoverlay line in config.txt and seeds
+    /var/lib/alsa/asound.state with the packaged known-good state for that
+    card. The device reboots into a working mixer configuration.
+  * Show the active audio card on the main menu.
+  * Factory Reset seeds the known-good state for the fitted card (the card
+    enabled in config.txt), so a reset device boots with working audio.
+    When the fitted card cannot be identified, the state file is left
+    untouched rather than seeding a state that matches no card. Without a
+    seeded state the codec sits at its hardware defaults, the playback DAPM
+    path stays inactive, and JACK cannot open the ALSA stream.
+  * Depends: pistomp-audio (>= 1.1.0-1), which ships seed.sh and the state
+    files.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 16 Sep 2026 03:41:48 +0000
+
+pistomp-recovery (0.1.0-32) trixie; urgency=medium
+
+  * Ensure new packages can always be installed.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 31 Aug 2026 22:11:27 +0000
+
+pistomp-recovery (0.1.0-31) trixie; urgency=medium
+
+  * Build the venv with 'uv sync --locked' so a stale uv.lock fails the build instead of shipping a stale dependency set.
+  * Skip dh_makeshlibs, which was scraping the venv's wheel-bundled private
+    libraries and declaring that this package provides SONAMEs such as
+    libjpeg-6d4ad459 and libscipy_openblas64_, plus an ldconfig trigger.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 09 Aug 2026 02:02:40 +0000
+
+pistomp-recovery (0.1.0-30) trixie; urgency=medium
+
+  * Refresh the trixie-testing apt suite during in-recovery update checks.
+    The restricted apt-get update was scoped to pistomp.list only, so
+    opted-in test devices never saw pre-release (~pre) package candidates.
+    Now globs pistomp*.list so every pistomp channel is refreshed while
+    still skipping the Debian/raspi mirrors.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 22 Jul 2026 02:38:53 +0000
+
+pistomp-recovery (0.1.0-29) trixie; urgency=medium
+
+  * Remove dead Environment=JACK_PROMISCUOUS_SERVER=jack. Recovery
+    Conflicts with mod-ala-pi-stomp and mod-ui, so the JACK stack is torn
+    down whenever recovery runs — there is no JACK server to talk to.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 19 Jul 2026 04:27:56 +0000
+
+pistomp-recovery (0.1.0-28) trixie; urgency=medium
+
+  * Install pistomp-stamp into PATH so pi-stomp can actually call it
+  * PedalboardFacet.init() no longer runs `git checkout device` — the
+    checkout silently reverted the working tree to a stale `device` branch
+    when the repo was swapped (e.g. via swap-pedalboards.sh), causing
+    pistomp-stamp to snapshot the wrong pedalboards as "known-good".
+    stamp() and stamp_item() now check the current branch and skip with a
+    log message when not on `device`, so the stamp is harmless on swapped
+    repos that haven't been set up with a `device` branch.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 13 Jul 2026 22:30:44 +0000
+
+pistomp-recovery (0.1.0-27) trixie; urgency=medium
+
+  * Add PyYAML as a dependency via uv.
+  * Crash screen: show the failed service's journal. service_journal() ran
+    journalctl unprivileged, but the pistomp user cannot read
+    /run/log/journal, so the read failed to stderr and the crash log rendered
+    empty — recovery correctly detected the crash and then displayed nothing.
+    Run journalctl under sudo, log the failure, and render
+    '(no log available)' instead of a blank panel.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 11 Jul 2026 19:16:19 +0000
+
+pistomp-recovery (0.1.0-26) trixie; urgency=medium
+
+  * Package detail screen (click a package in Updates) now has selectable
+    text rows so the nav encoder can scroll through the description/changelog
+    before reaching the Install button. Text-only rows with no targets are
+    navigable when Row.selectable=True; click is a no-op.
+  * Horizontal scroll (tweak1/tweak2) on selectable text rows: all text-only
+    rows share one _hscroll offset, matching the crash textarea behavior.
+    LEFT (CCW) scrolls text left, RIGHT (CW) scrolls text right — consistent
+    across MenuScreen, CrashScreen, and LogViewScreen.
+  * Add TWEAK2_LEFT / TWEAK2_RIGHT InputEvent variants and wire them through
+    InputManager, FakeInputManager, FakeInputBackend, and the emulator
+    (keyboard: W/S, GUI buttons). TWEAK2 is accepted everywhere TWEAK1 is.
+  * Remove textwrap from _show_package_detail; long lines are now scrollable
+    horizontally instead of wrapped.
+  * MenuScreen._build_nav now prefers the first real Target (not a text-only
+    row) so selection starts on the action button, not the description.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 10 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-25) trixie; urgency=medium
+
+  * Fix nav-encoder click not registering on pi-Stomp Core (v2): the button
+    is wired to a plain GPIO pin there (matching pi-stomp's
+    pistompcore.py sw_pin=1), not the MCP3008 ADC channel 4 used on Tre (v3).
+    GpioInputBackend now picks GpioSwitch on v2 and AdcSwitch on v3 via the
+    shared hardware/version.py::is_v2() detector.
+  * Support the Tweak knob on pi-Stomp Core, where it's a fixed-sweep
+    potentiometer on a builder-configured ADC channel rather than a rotary
+    encoder like Tre's fixed-pin tweak1. hardware/version.py::
+    tweak_adc_channels() reads the live default_config.yml's
+    hardware.analog_controllers so recovery works whether the box has Tweak 1,
+    Tweak 2, or both populated. The new TweakPot (hardware/tweak_pot.py) maps
+    the pot's absolute position directly to a step index (leftmost = step 0,
+    rightmost = step 39) and emits LEFT/RIGHT events to walk the current step
+    to match — since a bare pot doesn't spring back to center like a
+    joystick, this avoids a rate-based scheme getting stuck scrolling until
+    manually returned to an unmarked middle position. InputManager now polls
+    a list of tweak inputs instead of a single fixed one.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 09 Jul 2026 23:06:57 +0000
+
+pistomp-recovery (0.1.0-24) trixie; urgency=medium
+
+  * Detect hardware version (v2 vs v3) to set correct ILI9341 panel
+    orientation and enforce aggressive reset/clear on v2; fixes white
+    screen on recovery startup on pi-Stomp Core.
+
+ -- pi-gen-pistomp <noreply@github.com>  Fri, 10 Jul 2026 00:06:27 +0000
+
+pistomp-recovery (0.1.0-23) trixie; urgency=medium
+
+  * Crash screen now reports "crashed" instead of the misleading
+    "activating" ActiveState when a service has crashed and Restart=always
+    has already queued the next attempt. The label is driven by systemd's
+    Result property (exit-code, signal, core-dump, ...) which persists
+    across ActiveState transitions and only resets on a successful start,
+    so the root-cause service is identifiable even mid-restart-loop.
+  * Pin the "<--" crash marker to the first failed service in the chain
+    (the actual root cause) rather than only firing on ActiveState=failed,
+    which almost never shows up in practice due to the OnFailure race.
+  * Capture per-service Result in CrashInfo.service_results so the screen
+    can distinguish "crashed and restarting" from "clean inactive wait".
+  * Fetch 100 journal lines for the on-screen log textarea (was 10) so the
+    last-6 slice catches the actual traceback even when a restart loop has
+    filled the journal with systemd's own Starting/Started lines above it.
+    The deeper fullscreen log viewer already fetched 100; both now match.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 05 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-22) trixie; urgency=medium
+
+  * Refuse pi-stomp apt updates when its source tree is git-expanded
+    (e.g. via util/expand-git.sh); apt would otherwise overwrite the
+    developer's git-managed checkout. The System updates row for pi-stomp
+    shows the local short hash (suffixed with '*' if the working tree is
+    dirty) instead of the apt version, and the version-upgrade badge is
+    rendered in red to flag the blocked upgrade.
+  * When pi-stomp is filtered from an "Update All" run, the badge on the
+    Update All row reflects the actual install count rather than the total
+    update count, and the confirm dialog notes that pi-stomp is being
+    skipped because the user is working from git.
+  * Add Target.info: when set, the row opens an OK-only info dialog
+    (centered OK button, click to dismiss) instead of a No/Yes confirm.
+    Used for the "Cannot update pi-stomp" informational case.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 05 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-21) trixie; urgency=medium
+
+  * Re-build.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 02 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-20) trixie; urgency=medium
+
+  * Restrict apt-get update to the pistomp repo only when checking for
+    package updates, avoiding a full Debian Trixie index fetch (~30-90s).
+  * Replace the frozen progress bar with a live-scrolling text area that
+    streams apt output line-by-line so the user sees progress immediately.
+  * Add a Cancel button in the header during the update check; clicking it
+    kills the apt subprocess and returns to the main menu.
+  * Pause 500ms after the update check completes so the user can read the
+    output before the package list appears.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 02 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-19) trixie; urgency=medium
+
+  * Release LCD GPIO pins before starting pi-Stomp services so mod-ui's
+    ExecStartPre=lcd-splash can claim them without a GPIO-busy error.
+  * Add tweak1 encoder support (GPIO 12/25) for horizontal scrolling of
+    crash log lines. Tweak1 events wired through InputManager, emulator,
+    and test backends.
+  * Rewrite CrashScreen: show service states, a 6-line log textarea with
+    --- separators, and RESUME | RECOVERY actions. Tweak1 scrolls the
+    textarea horizontally; click opens a fullscreen log view.
+  * Add LogViewScreen: fullscreen log viewer with nav encoder for line
+    selection (wrapping through header), tweak1 for horizontal scroll,
+    LONG_CLICK or header back icon to exit. Starts at the last log line.
+  * Fetch 100 journal lines (crash_log_full) for the fullscreen view
+    alongside the existing 10-line summary (crash_log).
+  * Fix crash screen textarea height accounting so RESUME | RECOVERY
+    row is not clipped off-screen.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 02 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-18) trixie; urgency=medium
+
+  * Fix crash recovery going unnoticed: _service_crashed only checked systemd's
+    Result property when ActiveState was "inactive", but OnFailure fires
+    immediately on a crash and Restart=always has usually moved the unit back to
+    "activating" or "active" by the time recovery's Python runs. Result persists
+    across all ActiveState transitions (reset only on a successful start), so
+    it is now checked regardless of state. Verified against exit-code, signal
+    (SIGKILL/SEGV), ImportError, and SyntaxError crashes — all now correctly
+    show the CrashScreen with the traceback instead of the main menu.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 01 Jul 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-17) trixie; urgency=medium
+
+  * Skip package-delivered LV2 bundles when performing a factory plugin reset
+    so the apt/OTA-maintained copy in /usr/lib/lv2 is never shadowed by the
+    older factory tarball. The image builder records the affected bundle names
+    to /etc/pistomp/factory-lv2-system-bundles.list at build time; recovery
+    reads that list at runtime and skips matching members during streaming
+    tar extraction. Older images without the list fall back to plain additive
+    extraction with no bundles excluded.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 27 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-16) trixie; urgency=medium
+
+  * Bump to track upstream branch HEAD.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 27 Jun 2026 04:19:45 +0000
+
+pistomp-recovery (0.1.0-15) trixie; urgency=medium
+
+  * Fix package update discovery when the pistomp apt repo is configured with
+    [trusted=yes]: discover_packages() now checks plain Release files in
+    addition to InRelease files, since trusted repos only produce Release.
+
+ -- pistomp <pistomp@example.com>  Thu, 26 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-14) trixie; urgency=medium
+
+  * Rename lg package to lg-pistomp in PISTOMP_PACKAGES and PACKAGE_SERVICES.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-13) trixie; urgency=medium
+
+  * PluginFacet now supports stamp and checkpoint in addition to factory
+    reset. A stamp file (PLUGINS_STAMP_FILE) records the known-good bundle
+    set; pistomp-stamp adds bundles on successful install. Checkpoint shows
+    bundles installed since the last stamp with a "Rollback to stamp" action
+    that deletes them; stamped-but-missing bundles appear as informational
+    rows. A factory allowlist (FACTORY_LV2_BUNDLES_FILE, one bundle dir per
+    line) prevents factory-shipped bundles from being deleted even if they
+    carry the PatchStorage marker.
+  * Updates picker shows only the System domain. domains(mode) now accepts a
+    mode parameter; for "updates" mode all backends return only System, since
+    pedalboards and plugins have no installable updates via recovery.
+  * Checkpoint mode preserves clean items with no rollback action as
+    informational rows, so the user can see their full stamped state even for
+    items that are already at checkpoint.
+  * pistomp-stamp refactored to use subcommands (stamp/status) with --pedalboard
+    and --plugin flags. Stamps plugins facet globally; --plugin <name> appends
+    a single bundle to the stamp set. Backward-compatible: the old positional
+    form (pistomp-stamp stamp <bundle-path>) still works.
+
+ -- pistomp <pistomp@example.com>  Thu, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-12) trixie; urgency=medium
+
+  * Fix the landscape-native port rendering the LCD upside-down on the Tre.
+    The port had copied pi-stomp's LcdIli9341.flip convention (flip=True ->
+    MADCTL 0x28, no mirror), but recovery's flip parameter has the opposite
+    historical meaning (flip=True -> 180-degree rotation -> mirror both axes
+    -> MADCTL 0xE8). Swap the mapping so the default LcdSpi() call site
+    keeps the panel upright.
+
+ -- pistomp <pistomp@example.com>  Thu, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-11) trixie; urgency=medium
+
+  * Fix dirty-rect partial updates rendering vertically flipped on the LCD
+    (title bar appeared at the bottom, content reversed, top of the panel
+    never repainted). Port pi-stomp's landscape-native ILI9341 driver:
+    init() rewrites MADCTL to 0xE8/0x28 so 320x240 surface coords map
+    straight to the panel address window, and both full and partial pushes
+    share one _block_fast path (numpy RGB565 pack, single SPI lock/CS, os.write
+    chunked by SPIDEV_BUFSIZ) with no per-push rotation or coordinate swap.
+  * Drop the adafruit_rgb_display image_to_data monkeypatch (driver_patch):
+    the hot update() path now bypasses image_to_data entirely, so the patch
+    is dead weight.
+
+ -- pistomp <pistomp@example.com>  Thu, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-10) trixie; urgency=medium
+
+  * Re-issue.
+  * After a successful package install, restart any affected services that are
+    currently active (e.g. browsepy, mod-touchosc2midi) rather than asking the
+    user to exit recovery; pistomp-recovery restarts itself via systemd when it
+    is among the installed packages.
+  * Do not stamp packages after an install — the stamp should only be written
+    by pistomp-stamp when pi-Stomp successfully loads, so rollback-to-stamp
+    remains a meaningful revert target.
+  * Fix services_for_packages() dropping services not in PISTOMP_SERVICES
+    (e.g. mod-touchosc2midi was silently omitted); add mod-touchosc2midi to
+    the ordering chain.
+  * Partial-redraw (dirty-rect) support: MenuScreen tracks which rows changed
+    and flushes only those rectangles over SPI, reducing typical frame transfer
+    time from a full-screen blit to a small clip.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-8) trixie; urgency=medium
+
+  * After a successful package install, restart any affected services that are
+    currently active (e.g. browsepy, mod-touchosc2midi) rather than asking the
+    user to exit recovery; pistomp-recovery restarts itself via systemd when it
+    is among the installed packages.
+  * Do not stamp packages after an install — the stamp should only be written
+    by pistomp-stamp when pi-Stomp successfully loads, so rollback-to-stamp
+    remains a meaningful revert target.
+  * Fix services_for_packages() dropping services not in PISTOMP_SERVICES
+    (e.g. mod-touchosc2midi was silently omitted); add mod-touchosc2midi to
+    the ordering chain.
+  * Partial-redraw (dirty-rect) support: MenuScreen tracks which rows changed
+    and flushes only those rectangles over SPI, reducing typical frame transfer
+    time from a full-screen blit to a small clip.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-7) trixie; urgency=medium
+
+  * Updates picker now shows a "Checking for updates..." progress overlay
+    while apt-get update runs in the background; auto-dismisses on completion.
+  * Show a disabled "No internet" row in the System updates domain when the
+    device has no network connectivity (TCP probe to 8.8.8.8:53).
+  * Add "Update All" row to the System updates list when multiple packages
+    have available updates.
+  * Add browsepy, ffmpeg-pistomp, touchosc2midi, and lg to the tracked
+    package list so they appear in update/rollback flows.
+  * Sort Updates above Reset to Checkpoint and Factory Reset in the main menu.
+
+ -- pistomp <pistomp@example.com>  Wed, 25 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-6) trixie; urgency=medium
+
+  * Start conflicting units (mod-ui, mod-ala-pi-stomp) with --no-block in
+    start_main_app() so systemctl returns immediately; the previous blocking
+    start deadlocked against our own Conflicts= (systemd had to stop recovery
+    before the start could finish, but we were waiting on the start), which
+    froze the LCD on Exit until systemd's stop timeout SIGKILLed us.
+
+ -- pistomp <pistomp@example.com>  Tue, 23 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-5) trixie; urgency=medium
+
+  * Snapshot CrashInfo at startup before stop_main_app() wipes service Result;
+    pass CrashInfo through to RecoveryAppCore so crash screen always has data.
+
+ -- pistomp <pistomp@example.com>  Mon, 23 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-4) trixie; urgency=medium
+
+  * Move venv build into dh_auto_install so dh_prep doesn't wipe it; use
+    --system-site-packages for RPi GPIO access, matching pi-stomp pattern.
+
+ -- pistomp <pistomp@example.com>  Mon, 23 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-3) trixie; urgency=medium
+
+  * Drop system libsdl2-2.0-0 and libsdl2-dev dependencies; pygame-ce wheels
+    bundle SDL2 and the service runs headless with SDL_VIDEODRIVER=dummy.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-2) trixie; urgency=medium
+
+  * Add lg and python3-dev to Build-Depends so the lgpio Python wheel can
+    link against liblgpio during the build.
+  * Install the cached lg .deb in build.sh before invoking dpkg-buildpackage.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000
+
+pistomp-recovery (0.1.0-1) trixie; urgency=medium
+
+  * Initial Debian package.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

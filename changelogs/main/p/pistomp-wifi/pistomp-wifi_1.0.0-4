@@ -1,0 +1,32 @@
+pistomp-wifi (1.0.0-4) trixie; urgency=medium
+
+  * Own the hotspot helpers and systemd units so OTA updates reach them.
+    Keep the fixed `pistomp-hotspot` profile name, create the profile only
+    when missing, and add ~/extras/hotspot.sh for changing its SSID and
+    password.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 19 Dec 2026 12:00:00 +0000
+
+pistomp-wifi (1.0.0-3) trixie; urgency=medium
+
+  * Rebuild with the changelog-derived build version (#96); package contents unchanged.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 04:27:36 +0000
+
+pistomp-wifi (1.0.0-2) trixie; urgency=medium
+
+  * Add postinst: retire the stale /etc/modprobe.d/brcmfmac.conf written
+    by firstboot.sh on pre-2026-08-26 images, so exactly one file sets
+    brcmfmac options.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 12 Sep 2026 02:05:19 +0000
+
+pistomp-wifi (1.0.0-1) trixie; urgency=medium
+
+  * Initial release. Extracted from stage2/05-pistomp (03-run.sh) so the
+    brcmfmac roamoff=0 fix reaches already-deployed devices via OTA, not
+    just new images. Overrides the distro's
+    /usr/lib/modprobe.d/rpi-brcmfmac.conf (firmware-nonfree, roamoff=1)
+    with a same-basename file in /etc/modprobe.d/.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 26 Aug 2026 00:00:00 +0000

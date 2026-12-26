@@ -1,0 +1,92 @@
+Package: jack2-pistomp
+Version: 1.9.22-10~pre3
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 2532
+Depends: libasound2t64 (>= 1.0.29), libc6 (>= 2.38), libdb5.3t64, libdbus-1-3 (>= 1.10), libexpat1 (>= 2.0.1), libgcc-s1 (>= 3.0), libopus0 (>= 1.3.1-2~), libsamplerate0 (>= 0.1.7), libstdc++6 (>= 14), libsystemd0, libasound2, libdb5.3
+Conflicts: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Replaces: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Provides: jackd2, libjack-dev, libjack-jackd2-0 (= 1.9.22~dfsg-4), libjack-jackd2-dev (= 1.9.22~dfsg-4)
+Priority: optional
+Section: sound
+Filename: pool/main/j/jack2-pistomp/jack2-pistomp_1.9.22-10~pre3_arm64.deb
+Size: 455708
+SHA256: d7cba2b28cc99f092662c8933a01a0621933462bc98f34d3cac60393c4d1e6e8
+SHA1: ccd8f035f8b6a1d34717e1636bac3375a7369775
+MD5sum: 3d82b3c20f8034c96873bc8dea52f601
+Description: JACK Audio Connection Kit v2 (pi-Stomp build)
+ JACK is a low-latency audio server. Built from the TreeFallSound/jack2
+ fork (PI-controller reset) and links against libdb 5.3.
+Pistomp-Inputs: 2922eb2845093937
+Pistomp-Source-Commit: dd9ceab44eb57ae8cd93fffba42b62ce3bd199f3
+Pistomp-Upstream-Commit: c23917cfd854023b28d7f82d710c522d3e4944d1
+
+Package: jackbridge
+Version: 1.0-6~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 83
+Depends: jack2-pistomp (>= 1.9.22-8), jack-example-tools, iproute2, ethtool, procps, python3
+Priority: optional
+Section: sound
+Filename: pool/main/j/jackbridge/jackbridge_1.0-6~pre1_arm64.deb
+Size: 26768
+SHA256: 23f9f9b48dd9c3085f4e400c5e91199b9920f1bd09744d43c10e79eafe18a708
+SHA1: 5bbe6d579e7c173c524b30f26754620059a12b3f
+MD5sum: 33a0a4cc5bdf0f9cc98ec6921e5cf103
+Description: netJACK2 client for DAW recording over Ethernet
+ The pi-Stomp side of PiStomp Companion: pi-stomp-jackbridge.service and
+ its helpers in /usr/local/libexec/jackbridge/. The service is never
+ enabled at boot; the Mac starts and stops it.
+Pistomp-Inputs: c6c711aa6426fd2f
+Pistomp-Source-Commit: a98f1bb4e70cb0208b8c41d576a08b0bcc536a52
+Pistomp-Upstream-Commit: d421d73354e78570943896c1f22bba8c5ecbf3f9
+
+Package: pistomp-audio
+Version: 1.1.0-5~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: rtirq-init, python3, alsa-utils
+Priority: optional
+Section: admin
+Filename: pool/main/p/pistomp-audio/pistomp-audio_1.1.0-5~pre2_arm64.deb
+Size: 18636
+SHA256: a61d2b1bb16816dfe85ac1d92983273455208a0b1b36466087fbe79f517a164c
+SHA1: 9e136d744637f8e2fee89dc76ca7c84cbaf78209
+MD5sum: 37e51a3654ce8b5ab1a5bf054a1729dd
+Description: Realtime audio IRQ tuning and PCM bind repair for pi-Stomp
+ Raises the i2s audio DMA interrupt threads to SCHED_FIFO 90 so they sit
+ above jackd. On Pi 3/4 the shipped resolver derives the audio IRQs from
+ the device topology (name matching cannot: every bcm2835 DMA channel
+ shares the label "DMA IRQ"); on Pi 5 it defers to rtirq with the packaged
+ config.
+ .
+ Also repairs a sound card that bound without its dmaengine platform
+ component, which makes every open() of the PCM return EINVAL with nothing
+ in the kernel log. ASoC binds the platform half of a DAI link with no
+ deferred probe, and bcm2835-i2s registers its CPU DAI before that
+ platform, so a machine driver matching by of_node can bind to the wrong
+ component. OTA upgrades take effect at the next boot.
+Pistomp-Inputs: ddacd718f0ed0d2f
+Pistomp-Source-Commit: a1bdbe681d89a37631a94b3379c149acceea8272
+
+Package: ratatouille-lv2
+Version: 0.9.12-1~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 3749
+Depends: libc6 (>= 2.39)
+Priority: optional
+Section: sound
+Filename: pool/main/r/ratatouille-lv2/ratatouille-lv2_0.9.12-1~pre1_arm64.deb
+Size: 1382740
+SHA256: ba2de30578ed77acd2d4bdb684a037aadc7b6064f2b722bf3f4d01e252d8fbbd
+SHA1: eeb675cae259a34aab49786c7ca0d0525b1ffef9
+MD5sum: 476b74f7a5a91b6cf413c9a11b8944a1
+Description: Ratatouille neural model and IR loader/mixer LV2 plugin
+ Loads and mixes two neural models (NAM, including A2, or AIDA-X) and two
+ impulse responses. Repackaged from the upstream arm64 release, without the
+ X11 UI: pi-Stomp uses the MOD-UI GUI.
+Pistomp-Inputs: 56368d52541a6144
+Pistomp-Source-Commit: 70d4d3f4d26963b2f9f1ae63e5c96fe8cde7cdf7
+

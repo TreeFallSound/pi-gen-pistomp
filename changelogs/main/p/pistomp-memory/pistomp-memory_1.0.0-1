@@ -1,0 +1,24 @@
+pistomp-memory (1.0.0-1) trixie; urgency=medium
+
+  * Promote 1.0.0-1~pre1 from trixie-testing to stable.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 18 Dec 2026 00:19:32 +0000
+
+pistomp-memory (1.0.0-1~pre1) trixie; urgency=medium
+
+  * Initial release. Extracted from stage2/05-pistomp so the memory setup
+    reaches already-deployed devices via OTA, not just new images: ship the
+    pi-Stomp zram swap unit and scripts, disable rpi-swap's generated zram0
+    swap unit and writeback timer, and keep vm.page-cluster=0.
+  * Hold spidev0.0 and spidev0.1 open from early boot (spidev-hold.service),
+    so their 256 KB transfer buffers are allocated once while memory is
+    unfragmented. A 512 MB Pi 3 could fail to allocate them with ENOMEM
+    when the app reopened the devices after recovery. On a Pi 3A+, reinstalling
+    pi-stomp and mod-ui in recovery and handing back failed 2 times in 5
+    without the holder and 0 times in 8 with it.
+    The fds are held by PID 1 in the unit's fd store, not by a process that
+    could die and free them.
+  * Removing the package unmasks rpi-swap's zram0 setup and disables
+    zram.service and spidev-hold.service.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 17:15:00 -0500
