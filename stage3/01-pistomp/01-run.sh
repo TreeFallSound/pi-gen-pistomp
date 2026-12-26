@@ -20,7 +20,7 @@ install -m 644 files/alsa-base.conf ${ROOTFS_DIR}/etc/modprobe.d
 # Pre-seed ALSA mixer state so alsa-restore.service has the correct IQAudio
 # DAC gains on first boot, before firstboot.service runs.
 mkdir -p ${ROOTFS_DIR}/var/lib/alsa
-install -m 644 files/iqaudiocodec.state ${ROOTFS_DIR}/var/lib/alsa/asound.state
+install -m 644 ${ROOTFS_DIR}/usr/lib/pistomp/alsa/iqaudiocodec.state ${ROOTFS_DIR}/var/lib/alsa/asound.state
 
 # Extras: utility scripts for the user (expression pedal toggle, instrument
 # downloads, pedalboard repo swap, CPU mitigation tuning)

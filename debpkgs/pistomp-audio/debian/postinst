@@ -20,6 +20,8 @@ if [ "$1" = configure ]; then
         /etc/systemd/system/multi-user.target.wants/pistomp-audio-irq.service
     ln -sf /usr/lib/systemd/system/pistomp-pcm-check.service \
         /etc/systemd/system/multi-user.target.wants/pistomp-pcm-check.service
+    ln -sf /usr/lib/systemd/system/pistomp-codec-levels.service \
+        /etc/systemd/system/multi-user.target.wants/pistomp-codec-levels.service
 
     ln -sf /usr/lib/systemd/system/pistomp-clock-save.timer \
         /etc/systemd/system/timers.target.wants/pistomp-clock-save.timer

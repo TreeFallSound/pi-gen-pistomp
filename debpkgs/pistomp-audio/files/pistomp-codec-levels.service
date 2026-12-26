@@ -1,0 +1,14 @@
+[Unit]
+Description=Update the IQaudio codec levels saved by older pi-Stomp versions
+ConditionPathExists=!/var/lib/pistomp-audio/codec-levels-1
+After=pistomp-pcm-check.service alsa-restore.service alsa-state.service
+Before=jack.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=30
+ExecStart=/usr/lib/pistomp/pistomp-codec-levels
+
+[Install]
+WantedBy=multi-user.target
