@@ -1,3 +1,9 @@
+jack2-pistomp (1.9.22-10~pre5) trixie; urgency=medium
+
+  * Allow opt-in manual live switches between ALSA interfaces with different channel counts.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 19:34:48 +0000
+
 jack2-pistomp (1.9.22-10~pre4) trixie; urgency=medium
 
   * Package the opt-in pistomp-jack-host for same-channel-count audio switches without restarting clients.
