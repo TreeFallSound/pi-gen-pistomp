@@ -56,6 +56,8 @@ The hash does not see Debian's own packages, or PyPI packages installed without 
 
 **`gh-pages` is rebuilt from the GitHub Releases each time and force-pushed as one commit.** Keeping history would add gigabytes of `.deb`s a month. `imager/` is carried forward. The Imager manifest deploy in `build-image.yml` shares the `gh-pages` concurrency group, so neither job drops the other's push.
 
+**Changelogs.** `scripts/publish-changelogs.sh` copies each published `.deb`'s changelog to `changelogs/` and adds a `Changelogs:` line to every `Release`. That is all `apt-get changelog <pkg>` needs, and it is how recovery shows what an update changes. Every publish covers every package in the suites, so old ones need no rebuild.
+
 Suite names are in both `config.sh` and `SUITES` in `scripts/channels.py`; keep them the same.
 
 ## Apt sources in an image
