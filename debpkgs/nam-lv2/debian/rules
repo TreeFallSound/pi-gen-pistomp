@@ -1,5 +1,6 @@
 #!/usr/bin/make -f
 export DH_VERBOSE = 1
+include /usr/share/dpkg/buildflags.mk
 
 BUNDLE = debian/nam-lv2/usr/lib/lv2/neural_amp_modeler.lv2
 
@@ -9,10 +10,17 @@ BUNDLE = debian/nam-lv2/usr/lib/lv2/neural_amp_modeler.lv2
 override_dh_auto_configure:
 
 override_dh_auto_build:
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Wall -Wextra -fPIC -fvisibility=hidden -shared \
+		$(LDFLAGS) -o neural_amp_modeler.so loader.c
 
 override_dh_auto_install:
 	install -d $(BUNDLE)
-	cp -r neural_amp_modeler.lv2/. $(BUNDLE)/
+	# The two releases differ only in the .so.
+	diff -r -x '*.so' rpi4 rpi5
+	cp -r rpi4/neural_amp_modeler.lv2/. $(BUNDLE)/
+	mv $(BUNDLE)/neural_amp_modeler.so $(BUNDLE)/neural_amp_modeler-rpi4.so
+	cp rpi5/neural_amp_modeler.lv2/neural_amp_modeler.so $(BUNDLE)/neural_amp_modeler-rpi5.so
+	cp neural_amp_modeler.so $(BUNDLE)/
 	# GIMP source of knob.png
 	rm $(BUNDLE)/modgui/knob.xcf
 
