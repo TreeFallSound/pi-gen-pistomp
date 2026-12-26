@@ -24,6 +24,7 @@ PISTOMP_PACKAGES="
     mod-ui
     pi-stomp
     pistomp-audio
+    pistomp-drivers
     pistomp-recovery
     rpi-preseed
     pistomp-usb-automount
