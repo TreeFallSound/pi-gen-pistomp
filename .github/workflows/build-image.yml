@@ -170,7 +170,12 @@ jobs:
         env:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
-          git tag -l --format='%(contents)' "${TAG}" > release-notes.md
+          # checkout leaves the tag pointing at the commit, which drops its message.
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          # A tag without a message reads as its commit's message, so check the type.
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" = tag ]; then
+            git tag -l --format='%(contents)' "${TAG}" > release-notes.md
+          fi
           if [ ! -s release-notes.md ]; then
             echo "::error::${TAG} carries no annotation message — re-cut it with 'git tag -a ${TAG} -F <notes.md> -f' and force-push the tag."
             exit 1
