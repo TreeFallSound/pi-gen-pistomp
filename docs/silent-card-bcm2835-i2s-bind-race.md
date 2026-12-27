@@ -2,7 +2,7 @@
 
 **Symptom:** on some boots, most likely the first, the splash stops and there is no sound. A power cycle fixes it.
 
-**Status:** diagnosed on a Pi 3A+ with an IQaudio CODEC, kernel 6.18.36. `pistomp-pcm-check` repairs it at boot. The kernel is not fixed: `raspberrypi/linux` `rpi-6.18.y` still had the old order on 2026-12-22.
+**Status:** diagnosed on a Pi 3A+ with an IQaudio CODEC, kernel 6.18.36. `pistomp-pcm-check` repairs it at boot. The kernel is not fixed: `raspberrypi/linux` `rpi-6.18.y` still had the old order on 2026-12-27. Issue #158 tracks shipping a fixed driver.
 
 ## Recognising it
 
@@ -21,7 +21,7 @@ A sound card needs a CPU DAI, a codec and a platform (the DMA engine). `snd_soc_
 
 `bcm2835_i2s_probe()` registers the CPU DAI first and the DMA platform a few lines later, on the same device tree node. `iqaudio-codec.c` finds its platform by that node. If it binds between the two, it takes the CPU DAI as its platform, and the card has no DMA.
 
-At boot, the codec finishing its probe can trigger that bind on another CPU. PREEMPT_RT widens the window. One of ten recorded boots failed, and it was the only first boot in the set, so the real rate is unknown.
+At boot, the codec finishing its probe can trigger that bind on another CPU. PREEMPT_RT widens the window. It failed on one of ten recorded boots, the only first boot in that set, and later on one of 14 ordinary boots in a row.
 
 To reproduce it every time, rebind the i2s device on a Pi 3:
 
@@ -32,7 +32,7 @@ echo 3f203000.i2s | sudo tee /sys/bus/platform/drivers/bcm2835-i2s/bind
 
 ## The repair we ship
 
-`pistomp-pcm-check` opens the card before JACK does. On `EINVAL` it unbinds and rebinds the machine driver, up to three times, then restores the mixer. By then both parts are registered, so one rebind is enough. It leaves USB cards alone.
+`pistomp-pcm-check` opens the card before JACK does. On `EINVAL` it unbinds and rebinds the machine driver, up to three times, then restores the mixer. By then both parts are registered, so one rebind is enough. It tries the card every 50 ms after a rebind, so a repair takes about 0.6 s on a Pi 3A+. It leaves USB cards alone.
 
 It must run before `pistomp-audio-irq`, because a rebind recreates the DMA interrupt threads and drops their priority from 90 to 50.
 

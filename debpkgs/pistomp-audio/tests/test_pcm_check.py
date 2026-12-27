@@ -107,6 +107,36 @@ class PcmCheck(unittest.TestCase):
             self.assertEqual(self.main("hw:0"), 0)
         self.assertEqual(failure.call_count, 4)
 
+    def repair(self, states):
+        """Run a repair where each probe returns the next state. Return the waits and the restore mock."""
+        self.card(0, "IQaudIOCODEC", "platform")
+        clock = [0.0]
+        waits = []
+
+        def sleep(seconds):
+            waits.append(seconds)
+            clock[0] += seconds
+        self.enterContext(mock.patch.object(self.m.time, "sleep", side_effect=sleep))
+        self.enterContext(mock.patch.object(self.m.time, "monotonic", side_effect=lambda: clock[0]))
+        self.enterContext(mock.patch.object(
+            self.m, "probe_pcm", side_effect=lambda _: states.pop(0) if states else "broken"))
+        self.rebind = self.enterContext(mock.patch.object(self.m, "rebind"))
+        return waits, self.enterContext(mock.patch.object(self.m, "alsa_restore"))
+
+    def test_a_repair_ends_as_soon_as_the_card_opens(self):
+        waits, restore = self.repair(["broken", "broken", "broken", "ok"])
+        self.assertEqual(self.main("hw:0"), 0)
+        self.assertEqual(waits, [self.m.POLL_SECONDS] * 2)
+        self.rebind.assert_called_once()
+        restore.assert_called_once_with(0)
+
+    def test_a_card_that_stays_broken_gets_every_attempt(self):
+        _, restore = self.repair([])
+        with self.assertRaises(SystemExit):
+            self.main("hw:0")
+        self.assertEqual(self.rebind.call_count, self.m.MAX_ATTEMPTS)
+        restore.assert_not_called()
+
     def test_a_missing_index_card_still_fails(self):
         self.card(0, "IQaudIOCODEC", "platform")
         with self.assertRaises(SystemExit):
