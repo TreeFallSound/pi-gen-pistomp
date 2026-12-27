@@ -1,3 +1,9 @@
+jackbridge (1.0-6) trixie; urgency=medium
+
+  * Promote 1.0-6~pre1 from trixie-testing to stable. Needs the latest PiStomp Companion, and the jack2 it asks for, on the Mac.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 24 Dec 2026 19:40:48 +0000
+
 jackbridge (1.0-6~pre1) trixie; urgency=medium
 
   * Build from pistomp-companion instead of JackRouter. Use the latest
