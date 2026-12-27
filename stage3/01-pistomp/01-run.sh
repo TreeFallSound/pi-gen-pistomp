@@ -105,8 +105,7 @@ python3 /root/factory-packages.py /etc/pistomp/factory-package-names.list \
 rm /root/factory-packages.py
 
 # Keep the factory .debs: the apt repo drops a version once a newer one is out,
-# and pistomp-recovery rolls back to these. Downloaded, because the stage2 apt
-# cache is not carried into this stage and never holds packages from overrides/.
+# and pistomp-recovery rolls back to these.
 mkdir -p /opt/pistomp/factory-debs
 (
     cd /opt/pistomp/factory-debs
