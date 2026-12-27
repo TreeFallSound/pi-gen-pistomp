@@ -1,3 +1,16 @@
+mod-ui (3.1-2~pre1) trixie; urgency=medium
+
+  * MIDI Program Change works out of the box: channel 15 switches
+    pedalboards and channel 16 switches snapshots, also while the web UI is
+    open. Channels you have set yourself are kept (TreeFallSound/mod-ui#25).
+  * Performance mode shows a plugin's current settings instead of its
+    defaults, so turning a knob there no longer jumps the sound
+    (TreeFallSound/mod-ui#35).
+  * A board wired to audio inputs or outputs the current interface lacks
+    keeps that wiring when it is saved (TreeFallSound/mod-ui#27).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 27 Dec 2026 16:47:07 +0000
+
 mod-ui (3.1-1) trixie; urgency=medium
 
   * Upstream merge: mod-audio/mod-ui master through 2026-12-02, and the
