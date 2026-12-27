@@ -8,7 +8,8 @@ source "${ROOT_DIR}/scripts/build-common.sh"
 PKG="pistomp-drivers"
 VERSION="$(dpkg-parsechangelog -l "${SCRIPT_DIR}/debian/changelog" -S Version)"
 KERNEL_RELEASES="https://github.com/TreeFallSound/pi-gen-pistomp/releases/download/kernel"
-SOURCES="sound/soc/codecs/da7213.c sound/soc/codecs/da7213.h"
+SOURCES="sound/soc/codecs/da7213.c sound/soc/codecs/da7213.h sound/soc/bcm/iqaudio-codec.c"
+DRIVERS="snd-soc-da7213 snd-soc-iqaudio-codec"
 
 cache_check
 
@@ -18,9 +19,9 @@ mkdir -p "${DEB_DIR}/DEBIAN" "${DEB_DIR}/usr/lib/pistomp" "${DEB_DIR}/usr/lib/sy
 
 build_modules() {
     local deb_version="$1" release="$2" commit="$3" sha256="$4"
-    local work="${WORKDIR}/${PKG}/${release}" headers deb file module
+    local work="${WORKDIR}/${PKG}/${release}" headers deb file driver module soc
     rm -rf "${work}"
-    mkdir -p "${work}/linux" "${work}/module"
+    mkdir -p "${work}/linux"
 
     deb="${work}/headers.deb"
     curl -fsSL --retry 3 -o "${deb}" "${KERNEL_RELEASES}/${deb_version}/linux-headers-${release}_${deb_version}_arm64.deb"
@@ -35,18 +36,21 @@ build_modules() {
     for file in "${SCRIPT_DIR}"/patches/*.patch; do
         patch -d "${work}/linux" -p1 --fuzz=0 < "${file}"
     done
-    for file in ${SOURCES}; do cp "${work}/linux/${file}" "${work}/module/"; done
-    cp "${SCRIPT_DIR}/files/Kbuild" "${work}/module/"
+    # Built in place: iqaudio-codec.c includes ../codecs/da7213.h.
+    soc="${work}/linux/sound/soc"
+    cp "${SCRIPT_DIR}/files/Kbuild" "${soc}/"
 
     # modpost checks every symbol against the published kernel's Module.symvers.
-    make -C "${headers}" M="${work}/module" modules
-    module="${work}/module/snd-soc-da7213.ko"
-    [ "$(modinfo -F vermagic "${module}" | cut -d' ' -f1)" = "${release}" ]
-    strip --strip-debug "${module}"
+    make -C "${headers}" M="${soc}" modules
+    for driver in ${DRIVERS}; do
+        module="${soc}/${driver}.ko"
+        [ "$(modinfo -F vermagic "${module}" | cut -d' ' -f1)" = "${release}" ]
+        strip --strip-debug "${module}"
 
-    # The same compression as the kernel's own modules.
-    xz --check=crc32 --lzma2=dict=1MiB "${module}"
-    install -Dm 644 "${module}.xz" "${DEB_DIR}/usr/lib/modules/${release}/updates/pistomp/snd-soc-da7213.ko.xz"
+        # The same compression as the kernel's own modules.
+        xz --check=crc32 --lzma2=dict=1MiB "${module}"
+        install -Dm 644 "${module}.xz" "${DEB_DIR}/usr/lib/modules/${release}/updates/pistomp/${driver}.ko.xz"
+    done
 }
 
 while read -r deb_version release commit sha256; do

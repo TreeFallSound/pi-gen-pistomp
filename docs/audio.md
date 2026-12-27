@@ -64,7 +64,11 @@ The list of overlays is repeated in `seed.sh`, `pistomp-audio-select.py`, `first
 
 OTA never updates a pedal's kernel, so `pistomp-drivers` ships replacement modules in `/usr/lib/modules/<release>/updates/pistomp`. `updates/` takes priority over the kernel's own copy, which stays in place.
 
-`snd-soc-da7213` is the only one so far. The IQaudio codec's output amp runs from half its supply until the signal is loud, and the chip's default switches it over only after it has clipped. Between about -5.5 and -1.5 dBFS at 0 dB output volume that adds up to 15% distortion. The patch sets the threshold and hold time the datasheet recommends.
+Both drivers are for the IQaudio codec.
+
+`snd-soc-iqaudio-codec` slept 1 s for the mic bias to ramp after every audio power-up, mic or not, and JACK's start triggers that four times. The patch is Raspberry Pi's own fix, which sleeps only when a mic path powers up.
+
+The other is `snd-soc-da7213`. The codec's output amp runs from half its supply until the signal is loud, and the chip's default switches it over only after it has clipped. Between about -5.5 and -1.5 dBFS at 0 dB output volume that adds up to 15% distortion. The patch sets the threshold and hold time the datasheet recommends.
 
 - **Add a line to `debpkgs/pistomp-drivers/kernels` when the kernel changes, and keep the old ones.** The package builds for every kernel listed there. Removing one takes the fix away from the pedals that still run it.
 - **A driver that fails to load must not leave the pedal silent.** `pistomp-driver-guard` loads ours before anything needs the card. If that fails it loads the kernel's copy and disables ours until the package is next installed. If power is lost halfway, the next boot finishes the job.

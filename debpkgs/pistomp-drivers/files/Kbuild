@@ -1,2 +1,3 @@
-obj-m := snd-soc-da7213.o
-snd-soc-da7213-y := da7213.o
+obj-m := snd-soc-da7213.o snd-soc-iqaudio-codec.o
+snd-soc-da7213-y := codecs/da7213.o
+snd-soc-iqaudio-codec-y := bcm/iqaudio-codec.o

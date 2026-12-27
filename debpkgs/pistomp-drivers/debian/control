@@ -14,3 +14,6 @@ Description: Patched kernel drivers for pi-Stomp
  .
  snd-soc-da7213 (IQaudIO Codec): use the headphone charge pump settings the
  datasheet recommends. The chip's own defaults distort loud signals.
+ .
+ snd-soc-iqaudio-codec (IQaudIO Codec): wait for the mic bias only when a mic is
+ in use. Otherwise every audio power-up stalls for a second.
