@@ -30,6 +30,10 @@ install -m 755 "${SCRIPT_DIR}/files/pistomp-pcm-check.py" \
 install -m 755 "${SCRIPT_DIR}/files/pistomp_hat.py" "${DEB_DIR}/usr/lib/pistomp/pistomp_hat.py"
 install -m 644 "${SCRIPT_DIR}/files/pistomp-pcm-check.service" \
     "${DEB_DIR}/usr/lib/systemd/system/pistomp-pcm-check.service"
+install -m 755 "${SCRIPT_DIR}/files/pistomp-codec-levels.sh" \
+    "${DEB_DIR}/usr/lib/pistomp/pistomp-codec-levels"
+install -m 644 "${SCRIPT_DIR}/files/pistomp-codec-levels.service" \
+    "${DEB_DIR}/usr/lib/systemd/system/pistomp-codec-levels.service"
 
 # Clock: keep the saved time current, and keep maintenance timers off the audio path.
 install -m 755 "${SCRIPT_DIR}/files/pistomp-clock-save.sh" \
