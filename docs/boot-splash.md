@@ -12,7 +12,7 @@ Every screen is in `boot-splash-previews/`. `src/preview.c` renders them; its he
 
 Units do not draw. Each appends one event to `/run/lcd-splash/events`, and the screen is a function of that log and the clock. `pistomp-lcd-splash.service` repaints what changed, ten times a second. With no daemon running, each command paints one frame itself.
 
-The daemon exits when pi-stomp or recovery takes the LCD. The drop-ins start it again after they post their stage, so a restart of the audio stack animates like a boot. It does not start while recovery is running.
+The daemon exits when pi-stomp or recovery takes the LCD. The jack, mod-ui and pi-stomp drop-ins start it again after they post their stage, so a restart of the audio stack animates like a boot. mod-host's does not: its start commands run at FIFO 65, and mod-ui follows at once. It does not start while recovery is running.
 
 ```
 lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]
