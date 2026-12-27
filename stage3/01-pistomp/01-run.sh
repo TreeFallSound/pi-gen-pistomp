@@ -104,6 +104,16 @@ python3 /root/factory-packages.py /etc/pistomp/factory-package-names.list \
     /etc/pistomp/factory-packages.list
 rm /root/factory-packages.py
 
+# Keep the factory .debs: the apt repo drops a version once a newer one is out,
+# and pistomp-recovery rolls back to these. Downloaded, because the stage2 apt
+# cache is not carried into this stage and never holds packages from overrides/.
+mkdir -p /opt/pistomp/factory-debs
+(
+    cd /opt/pistomp/factory-debs
+    xargs dpkg-query -W -f='\${Package}=\${Version}\n' < /etc/pistomp/factory-package-names.list \
+        | xargs apt-get download -qq
+)
+
 # ---------- pistomp-recovery factory state ----------
 # Create the recovery directory so pistomp-recovery can write its package
 # stamp and initialize its git repos at runtime.
@@ -147,17 +157,6 @@ chown -R ${FIRST_USER_NAME}:${FIRST_USER_NAME} /home/${FIRST_USER_NAME}/.pistomp
 chown -R ${FIRST_USER_NAME}:${FIRST_USER_NAME} /home/${FIRST_USER_NAME}/data/.pedalboards
 
 EOF
-
-# Stash factory .deb files so pistomp-recovery can rollback to factory versions
-# even after reprepro has replaced them with newer OTA releases.
-# The apt cache still contains these debs from the stage2 install; they are
-# cleaned by export-image/02-set-sources/01-run.sh, which runs later.
-install -d -m 755 "${ROOTFS_DIR}/opt/pistomp/factory-debs"
-while IFS= read -r pkg; do
-    [ -n "${pkg}" ] || continue
-    find "${ROOTFS_DIR}/var/cache/apt/archives" -maxdepth 1 -name "${pkg}_*.deb" \
-        -exec install -m 644 {} "${ROOTFS_DIR}/opt/pistomp/factory-debs/" \; 2>/dev/null || true
-done < "${ROOTFS_DIR}/etc/pistomp/factory-package-names.list"
 
 # Version info for .osbuild — use the dpkg package version (no .git shipped).
 software_version=$(on_chroot <<EOF
