@@ -1,15 +1,16 @@
 # Audio
 
-At boot: `pistomp-pcm-check` → `pistomp-audio-irq` → `jack` → `mod-host` → `mod-ui` → `mod-ala-pi-stomp`. If JACK fails, `pistomp-recovery` takes over the LCD.
+At boot: `pistomp-driver-guard` → `pistomp-pcm-check` → `pistomp-audio-irq` → `jack` → `mod-host` → `mod-ui` → `mod-ala-pi-stomp`. If JACK fails, `pistomp-recovery` takes over the LCD.
 
 | Package | Owns |
 | --- | --- |
 | `jack2-pistomp` | `jackd`, `jack.service`, `jack-prep`, `jackdrc`, `wait-for-jack.sh` |
+| `pistomp-drivers` | Patched codec driver, and the fallback to the kernel's own |
 | `pistomp-audio` | Mixer state per card, IRQ priority, the bind check, `pistomp-audio-select`; also the clock (`boot.md`) |
 
 JACK itself builds from our fork, `TreeFallSound/jack2`, pinned by commit in `config.sh`. Fixes go in the fork; `debian/patches` is for packaging only.
 
-Tests: `debpkgs/jack2-pistomp/tests` and `debpkgs/pistomp-audio/tests`.
+Tests: `debpkgs/jack2-pistomp/tests`, `debpkgs/pistomp-audio/tests` and `debpkgs/pistomp-drivers/tests`.
 
 ## JACK settings
 
@@ -54,6 +55,18 @@ The enabled `dtoverlay=` line is the only source of truth for which HAT is fitte
 **Mixer state must be right before JACK starts.** The IQaudio codec powers up with its playback path off, and JACK then times out. `seed.sh <overlay>` writes the known-good state; first boot, a HAT change and Factory Reset call it. A normal boot restores the user's own state.
 
 The list of overlays is repeated in `seed.sh`, `pistomp-audio-select.py`, `firstboot.sh`, recovery's `constants.py` and pi-stomp's `change-audio-card.sh`. Change them together.
+
+## Patched drivers
+
+OTA never updates a pedal's kernel, so `pistomp-drivers` ships replacement modules in `/usr/lib/modules/<release>/updates/pistomp`. `updates/` takes priority over the kernel's own copy, which stays in place.
+
+`snd-soc-da7213` is the only one so far. The IQaudio codec's output amp runs from half its supply until the signal is loud, and the chip's default switches it over only after it has clipped. Between about -5.5 and -1.5 dBFS at 0 dB output volume that adds up to 15% distortion. The patch sets the threshold and hold time the datasheet recommends.
+
+- **Add a line to `debpkgs/pistomp-drivers/kernels` when the kernel changes, and keep the old ones.** The package builds for every kernel listed there. Removing one takes the fix away from the pedals that still run it.
+- **A driver that fails to load must not leave the pedal silent.** `pistomp-driver-guard` loads ours before anything needs the card. If that fails it loads the kernel's copy and disables ours until the package is next installed. If power is lost halfway, the next boot finishes the job.
+- **The codec keeps its registers through a warm reboot.** To compare drivers, power the pedal off.
+- Ship a package built for a new kernel before the kernel itself, or build the patch into that kernel.
+- The kernel `.deb` ships its own `modules.dep`, so a dpkg trigger runs `depmod` again whenever a kernel is installed. Images install the kernel after this package.
 
 ## Interrupt priority
 

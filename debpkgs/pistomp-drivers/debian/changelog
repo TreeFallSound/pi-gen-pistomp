@@ -1,0 +1,7 @@
+pistomp-drivers (1.0.0-1~pre1) trixie; urgency=medium
+
+  * Initial release: snd-soc-da7213 for kernel 6.18.36-1, with the headphone
+    charge pump settings its datasheet recommends. With the chip's defaults,
+    an IQaudIO Codec distorts loud signals by up to 15%.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 02:04:07 -0500
