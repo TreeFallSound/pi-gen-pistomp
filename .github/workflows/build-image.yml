@@ -14,11 +14,18 @@ name: build-image
 #     -testing, -beta and -alpha are testing markers too. An rc image installs
 #     the same packages as the stable release it precedes; that is the point of
 #     having it. A prerelease stays out of releases/latest.
-#   - manual dispatch — produces a workflow artifact only (no release)
+#   - manual dispatch — produces a workflow artifact only (no release), from the
+#     apt channel chosen in the form
 #
 # Per-package OTA releases (tagged debpkg/<pkg>/<ver>) do NOT trigger this.
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Packages to install: stable, or testing to include pre-releases'
+        type: choice
+        options: [stable, testing]
+        default: stable
   push:
     tags:
       - 'release/*'
@@ -47,6 +54,8 @@ jobs:
 
     - name: Determine image version
       id: version
+      env:
+        DISPATCH_CHANNEL: ${{ inputs.channel }}
       run: |
         if [[ "${GITHUB_REF}" == refs/tags/release/* ]]; then
           VERSION="${GITHUB_REF#refs/tags/release/}"
@@ -54,6 +63,7 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
         else
           VERSION="dev-$(git rev-parse --short HEAD)"
+          if [ "${DISPATCH_CHANNEL}" = testing ]; then VERSION="${VERSION}-testing"; fi
           # Dispatch publishes no release, so don't invent a release/ path.
           TAG="${VERSION}"
         fi

@@ -27,7 +27,8 @@ install -m 644 files/iqaudiocodec.state ${ROOTFS_DIR}/var/lib/alsa/asound.state
 install -d ${ROOTFS_DIR}/home/${FIRST_USER_NAME}/extras
 install -m 755 files/extras/*.sh ${ROOTFS_DIR}/home/${FIRST_USER_NAME}/extras/
 
-install -m 755 files/factory-packages.py "${ROOTFS_DIR}/tmp/factory-packages.py"
+# Not in /tmp: on_chroot mounts a tmpfs there.
+install -m 755 files/factory-packages.py "${ROOTFS_DIR}/root/factory-packages.py"
 
 on_chroot << EOF
 set -o pipefail
@@ -99,9 +100,9 @@ mkdir -p /opt/pistomp/pi-stomp/setup/nam
 cp /pistomp-cache/T3K-sweep-v3.wav /opt/pistomp/pi-stomp/setup/nam/T3K-sweep-v3.wav
 
 # Record installed versions and remove any names no longer installed.
-python3 /tmp/factory-packages.py /etc/pistomp/factory-package-names.list \
+python3 /root/factory-packages.py /etc/pistomp/factory-package-names.list \
     /etc/pistomp/factory-packages.list
-rm /tmp/factory-packages.py
+rm /root/factory-packages.py
 
 # ---------- pistomp-recovery factory state ----------
 # Create the recovery directory so pistomp-recovery can write its package

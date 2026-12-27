@@ -33,7 +33,7 @@ git push origin release/3.4.0
 - Do not put a `v` in the version. It becomes the file name and the manifest name.
 - To fix the notes before the build ends, cut the tag again with `-f` and force-push it. Afterwards, use `gh release edit <tag> --notes-file <file>`.
 
-To try a build without releasing, run `build-image` by hand from the Actions tab. It produces a workflow artifact only.
+To try a build without releasing, open `build-image` in the Actions tab, press **Run workflow** and choose the package channel: `stable`, or `testing` to include `~` packages. It produces a workflow artifact only.
 
 ### Tracks
 
