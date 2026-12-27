@@ -26,5 +26,7 @@ sed -i '/^Pistomp-\(Inputs\|Source-Commit\|Upstream-Commit\):/d' "${control}"
     [ -z "${upstream}" ] || echo "Pistomp-Upstream-Commit: ${upstream}"
 } >> "${control}"
 
-dpkg-deb --build --root-owner-group "${work}/root" "${deb}" >/dev/null
+# dpkg buffers whole 24 MB blocks of its default xz: 124 MB to unpack pi-stomp, more than
+# a 512 MB Pi can spare. zstd takes 10 MB; its default level makes debs 40% bigger.
+dpkg-deb --build --root-owner-group -Zzstd -z19 "${work}/root" "${deb}" >/dev/null
 dpkg-deb -f "${deb}" Package Version Pistomp-Inputs
