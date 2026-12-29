@@ -24,6 +24,7 @@ PISTOMP_PACKAGES="
     mod-ui
     pi-stomp
     pistomp-audio
+    pistomp-drivers
     pistomp-recovery
     rpi-preseed
     pistomp-usb-automount
@@ -35,6 +36,10 @@ PISTOMP_PACKAGES="
     cabsim-lv2
     veja-bass-cab-lv2
     veja-1960-cab-lv2
+    ratatouille-lv2
+    nam-lv2
+    helm-pistomp
+    temper-pistomp
 "
 
 # SKIP_PACKAGES (from check-packages.sh via build-docker.sh): published only
@@ -67,6 +72,11 @@ apt-get install -y jack-example-tools
 # Remove packages that were pulled in as transitive deps of the Debian jackd2
 # package (which got installed and then removed when jack2-pistomp replaced it).
 apt-get autoremove --purge -y
+
+# Carry the selected custom packages forward for recovery metadata and debs.
+# Recreate the manifest on each run so resumed builds cannot retain old names.
+{ cat /etc/pistomp/factory-early-package-names.list; printf '%s\n' ${INSTALL_PACKAGES}; } \
+    | sort -u > /etc/pistomp/factory-package-names.list
 
 # ffmpeg is vendored as ffmpeg-pistomp to avoid SDL2/X11/GL/PulseAudio deps.
 # No additional apt ffmpeg package needed.

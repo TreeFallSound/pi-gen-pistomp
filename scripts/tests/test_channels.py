@@ -193,7 +193,8 @@ class PlanSelectTest(unittest.TestCase):
             return [("c" * 40, "r: fix the thing")] if pkg == "r" else []
 
         body = channels.report(rels, datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
-                               commits=commits, commit_of=tags.get)
+                               commits=commits, commit_of=tags.get,
+                               upstream=lambda old, new, token: [("d" * 40, "r: upstream fix")])
         testing, unstable = body.split("## main → released")
         self.assertIn("| `j` | `1.9.22-9~pre1` | `1.9.22-8` | 14 d | [diff](https://github.com/o/sp/compare/111111111111...222222222222) · 0 commits |", testing)
         self.assertNotIn("`p`", testing)
@@ -204,44 +205,12 @@ class PlanSelectTest(unittest.TestCase):
         self.assertIn("[upstream](https://github.com/o/r/compare/aaaaaaaaaaaa...bbbbbbbbbbbb)", unstable)
         self.assertIn("- [`cccccccc`](https://github.com/o/sp/commit/" + "c" * 40 + ") r: fix the thing", unstable)
         self.assertEqual(seen["r"], ("3" * 40, "f" * 40, {"R_REF"}, datetime(2026, 12, 1, tzinfo=timezone.utc)))
-        self.assertIn("## Upstream → pinned\n", body)
-
-    def test_report_lists_branches_past_their_pin(self):
-        drift = [
-            {"path": "debpkgs/r", "url": "https://github.com/o/r.git", "branch": "main", "pin": "a" * 40,
-             "tip": "b" * 40, "ahead": 2, "commits": [("d" * 40, "Merge pull request #12"), ("e" * 40, "new renderer")],
-             "error": None},
-            {"path": "debpkgs/x/src", "url": "https://example.invalid/x.git", "branch": "main", "pin": "c" * 40,
-             "tip": None, "ahead": None, "commits": [], "error": "could not resolve `main`: boom"},
-        ]
-        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
-                               drift=drift, commits=lambda *a: [], commit_of=lambda tag: None)
-        upstream = body.split("## Upstream → pinned")[1]
-        self.assertIn("| `r` | `debpkgs/r` | `main` | `aaaaaaaaaaaa` | `bbbbbbbbbbbb` | "
-                      "[upstream](https://github.com/o/r/compare/aaaaaaaaaaaa...bbbbbbbbbbbb) · 2 commits |", upstream)
-        self.assertIn("- [`dddddddd`](https://github.com/o/r/commit/" + "d" * 40 + ") Merge pull request #12", upstream)
-        self.assertIn("| `x` | `debpkgs/x/src` | `main` | `cccccccccccc` | — | could not resolve `main`: boom |", upstream)
-
-        # The updater PR already pins r at the tip: link it, drop the commit list.
-        pr = {"number": 7, "url": "https://github.com/o/sp/pull/7", "pins": {"debpkgs/r": "b" * 40}}
-        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
-                               drift=drift, pr=pr, commits=lambda *a: [], commit_of=lambda tag: None)
-        upstream = body.split("## Upstream → pinned")[1]
-        self.assertIn("Open update PR: [#7](https://github.com/o/sp/pull/7).", upstream)
-        self.assertIn("2 commits · pinned at the tip in [#7](https://github.com/o/sp/pull/7) |", upstream)
-        self.assertNotIn("dddddddd", upstream)
-
-        # A stale PR (behind the tip) is linked, and the commits stay listed.
-        pr["pins"]["debpkgs/r"] = "9" * 40
-        body = channels.report(self.releases([]), datetime(2026, 12, 15, tzinfo=timezone.utc), "o/sp", None, "f" * 40,
-                               drift=drift, pr=pr, commits=lambda *a: [], commit_of=lambda tag: None)
-        upstream = body.split("## Upstream → pinned")[1]
-        self.assertIn("[#7](https://github.com/o/sp/pull/7) pins `999999999999`, behind the tip |", upstream)
-        self.assertIn("dddddddd", upstream)
+        self.assertIn("1 upstream commit · 1 commit |", unstable)
+        self.assertIn("- [`dddddddd`](https://github.com/o/r/commit/" + "d" * 40 + ") r: upstream fix", unstable)
 
 
-class SubmoduleInputsTest(unittest.TestCase):
-    """Package discovery and hashing through gitlinks."""
+class SourceFileTest(unittest.TestCase):
+    """Package discovery, hashing and planning through debpkgs/<pkg>/source."""
 
     # Fixed identity: CI runners have no global user.name/user.email, and the
     # cloned dependency repos below do not inherit the per-repo config.
@@ -297,150 +266,130 @@ class SubmoduleInputsTest(unittest.TestCase):
         channels.ROOT = root
         self.addCleanup(setattr, channels, "ROOT", old)
 
-    def test_upstream_drift_lists_tracked_branches_past_their_pin(self):
+    def _source_package(self, root, pkg, text):
+        self._write(root / f"debpkgs/{pkg}/source", text)
+        return self._commit(root, f"{pkg}: source")
+
+    def _repos(self, base):
+        dep = self._repo(base / "dep")
+        self._git(dep, "checkout", "-q", "-b", "main")
+        root = self._repo(base / "super")
+        self._super(root)
+        return dep, root
+
+    def _plan(self, released):
+        rels = channels.Releases({f"debpkg/{p}/{v}": rel(f"debpkg/{p}/{v}") for p, v in released}, None)
+        old, channels.fetch_inputs = channels.fetch_inputs, lambda *a: None
+        try:
+            [build] = channels.plan(channels.compute_inputs("HEAD"), rels, "202612141532", None)["builds"]
+        finally:
+            channels.fetch_inputs = old
+        return build
+
+    def test_merging_to_a_followed_repo_is_the_release(self):
         with tempfile.TemporaryDirectory() as td:
-            base = Path(td)
-            dep = self._repo(base / "dep")
-            self._write(dep / "f", "1\n")
-            sha1 = self._commit(dep, "v1")
-            self._git(dep, "branch", "-M", "main")
+            dep, root = self._repos(Path(td))
+            self._package_files(dep, "app", "1.0-1")
+            self._commit(dep, "v1")
+            head = self._source_package(root, "app", f"git = {dep}\nbranch = main\n")
 
-            superproject = self._repo(base / "super")
-            self._super(superproject)
-            self._write(
-                superproject / ".gitmodules",
-                '[submodule "tracked"]\n\tpath = debpkgs/tracked\n'
-                f"\turl = {dep}\n\tbranch = main\n"
-                '[submodule "pinned"]\n\tpath = debpkgs/pinned\n'
-                f"\turl = {dep}\n"
-                '[submodule "gone"]\n\tpath = debpkgs/gone\n'
-                f"\turl = {base / 'missing'}\n\tbranch = main\n",
-            )
-            self._git(superproject, "add", ".gitmodules", "config.sh", "scripts")
-            for path in ("debpkgs/tracked", "debpkgs/pinned", "debpkgs/gone"):
-                self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},{path}")
-            # Not _commit: `add -A` drops gitlinks that have no worktree.
-            self._git(superproject, "commit", "-q", "-m", "pins")
+            self._write(dep / "f", "ordinary merge\n")
+            tip = self._commit(dep, "work")
+            build = self._plan([("app", "1.0-1")])
+            self.assertEqual((build["version"], build["channel"], build["upstream_pin"]),
+                             ("1.0-1+snap202612141532", "unstable", tip))
 
-            # Branch tip == pin: nothing pending; an unreachable remote is a row, not a crash.
-            drift = channels.upstream_drift("HEAD", None)
-            self.assertEqual([d["path"] for d in drift], ["debpkgs/gone"])
-            self.assertIn("could not resolve", drift[0]["error"])
+            self._package_files(dep, "app", "1.0-2")
+            cut = self._commit(dep, "Release 1.0-2")
+            build = self._plan([("app", "1.0-1")])
+            self.assertEqual((build["version"], build["channel"], build["upstream_pin"]), ("1.0-2", "stable", cut))
+            # Nothing was committed here for any of that.
+            self.assertEqual(self._git(root, "rev-parse", "HEAD"), head)
 
-            self._write(dep / "f", "2\n")
-            sha2 = self._commit(dep, "v2")
-            drift = {d["path"]: d for d in channels.upstream_drift("HEAD", None)}
-            # The untracked pin is never reported, however far its remote moves.
-            self.assertEqual(set(drift), {"debpkgs/tracked", "debpkgs/gone"})
-            self.assertEqual((drift["debpkgs/tracked"]["pin"], drift["debpkgs/tracked"]["tip"]), (sha1, sha2))
-            self.assertIsNone(drift["debpkgs/tracked"]["error"])
-
-    def test_submodule_package_pin_is_the_input(self):
+    def test_a_release_leaves_out_what_merged_after_the_cut(self):
         with tempfile.TemporaryDirectory() as td:
-            base = Path(td)
-            dep = self._repo(base / "dep")
-            self._package_files(dep, "subpkg")
-            sha1 = self._commit(dep, "v1")
+            dep, root = self._repos(Path(td))
+            self._package_files(dep, "app", "1.0-1")
+            self._commit(dep, "v1")
+            # The version arrives in a merge commit, which is what main holds.
+            self._git(dep, "checkout", "-q", "-b", "cut")
+            self._package_files(dep, "app", "1.0-2")
+            self._commit(dep, "Release 1.0-2")
+            self._git(dep, "checkout", "-q", "main")
+            self._git(dep, "merge", "-q", "--no-ff", "-m", "Merge cut", "cut")
+            merged = self._git(dep, "rev-parse", "HEAD")
+            changelog = dep / "debian/changelog"
+            self._write(changelog, changelog.read_text().replace("test.", "test, reworded."))
+            self._commit(dep, "reword the notes")
+            self._write(dep / "f", "late\n")
+            tip = self._commit(dep, "late work")
+            self._source_package(root, "app", f"git = {dep}\nbranch = main\n")
 
-            superproject = self._repo(base / "super")
-            self._super(superproject)
-            self._write(
-                superproject / ".gitmodules",
-                '[submodule "subpkg"]\n'
-                "\tpath = debpkgs/subpkg\n"
-                "\turl = https://example.invalid/dep.git\n"
-                "\tbranch = main\n",
-            )
-            sub = superproject / "debpkgs/subpkg"
-            sub.parent.mkdir(parents=True)
-            self._git(base, "clone", "-q", str(dep), str(sub))
-            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},debpkgs/subpkg")
-            self._commit(superproject, "add submodule package")
+            build = self._plan([("app", "1.0-1")])
+            self.assertEqual((build["version"], build["upstream_pin"]), ("1.0-2", merged))
+            released = json.loads(build["provenance"])
+            self.assertEqual(released["inputs"]["upstream"]["sha"], merged)
+            self.assertEqual(released["hash"], build["hash"])
+            self.assertEqual(channels.record_hash(released["inputs"]), build["hash"])
 
-            pkgs, _ = channels.load_packages("HEAD")
-            self.assertEqual(set(pkgs), {"subpkg"})
-            self.assertEqual(pkgs["subpkg"].version, "1.0-1")
-            self.assertEqual(pkgs["subpkg"].gitlink, sha1)
+            # Once that is out, the late work is a snapshot.
+            build = self._plan([("app", "1.0-2")])
+            self.assertEqual((build["kind"], build["upstream_pin"]), ("snapshot", tip))
 
-            pinned = channels.compute_inputs("HEAD", offline=True)
-            record = pinned["subpkg"].record
-            self.assertEqual(record["tree"], sha1)
-            self.assertEqual(record["upstream"]["sha"], sha1)
-            self.assertEqual(record["upstream"]["kind"], "submodule")
-            h1 = pinned["subpkg"].hash
-
-            # A new commit in the dependency repo changes the pin and the hash.
-            self._write(sub / "extra.txt", "changed\n")
-            sha2 = self._commit(sub, "v2")
-            self._git(superproject, "update-index", "--cacheinfo", f"160000,{sha2},debpkgs/subpkg")
-            self._git(superproject, "commit", "-q", "-m", "advance submodule")
-            moved = channels.compute_inputs("HEAD", offline=True)
-            self.assertEqual(moved["subpkg"].record["upstream"]["sha"], sha2)
-            self.assertNotEqual(moved["subpkg"].hash, h1)
-
-    def test_uninitialized_submodule_is_an_error(self):
+    def test_our_debian_over_a_pinned_commit(self):
         with tempfile.TemporaryDirectory() as td:
-            base = Path(td)
-            dep = self._repo(base / "dep")
-            self._package_files(dep, "subpkg")
+            dep, root = self._repos(Path(td))
+            self._package_files(dep, "upstream", "9.9-9")
             sha = self._commit(dep, "v1")
+            self._package_files(root / "debpkgs/app", "app", "1.0-1")
+            self._source_package(root, "app", f"git = {dep}\ncommit = {sha}  # v1\n")
 
-            superproject = self._repo(base / "super")
-            self._super(superproject)
-            self._write(
-                superproject / ".gitmodules",
-                '[submodule "subpkg"]\n\tpath = debpkgs/subpkg\n\turl = https://example.invalid/dep.git\n',
-            )
-            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha},debpkgs/subpkg")
-            self._git(superproject, "add", ".gitmodules", "config.sh", "scripts/build-common.sh")
-            self._git(superproject, "commit", "-q", "-m", "add uninitialized submodule")
+            p = channels.compute_inputs("HEAD", offline=True)["app"]
+            self.assertEqual((p.version, p.record["upstream"]),
+                             ("1.0-1", {"repo": str(dep), "ref": sha, "sha": sha, "kind": "commit"}))
+            self._write(dep / "f", "moved\n")
+            self._commit(dep, "v2")
+            self.assertEqual(channels.compute_inputs("HEAD")["app"].hash, p.hash)
 
+    def test_our_debian_over_a_branch_follows_it(self):
+        with tempfile.TemporaryDirectory() as td:
+            dep, root = self._repos(Path(td))
+            self._write(dep / "f", "1\n")
+            self._commit(dep, "v1")
+            self._package_files(root / "debpkgs/app", "app", "1.0-1")
+            self._source_package(root, "app", f"git = {dep}\nbranch = main\n")
+            before = channels.compute_inputs("HEAD")["app"].hash
+            self._write(dep / "f", "2\n")
+            tip = self._commit(dep, "v2")
+            after = channels.compute_inputs("HEAD")["app"]
+            self.assertEqual(after.record["upstream"]["sha"], tip)
+            self.assertNotEqual(after.hash, before)
+
+    def test_bad_source_files_are_refused(self):
+        for text in ("branch = main\n", "git = u\n", f"git = u\nbranch = main\ncommit = {'a' * 40}\n",
+                     "git = u\ncommit = v1.0\n", "git = u\nbranch = main\ntrack = main\n", "git u\n"):
+            with self.subTest(text), self.assertRaises(SystemExit):
+                channels.parse_source("app", text)
+
+    def test_a_followed_repo_must_build_the_package_it_is_filed_under(self):
+        with tempfile.TemporaryDirectory() as td:
+            dep, root = self._repos(Path(td))
+            self._package_files(dep, "other")
+            self._commit(dep, "v1")
+            self._source_package(root, "app", f"git = {dep}\nbranch = main\n")
             with self.assertRaises(SystemExit) as cm:
                 channels.load_packages("HEAD")
-            self.assertIn("not initialized", str(cm.exception))
+            self.assertIn("not app", str(cm.exception))
 
-    def test_source_only_dependency_pin_is_hashed_under_package(self):
+    def test_a_submodule_is_refused(self):
         with tempfile.TemporaryDirectory() as td:
-            base = Path(td)
-            dep = self._repo(base / "dep")
-            self._write(dep / "source.c", "int main(void){return 0;}\n")
-            # An upstream debian/control inside src/ must not become a package.
-            self._package_files(dep, "upstream")
-            sha1 = self._commit(dep, "source v1")
-
-            superproject = self._repo(base / "super")
-            self._super(superproject)
-            self._package_files(superproject / "debpkgs/srcpkg", "srcpkg")
-            self._write(
-                superproject / ".gitmodules",
-                '[submodule "srcpkg-src"]\n'
-                "\tpath = debpkgs/srcpkg/src\n"
-                "\turl = https://example.invalid/dep.git\n",
-            )
-            src = superproject / "debpkgs/srcpkg/src"
-            self._git(base, "clone", "-q", str(dep), str(src))
-            self._git(superproject, "update-index", "--add", "--cacheinfo", f"160000,{sha1},debpkgs/srcpkg/src")
-            self._commit(superproject, "packaging with source pin")
-
-            pkgs, _ = channels.load_packages("HEAD")
-            self.assertEqual(set(pkgs), {"srcpkg"})
-            inputs = channels.compute_inputs("HEAD", offline=True)
-            record = inputs["srcpkg"].record
-            self.assertEqual(record["upstream"]["sha"], sha1)
-            self.assertEqual(record["upstream"]["kind"], "submodule")
-            self.assertEqual(
-                record["submodules"],
-                [{"path": "src", "sha": sha1, "url": "https://example.invalid/dep.git"}],
-            )
-            h1 = inputs["srcpkg"].hash
-
-            self._write(src / "source.c", "int main(void){return 1;}\n")
-            sha2 = self._commit(src, "source v2")
-            self._git(superproject, "update-index", "--cacheinfo", f"160000,{sha2},debpkgs/srcpkg/src")
-            self._commit(superproject, "advance source pin")
-            moved = channels.compute_inputs("HEAD", offline=True)
-            self.assertEqual(moved["srcpkg"].record["upstream"]["sha"], sha2)
-            self.assertNotEqual(moved["srcpkg"].hash, h1)
+            _, root = self._repos(Path(td))
+            sha = self._commit(root, "v1")
+            self._git(root, "update-index", "--add", "--cacheinfo", f"160000,{sha},debpkgs/app")
+            self._git(root, "commit", "-q", "-m", "submodule")
+            with self.assertRaises(SystemExit) as cm:
+                channels.load_packages("HEAD")
+            self.assertIn("debpkgs/app/source", str(cm.exception))
 
 
 if __name__ == "__main__":

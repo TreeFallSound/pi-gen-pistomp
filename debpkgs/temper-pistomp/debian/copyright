@@ -1,0 +1,27 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Temper
+Source: https://github.com/TreeFallSound/DISTRHO-Ports
+Comment: Upstream is https://github.com/creativeintent/temper, ported by
+ https://github.com/DISTRHO/DISTRHO-Ports.
+
+Files: *
+Copyright: 2017 Creative Intent, LLC
+License: GPL-3+
+
+Files: libs/juce5/*
+Copyright: 2017 ROLI Ltd.
+License: GPL-3
+
+Files: ports-juce5/temper/modgui-bundle/*
+Copyright: MOD Devices GmbH and mod-sdk contributors
+License: GPL-3
+Comment: Built from the MOD SDK's "boxy" pedal template and images,
+ https://github.com/mod-audio/mod-sdk.
+
+License: GPL-3+
+ On Debian systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.
+
+License: GPL-3
+ On Debian systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.

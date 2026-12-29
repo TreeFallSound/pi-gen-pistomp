@@ -444,7 +444,7 @@ static void release_corner(uint16_t *fb, const struct release *rel)
 static const struct art big_check = { icon_big_check, ICON_BIG_CHECK_SIZE, ICON_BIG_CHECK_SIZE, 0, 0 };
 static const struct art big_warning = { icon_big_warning, ICON_BIG_WARNING_SIZE, ICON_BIG_WARNING_SIZE, 0, 0 };
 
-/* Reboot, shutdown and power off share the strip screens' layout: one icon centred
+/* Reboot, shutdown, power off and recovery share the strip screens' layout: one icon centred
  * on the strip row, the label where the words go. The reboot that ends first boot
  * shows that flow's strip, finished, as 1.0 did. */
 static void row_screen(uint16_t *fb, const struct story *s, int64_t now, int animate)
@@ -459,6 +459,9 @@ static void row_screen(uint16_t *fb, const struct story *s, int64_t now, int ani
         m = &big_check;
         ic = C_OK;
         label = "Safe to power off";
+    } else if (s->final == FIN_RECOVERY) {
+        m = &art_setup;
+        label = "Starting recovery";
     }
 
     if (s->final == FIN_REBOOT && s->flow == FLOW_FIRSTBOOT) {
@@ -528,7 +531,8 @@ void render_story(uint16_t *fb, const struct story *s, const struct release *rel
     /* Once the story ends its clock stops, so a photograph of the screen still
      * says how long the boot took. */
     int64_t clock = s->final != FIN_NONE ? s->t_final : now;
-    if (s->final == FIN_REBOOT || s->final == FIN_SHUTDOWN || s->final == FIN_POWEROFF) {
+    if (s->final == FIN_REBOOT || s->final == FIN_SHUTDOWN || s->final == FIN_POWEROFF ||
+        s->final == FIN_RECOVERY) {
         row_screen(fb, s, now, animate);
         boot_clock(fb, clock);
         return;

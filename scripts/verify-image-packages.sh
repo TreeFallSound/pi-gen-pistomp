@@ -50,7 +50,8 @@ while read -r pkg expected; do
     [ "${expected}" = "?" ] && continue
 
     # dpkg -l columns: <state> <name> <version> <arch> <description>
-    actual="$(awk -v p="${pkg}" '$1 == "ii" && $2 == p { print $3; exit }' "${INFO_FILE}")"
+    # A Multi-Arch: same package is listed as <name>:<arch>.
+    actual="$(awk -v p="${pkg}" '{ sub(/:.*/, "", $2) } $1 == "ii" && $2 == p { print $3; exit }' "${INFO_FILE}")"
     checked=$((checked + 1))
 
     if [ -z "${actual}" ]; then

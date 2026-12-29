@@ -1,3 +1,11 @@
+touchosc2midi (1.0-6) trixie; urgency=medium
+
+  * Advertise the bridge with avahi. The built-in responder claimed the
+    pedal's own name with the Wi-Fi address, so pistomp.local failed over an
+    Ethernet cable. TouchOSC now gets the right address there too.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 24 Dec 2026 18:06:45 +0000
+
 touchosc2midi (1.0-5) trixie; urgency=medium
 
   * mod-touchosc2midi.service: WantedBy=mod-amidithru.service. Each

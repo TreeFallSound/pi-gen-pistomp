@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    # The factory tarball's helm.so links libGL, which the image does not ship.
+    # mod-host scans ~/.lv2 first, so that copy would shadow this package.
+    # Match its checksum, so a copy the user installed is left alone.
+    home=$(getent passwd 1000 | cut -d: -f6)
+    old="$home/.lv2/Helm.lv2"
+    if [ -n "$home" ] && [ -f "$old/helm.so" ] &&
+        echo "282c69e39caf3c0215ec75c933716e63b9204db1a9a73012dd12707f08a87fcb  $old/helm.so" | sha256sum --check --status; then
+        rm -rf "$old"
+    fi
+
+    # pistomp-recovery skips these bundles when it re-extracts the tarball.
+    list=/etc/pistomp/factory-lv2-system-bundles.list
+    if [ -f "$list" ] && ! grep -qxF Helm.lv2 "$list"; then
+        echo Helm.lv2 >> "$list"
+    fi
+fi
+#DEBHELPER#
