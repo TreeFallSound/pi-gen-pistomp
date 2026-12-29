@@ -1,3 +1,9 @@
+veja-1960-cab-lv2 (1.0-3~pre1) trixie; urgency=medium
+
+  * Fix a rare fault where the cab put out a huge constant signal until it was reloaded.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 29 Dec 2026 21:29:09 +0000
+
 veja-1960-cab-lv2 (1.0-2) trixie; urgency=medium
 
   * Add debian/copyright documenting assumed ISC license.

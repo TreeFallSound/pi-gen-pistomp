@@ -1,2 +1,3 @@
 01-fix-bundle-path.patch
 02-fix-arbitrary-blocksize.patch
+03-fill-last-bin.patch
