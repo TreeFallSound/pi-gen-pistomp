@@ -44,6 +44,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | mod-midi-merger | None | ISC | mod-audio | [github.com/mod-audio/mod-midi-merger](https://github.com/mod-audio/mod-midi-merger) |
 | mod-ttymidi | None | GPL | mod_audio | [github.com/moddevices/mod-ttymidi](https://github.com/moddevices/mod-ttymidi.git) |
 | mod-ui | v0.99.8 | AGPL-3.0 | mod-audio | [github.com/TreeFallSound/mod-ui](https://github.com/TreeFallSound/mod-ui.git) |
+| parametric-amp-lv2 | 0.1.0 | GPL-3.0 | Cam Gorrie, based on Mike Oliphant's neural-amp-modeler-lv2 | [github.com/sastraxi/parametric-amp-lv2](https://github.com/sastraxi/parametric-amp-lv2) |
 | pi-gen | 2025-11-24-raspios-bookworm-arm64 | BSD-3-Clause ([full text](./LICENSE-pi-gen)) | RPi-Distro | [github.com/RPi-Distro/pi-gen](https://github.com/RPi-Distro/pi-gen) |
 | ratatouille-lv2 | 0.9.12 | BSD-3-Clause | brummer (Hermann Meyer) | [github.com/brummer10/Ratatouille.lv2](https://github.com/brummer10/Ratatouille.lv2) |
 | rpi-preseed | git 8afb19fe | Apache-2.0 | Raspberry Pi Ltd | [github.com/raspberrypi/rpi-preseed](https://github.com/raspberrypi/rpi-preseed) |
