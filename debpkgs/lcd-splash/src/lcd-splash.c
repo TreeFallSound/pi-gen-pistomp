@@ -179,8 +179,8 @@ static void lcd_init(uint8_t madctl)
         if (fd >= 0) close(fd);
     }
 
-    /* Full init matching the Adafruit ILI9341 driver sequence so the panel
-     * state is identical before and after pi-stomp takes over. */
+    /* Full init matching the Adafruit ILI9341 driver sequence, then pi-stomp's own
+     * gamma, so the panel state is identical before and after pi-stomp takes over. */
 
     /* Undocumented manufacturer power/timing sequence */
     send_cmd(0xEF); send_data((const uint8_t[]){ 0x03, 0x80, 0x02 }, 3);
@@ -217,17 +217,19 @@ static void lcd_init(uint8_t madctl)
     /* 3-Gamma disable */
     send_cmd(0xF2); send_data8(0x00);
 
-    /* Gamma correction */
+    /* Gamma 2.0 on both boards' panels, matched by eye. The same bytes are LCD_GAMMA in
+     * pi-stomp and _GAMMA_V2/_GAMMA_V3 in pistomp-recovery. */
+    int v2 = madctl == MADCTL_V2;
     send_cmd(CMD_GAMSET);
     send_data8(0x01);
     send_cmd(CMD_PGAMCTRL);
     send_data((const uint8_t[]){
-        0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08, 0x4E, 0xF1,
-        0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00 }, 15);
+        0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08, v2 ? 0x44 : 0x50, 0xF1,
+        v2 ? 0x2D : 0x39, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00 }, 15);
     send_cmd(CMD_NGAMCTRL);
     send_data((const uint8_t[]){
-        0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, 0x31, 0xC1,
-        0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F }, 15);
+        0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, v2 ? 0x3B : 0x2F, 0xC1,
+        v2 ? 0x52 : 0x46, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F }, 15);
 }
 
 static void lcd_set_window(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
