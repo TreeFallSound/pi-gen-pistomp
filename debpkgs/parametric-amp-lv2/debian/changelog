@@ -3,4 +3,4 @@ parametric-amp-lv2 (0.1.0-1~pre1) trixie; urgency=medium
   * First release. Plays parametric NAM models: one model, with the real
     knobs and switches of the amp.
 
- -- pi-gen-pistomp <noreply@github.com>  Tue, 29 Dec 2026 20:52:13 +0000
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 29 Dec 2026 20:52:13 +0000
