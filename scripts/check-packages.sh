@@ -25,16 +25,33 @@ source "${ROOT_DIR}/config.sh"
 OVERRIDES_DIR="${OVERRIDES_DIR:-${ROOT_DIR}/overrides}"
 IMG_CHANNEL="${IMG_CHANNEL:-stable}"
 
-# One package per debpkgs/<pkg> entry. Deliberately not `find -name control`:
-# a source-only dependency has a gitlink at debpkgs/<pkg>/src, and an upstream
-# repo's own debian/control must never be mistaken for one of our packages.
-list_controls() {
-    local control
-    for control in "${ROOT_DIR}"/debpkgs/*/debian/control; do
-        if [ -f "${control}" ]; then
-            printf '%s\n' "${control}"
+# "<package> <debpkgs dir>" for every package we build. One whose debian/ lives in
+# the repo its source file names has nothing to read here, and is named after its
+# directory (scripts/channels.py enforces that).
+list_packages() {
+    local dir
+    for dir in "${ROOT_DIR}"/debpkgs/*/; do
+        dir="${dir%/}"
+        if [ -f "${dir}/debian/control" ]; then
+            echo "$(awk '/^Package:/ { print $2; exit }' "${dir}/debian/control") ${dir}"
+        elif [ -f "${dir}/source" ]; then
+            echo "$(basename "${dir}") ${dir}"
         fi
-    done
+    done | sort
+}
+
+# The Depends field of one version in the published indexes suite_versions saved.
+published_depends() {
+    awk -v pkg="$1" -v ver="$2" 'BEGIN { RS = ""; FS = "\n" }
+        {
+            p = v = d = ""
+            for (i = 1; i <= NF; i++) {
+                if ($i ~ /^Package: /) p = substr($i, 10)
+                else if ($i ~ /^Version: /) v = substr($i, 10)
+                else if ($i ~ /^Depends: /) d = $i
+            }
+            if (p == pkg && v == ver) { print d; exit }
+        }' "${INDEX_DIR}"/* 2>/dev/null
 }
 
 # --- packages available in overrides/ (local overrides): name -> version ---
@@ -53,6 +70,8 @@ done
 # Read the *published CDN* Packages index — the exact same URL and moment-in-time
 # view the chroot's `apt-get update` will later fetch in stage2
 declare -A stable_ver testing_ver unstable_ver
+INDEX_DIR="$(mktemp -d)"
+trap 'rm -rf "${INDEX_DIR}"' EXIT
 
 # Emit "<pkg> <version>" for every package in one suite's index.
 suite_versions() {
@@ -64,6 +83,7 @@ suite_versions() {
         echo "WARNING: could not fetch ${packages_url} — apt repo version check skipped for suite ${suite}" >&2
         return
     fi
+    printf '%s\n' "$packages_file" > "${INDEX_DIR}/${suite}"
     local cur_pkg="" ver
     while IFS= read -r line; do
         if [[ "$line" == Package:\ * ]]; then
@@ -131,16 +151,16 @@ declare -A skipped
 behind=()
 constraints=()
 checked=0
-while IFS= read -r control_file; do
-    pkg=$(grep '^Package:' "$control_file" | awk '{print $2}')
-    [ -n "$pkg" ] || continue
-    pkg_dir="$(dirname "$(dirname "$control_file")")"
-
-    if [ ! -f "${pkg_dir}/debian/changelog" ]; then
+while read -r pkg pkg_dir; do
+    control_file="${pkg_dir}/debian/control"
+    if [ -f "${pkg_dir}/debian/changelog" ]; then
+        changelog_ver=$(head -1 "${pkg_dir}/debian/changelog" | awk '{gsub(/[()]/,""); print $2}')
+    elif [ -f "$control_file" ]; then
         echo "ERROR: ${pkg_dir} has no debian/changelog — it is the only version source." >&2
         exit 1
+    else
+        changelog_ver=""
     fi
-    changelog_ver=$(head -1 "${pkg_dir}/debian/changelog" | awk '{gsub(/[()]/,""); print $2}')
 
     checked=$((checked + 1))
     cached="${cached_ver[$pkg]:-}"
@@ -162,12 +182,12 @@ while IFS= read -r control_file; do
         skipped["$pkg"]=1
         continue
     else
-        missing+=("${pkg} (changelog ${changelog_ver}, available nowhere)")
+        missing+=("${pkg} (${changelog_ver:+changelog ${changelog_ver}, }available nowhere)")
         resolved_ver["$pkg"]="(unavailable)"
         continue
     fi
 
-    if [ "${resolved_ver[$pkg]}" != "$changelog_ver" ]; then
+    if [ -n "$changelog_ver" ] && [ "${resolved_ver[$pkg]}" != "$changelog_ver" ]; then
         behind+=("${pkg}: installing ${resolved_ver[$pkg]}, changelog says ${changelog_ver}")
     fi
 
@@ -187,11 +207,12 @@ while IFS= read -r control_file; do
                 constraints+=("${pkg}|${name}|${op}|${ver}")
                 ;;
         esac
-    done < <(sed -n '/^Depends:/,/^[A-Z][a-zA-Z-]*:/p' "$control_file" |
+    done < <({ if [ -f "$control_file" ]; then cat "$control_file"; else published_depends "$pkg" "${resolved_ver[$pkg]}"; fi; } |
+             sed -n '/^Depends:/,/^[A-Z][a-zA-Z-]*:/p' |
              sed '1s/^Depends://' | sed '/^[A-Z][a-zA-Z-]*:/d' |
              tr ',' '\n' | sed 's/^ *//;s/ *$//' |
              grep -v '^$' | grep -v '^\${')
-done < <(list_controls | sort)
+done < <(list_packages)
 
 if [ "${#missing[@]}" -gt 0 ]; then
     echo "ERROR: the following packages are not available from the repo or overrides/:" >&2
@@ -279,10 +300,7 @@ echo ""
 
 # --- print ToC then changelogs ---
 declare -a pkg_names pkg_versions pkg_dirs
-while IFS= read -r control_file; do
-    pkg=$(grep '^Package:' "$control_file" | awk '{print $2}')
-    [ -n "$pkg" ] || continue
-    pkg_dir="$(dirname "$(dirname "$control_file")")"
+while read -r pkg pkg_dir; do
     # Report the version that will actually be installed (resolved from the live
     # repo / cache above), not the local changelog head — so what the build
     # prints matches what lands on the image.
@@ -293,7 +311,7 @@ while IFS= read -r control_file; do
     pkg_names+=("$pkg")
     pkg_versions+=("$ver")
     pkg_dirs+=("$pkg_dir")
-done < <(list_controls | sort)
+done < <(list_packages)
 
 echo "Packages (versions the image will install, from the live repo):"
 for i in "${!pkg_names[@]}"; do
@@ -330,7 +348,7 @@ for i in "${!pkg_names[@]}"; do
             echo "version (local changelog is ahead of the repo)."
         fi
     else
-        echo "(no changelog — version from debian/control)"
+        echo "${pkg_names[$i]} (${ver}) — changelog in $(sed -n 's/^git *= *//p' "${pkg_dirs[$i]}/source")"
     fi
     echo ""
 done

@@ -19,7 +19,7 @@
 #      read (the version comes from debian/changelog) and drifts:
 #      pistomp-bluetooth's said ~pre1 long after ~pre2 shipped.
 #   5. scripts/channels.py cannot hash a package's inputs: a package names two
-#      upstream repos, or its build dependencies form a cycle or a chain
+#      upstream repos, its source file is malformed, or its build dependencies form a cycle or a chain
 #      deeper than packages.yml's build layers.
 #
 # Exits non-zero if any check failed; all failures are reported together
@@ -82,28 +82,10 @@ get_pkg_version() {
     fi
 }
 
-# Read debian/changelog for a package at the base revision. A base entry that
-# is a gitlink is read through its pinned commit in the submodule repo checked
-# out at HEAD (fetching the base pin if it is not local yet).
-# Returns 0 on success, 1 when the package did not exist at base, 2 when the
-# base entry exists but its changelog could not be read.
-read_base_changelog() {
-    local pkg="$1" cl entry mode sha sub
-    if cl="$(git show "${BASE_REF_FOR_DIFF}:debpkgs/${pkg}/debian/changelog" 2>/dev/null)"; then
-        printf '%s' "${cl}"
-        return 0
-    fi
-    entry="$(git ls-tree "${BASE_REF_FOR_DIFF}" -- "debpkgs/${pkg}" 2>/dev/null | head -1)"
-    mode="$(printf '%s' "${entry}" | awk '{print $1}')"
-    sha="$(printf '%s' "${entry}" | awk '{print $3}')"
-    [ "${mode}" = "160000" ] || return 1
-    sub="${DEBPKGS_DIR}/${pkg}"
-    [ -e "${sub}/.git" ] || return 2
-    if ! git -C "${sub}" cat-file -e "${sha}^{commit}" 2>/dev/null; then
-        git -C "${sub}" fetch --depth 1 origin "${sha}" >/dev/null 2>&1 || true
-    fi
-    git -C "${sub}" cat-file -e "${sha}^{commit}" 2>/dev/null || return 2
-    git -C "${sub}" show "${sha}:debian/changelog" 2>/dev/null || return 2
+# A package whose debian/ lives in the repo its source file names. That repo owns
+# its version, and it builds one binary package named after the directory.
+owns_packaging() {
+    [ -f "${DEBPKGS_DIR}/$1/source" ] && [ ! -f "${DEBPKGS_DIR}/$1/debian/changelog" ]
 }
 
 allowlisted() {
@@ -168,7 +150,7 @@ while IFS= read -r pkg; do
         echo "  SKIP  ${pkg} (allowlisted: not a custom deb)"
         continue
     fi
-    if grep -qx "Package: ${pkg}" "${DEBPKGS_DIR}"/*/debian/control 2>/dev/null; then
+    if owns_packaging "${pkg}" || grep -qx "Package: ${pkg}" "${DEBPKGS_DIR}"/*/debian/control 2>/dev/null; then
         echo "  OK    ${pkg} is built by debpkgs/"
     else
         echo "  FAIL  ${pkg} is in ${INSTALL_LIST#${ROOT_DIR}/} install list but no debpkgs/*/debian/control builds it"
@@ -189,20 +171,15 @@ if ! git rev-parse --verify "${BASE_REF_FOR_DIFF}" >/dev/null 2>&1; then
     echo "  SKIP  base ref ${BASE_REF_FOR_DIFF} not resolvable (shallow clone; run with fetch-depth: 0 in CI)"
 else
     # debpkgs/<pkg>/debian/<pkg>/ is regenerated staging, not source — no bump.
-    # A gitlink change shows up as the bare path debpkgs/<pkg>, a changed file
-    # as debpkgs/<pkg>/...; both extract the package name.
     changed_pkg_dirs="$(
         git diff --name-only "${BASE_REF_FOR_DIFF}...HEAD" -- 'debpkgs/' \
             | awk -F/ '!(NF>4 && $3=="debian" && $4==$2) && NF>=2 && $1=="debpkgs" { print $2 }' \
             | sort -u \
             | while read -r pkg; do
-                # Only directories and gitlinks are packages; skip files such
-                # as debpkgs/README.md that live directly under debpkgs/.
-                # Read the entry type from the tree, not with cat-file: a
-                # gitlink's commit lives in the submodule's object store, so
-                # `git cat-file -t HEAD:debpkgs/<pkg>` fails on it.
+                # Only directories are packages; skip files such as
+                # debpkgs/README.md that live directly under debpkgs/.
                 case "$(git ls-tree HEAD "debpkgs/${pkg}" 2>/dev/null | awk '{print $2}') $(git ls-tree "${BASE_REF_FOR_DIFF}" "debpkgs/${pkg}" 2>/dev/null | awk '{print $2}')" in
-                    *tree*|*commit*) printf '%s\n' "${pkg}" ;;
+                    *tree*) printf '%s\n' "${pkg}" ;;
                 esac
             done
     )"
@@ -218,6 +195,11 @@ else
             continue
         fi
 
+        if owns_packaging "${pkg}"; then
+            echo "  OK    debpkgs/${pkg}/ takes its version from the repo in its source file"
+            continue
+        fi
+
         head_ver="$(get_pkg_version "${pkg_dir}")"
         if [ -z "${head_ver}" ]; then
             echo "  FAIL  debpkgs/${pkg}/ could not read version from HEAD (no debian/changelog and no Version: in debian/control)"
@@ -225,15 +207,7 @@ else
             continue
         fi
 
-        base_cl="$(read_base_changelog "${pkg}")"
-        base_rc=$?
-        if [ "${base_rc}" -eq 2 ]; then
-            base_sha="$(git ls-tree "${BASE_REF_FOR_DIFF}" -- "debpkgs/${pkg}" 2>/dev/null | awk '{print $3; exit}')"
-            echo "  FAIL  debpkgs/${pkg}/ is a submodule at base but its changelog at ${base_sha} could not be read"
-            echo "        fetch the pin in the submodule repo: git -C debpkgs/${pkg} fetch origin ${base_sha}"
-            check2_fail=1
-            continue
-        fi
+        base_cl="$(git show "${BASE_REF_FOR_DIFF}:debpkgs/${pkg}/debian/changelog" 2>/dev/null)"
         base_ver="$(
             # Read the base changelog once into a variable; both the
             # dpkg-parsechangelog and sed fallback paths need it, and stdin

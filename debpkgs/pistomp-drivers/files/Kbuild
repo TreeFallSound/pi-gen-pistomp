@@ -1,0 +1,2 @@
+obj-m := snd-soc-da7213.o
+snd-soc-da7213-y := da7213.o

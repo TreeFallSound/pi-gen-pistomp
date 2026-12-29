@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+export DH_VERBOSE = 1
+
+BUNDLE = debian/nam-lv2/usr/lib/lv2/neural_amp_modeler.lv2
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	cp -r neural_amp_modeler.lv2/. $(BUNDLE)/
+	# GIMP source of knob.png
+	rm $(BUNDLE)/modgui/knob.xcf
+
+override_dh_auto_test:

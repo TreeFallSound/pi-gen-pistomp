@@ -10,12 +10,12 @@
 #   release   publish-builds.sh: GitHub Releases, and the rolling `unstable` release
 #   publish   publish-apt-repo.yml rebuilds the three suites on gh-pages
 #   promotion keeps the pinned "Pending promotion" issue current: testing
-#             pre-releases above stable, main snapshots above both, and
-#             tracked submodule branches ahead of their pin
+#             pre-releases above stable, and snapshots above both
 #
 # Pull requests run plan and build only, so a PR shows what its merge would build.
-# The nightly run picks up upstream branches that moved (mod-ui, ...). A submodule
-# package (pi-stomp, pistomp-recovery) moves only when its pin does.
+# pi-stomp and pistomp-recovery own their debian/ and dispatch this workflow when
+# their main moves, so merging there releases. The nightly run picks up every other
+# branch that moved (mod-ui, ...), and any dispatch that was lost.
 
 name: packages
 
@@ -44,8 +44,6 @@ jobs:
       layer1: ${{ steps.plan.outputs.layer1 }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Plan
         id: plan
         env:
@@ -125,8 +123,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -160,9 +156,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/channels.py report > body.md
-          # The label finds the existing issue; it predates the unstable section.
+          # The label finds the existing issue; its title has changed before.
           label=awaiting-promotion
-          title="Pending promotion: upstream → pinned → released → stable"
+          title="Pending promotion: main → released → stable"
           gh label create "${label}" --color FBCA04 \
             --description "Maintained by packages.yml" 2>/dev/null || true
           number="$(gh issue list --label "${label}" --state open --json number --jq '.[0].number // empty')"

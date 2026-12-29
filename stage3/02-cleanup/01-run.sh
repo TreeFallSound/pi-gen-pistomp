@@ -20,8 +20,8 @@ rm -rf "${ROOTFS_DIR}/var/lib/apt/lists/"* || true
 
 # 2. Remove package documentation (but keep man pages)
 echo "→ Removing /usr/share/doc (keeping licenses)..."
-find "${ROOTFS_DIR}/usr/share/doc" -mindepth 1 -type d -exec rm -rf {} + 2>/dev/null || true
-find "${ROOTFS_DIR}/usr/share/doc" -type f ! -name 'copyright' -delete || true
+find "${ROOTFS_DIR}/usr/share/doc" -type f ! -iname 'copyright*' ! -iname '*notice*' ! -iname '*licen[cs]e*' ! -iname 'copying*' -delete || true
+find "${ROOTFS_DIR}/usr/share/doc" -mindepth 1 -type d -empty -delete || true
 
 # 3. Prune locale data except English
 echo "→ Removing non-English locales..."

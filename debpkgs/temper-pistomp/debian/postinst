@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    # The factory tarball's Temper.so links libGL, which the image does not ship.
+    # mod-host scans ~/.lv2 first, so that copy would shadow this package.
+    # Match its checksum, so a copy the user installed is left alone.
+    home=$(getent passwd 1000 | cut -d: -f6)
+    old="$home/.lv2/Temper.lv2"
+    if [ -n "$home" ] && [ -f "$old/Temper.so" ] &&
+        echo "e78318309a561e9264dc138f6d9f2629ebf8a38c214ce064513ab68c40e2ca44  $old/Temper.so" | sha256sum --check --status; then
+        rm -rf "$old"
+    fi
+
+    # pistomp-recovery skips these bundles when it re-extracts the tarball.
+    list=/etc/pistomp/factory-lv2-system-bundles.list
+    if [ -f "$list" ] && ! grep -qxF Temper.lv2 "$list"; then
+        echo Temper.lv2 >> "$list"
+    fi
+fi
+#DEBHELPER#
