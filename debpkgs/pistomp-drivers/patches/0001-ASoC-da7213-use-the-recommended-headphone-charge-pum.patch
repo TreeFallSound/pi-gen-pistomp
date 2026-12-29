@@ -1,0 +1,69 @@
+From 13e48ebb867220a6323f837b1bf336f5a8bdf500 Mon Sep 17 00:00:00 2001
+From: Cam Gorrie <sastraxi@gmail.com>
+Date: Wed, 23 Dec 2026 02:03:17 -0500
+Subject: [PATCH] ASoC: da7213: use the recommended headphone charge pump
+ settings
+
+The headphone amplifier runs from half its supply until the DAC signal
+passes CP_THRESH_VDD2. The reset value, 0x32, is in the range the
+datasheet marks as not recommended: the switch happens near -1 dBFS,
+well after the amplifier clips on the half supply. At 0 dB headphone
+gain a 1 kHz tone between about -5.5 and -1.5 dBFS then has up to 15%
+THD+N, and louder tones are clean again.
+
+Set the threshold to 0x10 (about -10 dBFS), which the datasheet
+recommends for DAC_VOL mode, the driver's mode. The same tones then
+measure 0.05%. Also raise the charge pump decay time from 4 ms to
+16 ms, the recommended minimum.
+
+Measured on a Raspberry Pi 5 with an IQaudIO Codec (DA7212), by
+recording the headphone output through the codec's AUX input.
+---
+ sound/soc/codecs/da7213.c | 11 +++++++++++
+ sound/soc/codecs/da7213.h |  8 ++++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/sound/soc/codecs/da7213.c b/sound/soc/codecs/da7213.c
+index 96bb581..e87787c 100644
+--- a/sound/soc/codecs/da7213.c
++++ b/sound/soc/codecs/da7213.c
+@@ -2016,6 +2016,17 @@ static int da7213_probe(struct snd_soc_component *component)
+ 	snd_soc_component_update_bits(component, DA7213_PC_COUNT, DA7213_PC_FREERUN_MASK,
+ 			    DA7213_PC_FREERUN_MASK);
+ 
++	/*
++	 * The reset values keep the headphone amp on half its supply until
++	 * after it has clipped. Use the values the datasheet recommends.
++	 */
++	snd_soc_component_update_bits(component, DA7213_CP_VOL_THRESHOLD1,
++			    DA7213_CP_THRESH_VDD2_MASK,
++			    DA7213_CP_THRESH_VDD2_DAC_VOL);
++	snd_soc_component_update_bits(component, DA7213_CP_DELAY,
++			    DA7213_CP_TAU_DELAY_MASK,
++			    DA7213_CP_TAU_DELAY_16MS);
++
+ 	/* Enable all Gain Ramps */
+ 	snd_soc_component_update_bits(component, DA7213_AUX_L_CTRL,
+ 			    DA7213_GAIN_RAMP_EN, DA7213_GAIN_RAMP_EN);
+diff --git a/sound/soc/codecs/da7213.h b/sound/soc/codecs/da7213.h
+index ebff7be..4cd78d7 100644
+--- a/sound/soc/codecs/da7213.h
++++ b/sound/soc/codecs/da7213.h
+@@ -432,6 +432,14 @@
+ /* DA7213_PC_COUNT = 0x94 */
+ #define DA7213_PC_FREERUN_MASK					(0x1 << 0)
+ 
++/* DA7213_CP_VOL_THRESHOLD1 = 0x95 */
++#define DA7213_CP_THRESH_VDD2_MASK				(0x3F << 0)
++#define DA7213_CP_THRESH_VDD2_DAC_VOL				(0x10 << 0)
++
++/* DA7213_CP_DELAY = 0x96 */
++#define DA7213_CP_TAU_DELAY_MASK				(0x7 << 3)
++#define DA7213_CP_TAU_DELAY_16MS				(0x3 << 3)
++
+ /* DA7213_DIG_CTRL = 0x99 */
+ #define DA7213_DAC_L_INV_SHIFT					3
+ #define DA7213_DAC_R_INV_SHIFT					7
+-- 
+2.50.1 (Apple Git-155)
+

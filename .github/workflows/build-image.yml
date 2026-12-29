@@ -14,11 +14,18 @@ name: build-image
 #     -testing, -beta and -alpha are testing markers too. An rc image installs
 #     the same packages as the stable release it precedes; that is the point of
 #     having it. A prerelease stays out of releases/latest.
-#   - manual dispatch — produces a workflow artifact only (no release)
+#   - manual dispatch — produces a workflow artifact only (no release), from the
+#     apt channel chosen in the form
 #
 # Per-package OTA releases (tagged debpkg/<pkg>/<ver>) do NOT trigger this.
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Packages to install: stable, or testing to include pre-releases'
+        type: choice
+        options: [stable, testing]
+        default: stable
   push:
     tags:
       - 'release/*'
@@ -44,10 +51,11 @@ jobs:
       with:
         fetch-depth: 1
         clean: true
-        submodules: recursive
 
     - name: Determine image version
       id: version
+      env:
+        DISPATCH_CHANNEL: ${{ inputs.channel }}
       run: |
         if [[ "${GITHUB_REF}" == refs/tags/release/* ]]; then
           VERSION="${GITHUB_REF#refs/tags/release/}"
@@ -55,6 +63,7 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
         else
           VERSION="dev-$(git rev-parse --short HEAD)"
+          if [ "${DISPATCH_CHANNEL}" = testing ]; then VERSION="${VERSION}-testing"; fi
           # Dispatch publishes no release, so don't invent a release/ path.
           TAG="${VERSION}"
         fi
@@ -161,7 +170,12 @@ jobs:
         env:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
-          git tag -l --format='%(contents)' "${TAG}" > release-notes.md
+          # checkout leaves the tag pointing at the commit, which drops its message.
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          # A tag without a message reads as its commit's message, so check the type.
+          if [ "$(git cat-file -t "refs/tags/${TAG}")" = tag ]; then
+            git tag -l --format='%(contents)' "${TAG}" > release-notes.md
+          fi
           if [ ! -s release-notes.md ]; then
             echo "::error::${TAG} carries no annotation message — re-cut it with 'git tag -a ${TAG} -F <notes.md> -f' and force-push the tag."
             exit 1

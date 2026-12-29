@@ -116,7 +116,8 @@ void story_apply(struct story *s, const char *line)
     if (strcmp(verb, "screen") == 0) {
         static const struct { const char *k; enum final_screen f; } map[] = {
             { "handoff", FIN_HANDOFF }, { "shutdown", FIN_SHUTDOWN },
-            { "reboot", FIN_REBOOT }, { "poweroff", FIN_POWEROFF }, { "fatal", FIN_FATAL },
+            { "reboot", FIN_REBOOT }, { "poweroff", FIN_POWEROFF },
+            { "recovery", FIN_RECOVERY }, { "fatal", FIN_FATAL },
         };
         for (size_t k = 0; k < sizeof(map) / sizeof(map[0]); k++)
             if (strcmp(map[k].k, key) == 0) {
@@ -141,8 +142,10 @@ void story_apply(struct story *s, const char *line)
         if (clean[0]) {
             c->sub = SUB_NOTE;
             set_text(c->text, clean);
-        } else if (c->sub == SUB_NOTE) {
-            c->sub = SUB_NONE;
+        } else {
+            c->t_start = t;     /* no text: the unit started, maybe again */
+            if (c->sub == SUB_NOTE)
+                c->sub = SUB_NONE;
         }
     } else if (strcmp(verb, "wait") == 0) {
         if (s->current != i) enter(s, i, t);
@@ -163,6 +166,9 @@ void story_apply(struct story *s, const char *line)
         set_text(c->text, clean);
     } else if (strcmp(verb, "fail") == 0) {
         if (c->state == SS_PENDING) enter(s, i, t);
+        for (int j = i + 1; j <= flow_last(s->flow); j++)
+            memset(&s->st[j], 0, sizeof(s->st[j]));     /* they need this one */
+        s->current = i;
         c->state = SS_FAILED;
         c->sub = SUB_FAIL;
         c->t_end = t;

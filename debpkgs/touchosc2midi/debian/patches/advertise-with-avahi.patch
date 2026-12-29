@@ -1,0 +1,40 @@
+Description: leave mDNS to avahi
+ The built-in responder claims the host name with one address on every
+ interface, so <hostname>.local breaks on the others. avahi advertises the
+ bridge from /etc/avahi/services/touchoscbridge.service.
+---
+--- a/touchosc2midi/touchosc2midi.py
++++ b/touchosc2midi/touchosc2midi.py
+@@ -29,7 +29,7 @@ import mido
+ from docopt import docopt
+ 
+ from . import __version__
+-from .advertise import PORT, default_route_interface, Advertisement
++from .advertise import PORT
+ from .configuration import list_backends, list_ports, configure_ioports, get_mido_backend
+ 
+ 
+@@ -159,12 +159,9 @@ def main():
+                 mido_out=options.get('--midi-out')
+             )
+ 
+-            psa = Advertisement(ip=options.get('--ip'))
+-            psa.register()
++            target_address = wait_for_target_address()
+ 
+-            target_address = wait_for_target_address(psa.ip)
+-
+-            log.debug("Listening for touchOSC on {}:{}.".format(psa.ip, PORT))
++            log.debug("Listening for touchOSC on port {}.".format(PORT))
+             server = liblo.ServerThread(PORT)
+             osc_handler = OscHandler(midi_out)
+             server.add_method('/midi', 'm', osc_handler.on_osc)
+@@ -180,8 +177,6 @@ def main():
+             server.start()
+             Event().wait()
+         except KeyboardInterrupt:
+-            psa.unregister()
+-            psa.close()
+             if server:
+                 server.stop()
+                 server.free()

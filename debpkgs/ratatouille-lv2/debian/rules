@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+export DH_VERBOSE = 1
+
+BUNDLE = debian/ratatouille-lv2/usr/lib/lv2/Ratatouille.lv2
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	cp -r Ratatouille.lv2/. $(BUNDLE)/
+	# Drop the X11 UI and its declaration; it would pull in X libraries.
+	rm $(BUNDLE)/Ratatouille_ui.so
+	sed -i -e '/^guiext:ui <urn:brummer:ratatouille_ui>/d' \
+		-e '/^<urn:brummer:ratatouille_ui>/,$$d' $(BUNDLE)/Ratatouille.ttl
+
+override_dh_auto_test:

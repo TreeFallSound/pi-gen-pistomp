@@ -1,6 +1,6 @@
 #!/bin/bash
 # pistomp-gen build configuration — source this, do not execute.
-# All upstream URLs, branches, and version pins live here.
+# Upstream URLs, branches and version pins, except those in debpkgs/<pkg>/source.
 #
 # set -a auto-exports every variable so dpkg-buildpackage's make subprocess
 # can read them directly in debian/rules without explicit export statements.
@@ -41,8 +41,6 @@ MOD_UI_BRANCH="main"
 BROWSEPY_REPO="https://github.com/micahvdm/browsepy.git"
 BROWSEPY_REF="master"
 
-# amidithru: source pinned by the debpkgs/amidithru/src submodule.
-
 # --- touchosc2midi ---
 TOUCHOSC2MIDI_REPO="https://github.com/BlokasLabs/touchosc2midi.git"
 TOUCHOSC2MIDI_REF="master"
@@ -59,14 +57,6 @@ MOD_TTYMIDI_REF="master"
 RPI_PRESEED_REPO="https://github.com/raspberrypi/rpi-preseed.git"
 RPI_PRESEED_REF="8afb19fe49232aaff1e39012555f33e8ec2f8738"
 
-# pi-stomp and pistomp-recovery are submodules at debpkgs/pi-stomp and
-# debpkgs/pistomp-recovery (each owns its own packaging); their pins are the
-# gitlinks, not config.sh URLs/refs.
-
-# --- JackBridge (netJACK2 DAW recording over Ethernet) ---
-JACKROUTER_REPO="https://github.com/TreeFallSound/JackRouter.git"
-JACKROUTER_REF="master"
-
 # --- Pedalboards / user files ---
 PEDALBOARDS_REPO="https://github.com/TreeFallSound/pi-stomp-pedalboards.git"
 PEDALBOARDS_BRANCH="master"
@@ -81,6 +71,12 @@ FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
 # --- sfizz ---
 SFIZZ_REPO="https://github.com/sfztools/sfizz-ui.git"
 SFIZZ_TAG="1.2.3"
+
+# --- Helm and Temper (headless LV2 rebuilds) ---
+HELM_REPO="https://github.com/TreeFallSound/helm.git"
+HELM_REF="588c5f0be9fdc6f6b94fed3e362c0cdf251dab4d"
+DISTRHO_PORTS_REPO="https://github.com/TreeFallSound/DISTRHO-Ports.git"
+DISTRHO_PORTS_REF="d02f5c1d63ac5fd08e60c1336e180fd73e2d28c4"
 
 # --- fluidsynth-headless ---
 FLUIDSYNTH_VERSION="2.5.2"
@@ -103,6 +99,17 @@ VEJA_BASS_CAB_REF="master"
 # --- VeJa Marshall 1960 Cabinet LV2 plugin (pistomp fork) ---
 VEJA_1960_CAB_REPO="https://github.com/VeJa-Plugins/Marshall-1960.git"
 VEJA_1960_CAB_REF="master"
+
+# --- Ratatouille LV2 plugin (upstream prebuilt arm64 binary) ---
+RATATOUILLE_VERSION="0.9.12"
+RATATOUILLE_URL="https://github.com/brummer10/Ratatouille.lv2/releases/download/v${RATATOUILLE_VERSION}/Ratatouille.lv2-v${RATATOUILLE_VERSION}-linux-arm64.tar.xz"
+RATATOUILLE_SHA256="9eba7b230e0258e83571ba377ac940b621cf1e9f1d38061047cc27ebf7f609b6"
+
+# --- Neural Amp Modeler LV2 plugin (upstream prebuilt binary) ---
+# The rpi4 build. The rpi5 one uses instructions the Pi 3 and 4 do not have.
+NAM_LV2_VERSION="0.2.5"
+NAM_LV2_URL="https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v${NAM_LV2_VERSION}/neural_amp_modeler_lv2_rpi4.tgz"
+NAM_LV2_SHA256="8f5d67c1ad845a868a51bf843fc9f08708c89fa8964684e3b4cfcad9ef130705"
 
 # --- LV2 plugins tarball ---
 LV2_PLUGINS_URL="https://www.treefallsound.com/downloads/lv2plugins.tar.gz"

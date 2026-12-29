@@ -1,0 +1,31 @@
+#!/usr/bin/make -f
+
+BUNDLE = debian/temper-pistomp/usr/lib/lv2/Temper.lv2
+BUILD = obj-meson
+
+%:
+	dh $@ --buildsystem=meson --builddirectory=$(BUILD)
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-Dplugins=temper \
+		-Dbuild-juce5-only=true \
+		-Dlinux-headless=true \
+		-Dbuild-vst2=false \
+		-Dbuild-vst3=false
+
+# Meson builds only the .so; the TTL comes from running the generator on it.
+override_dh_auto_build:
+	dh_auto_build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o $(BUILD)/ttlgen libs/lv2-ttl-generator/*.c* $(LDFLAGS) -ldl
+	install -d $(BUILD)/ttl
+	cp $(BUILD)/ports-juce5/Temper-lv2.so $(BUILD)/ttl/Temper.so
+	cd $(BUILD)/ttl && ../ttlgen ./Temper.so
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	install -m 644 $(BUILD)/ttl/* $(BUNDLE)/
+	cp -r ports-juce5/temper/modgui-bundle/. $(BUNDLE)/
+	echo '<https://github.com/creativeintent/temper> rdfs:seeAlso <modgui.ttl> .' >> $(BUNDLE)/manifest.ttl
+
+override_dh_auto_test:

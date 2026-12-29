@@ -1,0 +1,7 @@
+ratatouille-lv2 (0.9.12-1~pre1) trixie; urgency=medium
+
+  * Package the upstream 0.9.12 release, which loads NAM A2
+    (SlimmableContainer) models. Replaces the 0.9.5 copy from
+    lv2plugins.tar.gz.
+
+ -- pi-gen-pistomp <noreply@github.com>  Tue, 22 Dec 2026 12:10:13 -0500
