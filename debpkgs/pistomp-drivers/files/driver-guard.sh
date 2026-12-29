@@ -36,4 +36,5 @@ guard() {
 }
 
 guard snd_soc_da7213 dlg,da721
+guard snd_soc_iqaudio_codec iqaudio,iqaudio-codec
 exit 0
