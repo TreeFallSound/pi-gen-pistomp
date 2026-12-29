@@ -89,6 +89,11 @@ jobs:
           done
           rm -rf site/db site/conf
 
+      - name: Publish changelogs
+        run: |
+          src/scripts/publish-changelogs.sh site \
+            "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+
       - name: Carry forward non-apt files
         run: |
           git clone --depth 1 --branch gh-pages \
@@ -97,7 +102,7 @@ jobs:
           for entry in current/* current/.nojekyll; do
             [ -e "${entry}" ] || continue
             case "$(basename "${entry}")" in
-              dists|pool|conf|db) ;;
+              dists|pool|changelogs|conf|db) ;;
               *) cp -a "${entry}" site/ ;;
             esac
           done

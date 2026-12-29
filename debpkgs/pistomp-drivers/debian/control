@@ -1,0 +1,16 @@
+Package: pistomp-drivers
+Section: kernel
+Priority: optional
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: curl, gcc, kmod, make, patch, xz-utils
+Depends: kmod
+Description: Patched kernel drivers for pi-Stomp
+ Carries fixes that Linux does not have yet, for the kernels pi-Stomp ships.
+ OTA never updates a pedal's kernel, so the fixes reach it from here. Each
+ module sits in updates/, which takes priority over the kernel's own copy, and
+ takes effect at the next boot. A kernel this package was not built for keeps
+ its own drivers.
+ .
+ snd-soc-da7213 (IQaudIO Codec): use the headphone charge pump settings the
+ datasheet recommends. The chip's own defaults distort loud signals.

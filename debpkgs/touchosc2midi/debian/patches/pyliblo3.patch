@@ -1,0 +1,13 @@
+Description: import liblo from pyliblo3, the maintained fork
+---
+--- a/touchosc2midi/touchosc2midi.py
++++ b/touchosc2midi/touchosc2midi.py
+@@ -23,7 +23,7 @@ import logging
+ import socket
+ import time
+ 
+-import liblo
++import pyliblo3 as liblo
+ import mido
+ 
+ from docopt import docopt

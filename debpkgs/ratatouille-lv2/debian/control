@@ -1,0 +1,14 @@
+Source: ratatouille-lv2
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+
+Package: ratatouille-lv2
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Ratatouille neural model and IR loader/mixer LV2 plugin
+ Loads and mixes two neural models (NAM, including A2, or AIDA-X) and two
+ impulse responses. Repackaged from the upstream arm64 release, without the
+ X11 UI: pi-Stomp uses the MOD-UI GUI.

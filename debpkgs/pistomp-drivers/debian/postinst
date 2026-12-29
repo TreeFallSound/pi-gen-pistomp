@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+# "triggered" covers a kernel installed after us: its .deb replaces modules.dep.
+case "$1" in
+    configure | triggered)
+        for dir in /usr/lib/modules/*/updates/pistomp; do
+            release="${dir#/usr/lib/modules/}"
+            release="${release%%/*}"
+            [ -d "/usr/lib/modules/$release/kernel" ] || continue
+            [ "$1" = configure ] && rm -f "$dir"/*.disabled
+            depmod "$release" || echo "pistomp-drivers: depmod failed for $release" >&2
+        done
+        ;;
+esac
+
+if [ "$1" = configure ]; then
+    # House style: plain ln -sf, no deb-systemd-helper — an upgrade must
+    # never start or restart anything. Runs at next boot.
+    mkdir -p /etc/systemd/system/multi-user.target.wants
+    ln -sf /usr/lib/systemd/system/pistomp-driver-guard.service \
+        /etc/systemd/system/multi-user.target.wants/pistomp-driver-guard.service
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload || true
+    fi
+fi

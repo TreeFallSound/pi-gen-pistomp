@@ -20,12 +20,15 @@ install -m 644 files/alsa-base.conf ${ROOTFS_DIR}/etc/modprobe.d
 # Pre-seed ALSA mixer state so alsa-restore.service has the correct IQAudio
 # DAC gains on first boot, before firstboot.service runs.
 mkdir -p ${ROOTFS_DIR}/var/lib/alsa
-install -m 644 files/iqaudiocodec.state ${ROOTFS_DIR}/var/lib/alsa/asound.state
+install -m 644 ${ROOTFS_DIR}/usr/lib/pistomp/alsa/iqaudiocodec.state ${ROOTFS_DIR}/var/lib/alsa/asound.state
 
 # Extras: utility scripts for the user (expression pedal toggle, instrument
 # downloads, pedalboard repo swap, CPU mitigation tuning)
 install -d ${ROOTFS_DIR}/home/${FIRST_USER_NAME}/extras
 install -m 755 files/extras/*.sh ${ROOTFS_DIR}/home/${FIRST_USER_NAME}/extras/
+
+# Not in /tmp: on_chroot mounts a tmpfs there.
+install -m 755 files/factory-packages.py "${ROOTFS_DIR}/root/factory-packages.py"
 
 on_chroot << EOF
 set -o pipefail
@@ -96,44 +99,19 @@ ls /home/${FIRST_USER_NAME}/.lv2/ > /etc/pistomp/factory-lv2-bundles.list
 mkdir -p /opt/pistomp/pi-stomp/setup/nam
 cp /pistomp-cache/T3K-sweep-v3.wav /opt/pistomp/pi-stomp/setup/nam/T3K-sweep-v3.wav
 
-# Factory package versions for pistomp-recovery baseline
-mkdir -p /etc/pistomp
-dpkg-query -W -f='{"\${Package}": "\${Version}"}\n' \
-    hylia \
-    jack2-pistomp \
-    mod-host-pistomp \
-    amidithru \
-    mod-midi-merger \
-    mod-ttymidi \
-    sfizz-pistomp \
-    fluidsynth-headless \
-    lcd-splash \
-    lg-pistomp \
-    jack-capture \
-    libfluidsynth2-compat \
-    pi-stomp \
-    mod-ui \
-    pistomp-recovery \
-    rpi-preseed \
-    jackbridge \
-    browsepy \
-    touchosc2midi \
-    ffmpeg-pistomp \
-    cabsim-lv2 \
-    veja-bass-cab-lv2 \
-    veja-1960-cab-lv2 \
-    pistomp-usb-automount \
-    pistomp-wifi \
-    pistomp-memory \
-    | python3 -c "
-import sys, json
-pkgs = {}
-for line in sys.stdin:
-    line = line.strip()
-    if line:
-        pkgs.update(json.loads(line))
-print(json.dumps(pkgs, indent=2))
-" > /etc/pistomp/factory-packages.list
+# Record installed versions and remove any names no longer installed.
+python3 /root/factory-packages.py /etc/pistomp/factory-package-names.list \
+    /etc/pistomp/factory-packages.list
+rm /root/factory-packages.py
+
+# Keep the factory .debs: the apt repo drops a version once a newer one is out,
+# and pistomp-recovery rolls back to these.
+mkdir -p /opt/pistomp/factory-debs
+(
+    cd /opt/pistomp/factory-debs
+    xargs dpkg-query -W -f='\${Package}=\${Version}\n' < /etc/pistomp/factory-package-names.list \
+        | xargs apt-get download -qq
+)
 
 # ---------- pistomp-recovery factory state ----------
 # Create the recovery directory so pistomp-recovery can write its package
@@ -178,20 +156,6 @@ chown -R ${FIRST_USER_NAME}:${FIRST_USER_NAME} /home/${FIRST_USER_NAME}/.pistomp
 chown -R ${FIRST_USER_NAME}:${FIRST_USER_NAME} /home/${FIRST_USER_NAME}/data/.pedalboards
 
 EOF
-
-# Stash factory .deb files so pistomp-recovery can rollback to factory versions
-# even after reprepro has replaced them with newer OTA releases.
-# The apt cache still contains these debs from the stage2 install; they are
-# cleaned by export-image/02-set-sources/01-run.sh, which runs later.
-install -d -m 755 "${ROOTFS_DIR}/opt/pistomp/factory-debs"
-for pkg in \
-    hylia jack2-pistomp mod-host-pistomp amidithru mod-midi-merger \
-    mod-ttymidi sfizz-pistomp fluidsynth-headless lcd-splash lg-pistomp \
-    jack-capture libfluidsynth2-compat browsepy touchosc2midi mod-ui \
-    pi-stomp pistomp-recovery rpi-preseed jackbridge ffmpeg-pistomp cabsim-lv2 veja-bass-cab-lv2 veja-1960-cab-lv2 pistomp-usb-automount pistomp-wifi pistomp-memory; do
-    find "${ROOTFS_DIR}/var/cache/apt/archives" -maxdepth 1 -name "${pkg}_*.deb" \
-        -exec install -m 644 {} "${ROOTFS_DIR}/opt/pistomp/factory-debs/" \; 2>/dev/null || true
-done
 
 # Version info for .osbuild — use the dpkg package version (no .git shipped).
 software_version=$(on_chroot <<EOF

@@ -1,8 +1,14 @@
-pistomp-audio (1.1.0-5~pre3) trixie; urgency=medium
+pistomp-audio (1.1.0-5~pre4) trixie; urgency=medium
 
   * Use JACK reload for device changes on the opt-in host and add a manual refresh command.
 
- -- Cam Gorrie <sastraxi@gmail.com>  Sun, 20 Dec 2026 19:36:03 +0000
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 29 Dec 2026 21:27:37 +0000
+
+pistomp-audio (1.1.0-5~pre3) trixie; urgency=medium
+
+  * New IQaudio codec levels, on new and existing pedals: the DAC at 0 dB instead of +1.5 dB, which clipped loud signals, and no clicks when input gain changes. Existing pedals become 1.5 dB quieter.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 23 Dec 2026 02:26:35 -0500
 
 pistomp-audio (1.1.0-5~pre2) trixie; urgency=medium
 
