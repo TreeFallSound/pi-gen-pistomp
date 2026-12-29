@@ -113,7 +113,7 @@ NAM_LV2_SHA256="8f5d67c1ad845a868a51bf843fc9f08708c89fa8964684e3b4cfcad9ef130705
 
 # --- Parametric Amp LV2 plugin ---
 PARAMETRIC_AMP_REPO="https://github.com/sastraxi/parametric-amp-lv2.git"
-PARAMETRIC_AMP_REF="761b0c4ef387ed18ef086a8edbb33c77c2c8d6ff"
+PARAMETRIC_AMP_REF="a283a0b25e090db369f69163ee8c32210d6f802a"
 
 # --- LV2 plugins tarball ---
 LV2_PLUGINS_URL="https://www.treefallsound.com/downloads/lv2plugins.tar.gz"
