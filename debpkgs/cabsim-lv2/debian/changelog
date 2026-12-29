@@ -1,3 +1,9 @@
+cabsim-lv2 (1.1.1-6~pre1) trixie; urgency=medium
+
+  * Fix a rare fault where the cab put out a huge constant signal until it was reloaded.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 29 Dec 2026 21:29:09 +0000
+
 cabsim-lv2 (1.1.1-5) trixie; urgency=medium
 
   * Add debian/copyright documenting assumed ISC license.

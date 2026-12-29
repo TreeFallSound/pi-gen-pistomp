@@ -1,0 +1,17 @@
+Fill the last bin of the inverse FFT
+
+A real transform of SIZE samples has SIZE/2 + 1 bins. The last one was never
+written, so the output carried whatever was in that memory: usually nothing,
+sometimes a huge constant signal.
+
+--- a/cabsim/source/cabsim.c
++++ b/cabsim/source/cabsim.c
+@@ -130,7 +130,7 @@
+     fftwf_execute(IRfft);
+ 
+     //complex multiplication
+-    for(m = 0; m < ((n_samples / 2) * multiplier) ;m++)
++    for(m = 0; m <= ((n_samples / 2) * multiplier) ;m++)
+     {
+         //real component
+         convolved[m][REAL] = outComplex[m][REAL] * IRout[m][REAL] - outComplex[m][IMAG] * IRout[m][IMAG];
