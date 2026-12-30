@@ -1,0 +1,34 @@
+From 0c79d843a4eb63623bcb354466c288889e677ca8 Mon Sep 17 00:00:00 2001
+From: Cam Gorrie <sastraxi@gmail.com>
+Date: Tue, 29 Dec 2026 19:47:39 -0500
+Subject: [PATCH] ASoC: da7213: keep the codec's automatic resync on
+
+PC_COUNT resets to 0x02 on the chip: PC_RESYNC_AUTO is set. The driver's
+register defaults say 0x00, so its first update of PC_FREERUN also clears
+PC_RESYNC_AUTO. If the filters then start out of step with the DAI, they
+stay that way until the stream restarts.
+
+Seen on a Raspberry Pi 5 with an IQaudIO Codec (DA7212): every left
+channel sample arrived with the sign bit of the sample before it, so each
+zero crossing became a near full scale spike. Writing 0x02 to PC_COUNT
+while the stream ran cleared it at once.
+---
+ sound/soc/codecs/da7213.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sound/soc/codecs/da7213.c b/sound/soc/codecs/da7213.c
+index e87787c..a518f12 100644
+--- a/sound/soc/codecs/da7213.c
++++ b/sound/soc/codecs/da7213.c
+@@ -1261,7 +1261,7 @@ static const struct reg_default da7213_reg_defaults[] = {
+ 	{ DA7213_IO_CTRL, 0x00 },
+ 	{ DA7213_GAIN_RAMP_CTRL, 0x00},
+ 	{ DA7213_MIC_CONFIG, 0x00 },
+-	{ DA7213_PC_COUNT, 0x00 },
++	{ DA7213_PC_COUNT, 0x02 },
+ 	{ DA7213_CP_VOL_THRESHOLD1, 0x32 },
+ 	{ DA7213_CP_DELAY, 0x95 },
+ 	{ DA7213_CP_DETECTOR, 0x00 },
+-- 
+2.50.1 (Apple Git-155)
+

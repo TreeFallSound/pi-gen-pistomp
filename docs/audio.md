@@ -66,6 +66,8 @@ OTA never updates a pedal's kernel, so `pistomp-drivers` ships replacement modul
 
 `snd-soc-da7213` is the only one so far. The IQaudio codec's output amp runs from half its supply until the signal is loud, and the chip's default switches it over only after it has clipped. Between about -5.5 and -1.5 dBFS at 0 dB output volume that adds up to 15% distortion. The patch sets the threshold and hold time the datasheet recommends.
 
+A second patch keeps the codec's automatic resync on. The driver had the wrong reset value for `PC_COUNT` and switched it off by accident, so a codec that started out of step stayed that way: every In1 sample arrived with the previous sample's sign, heard as harsh distortion with a red In1 LED. `amixer` and the driver's register dump both look normal during that fault. Record the input and check the sign bit instead, with a signal playing.
+
 - **Add a line to `debpkgs/pistomp-drivers/kernels` when the kernel changes, and keep the old ones.** The package builds for every kernel listed there. Removing one takes the fix away from the pedals that still run it.
 - **A driver that fails to load must not leave the pedal silent.** `pistomp-driver-guard` loads ours before anything needs the card. If that fails it loads the kernel's copy and disables ours until the package is next installed. If power is lost halfway, the next boot finishes the job.
 - **The codec keeps its registers through a warm reboot.** To compare drivers, power the pedal off.
