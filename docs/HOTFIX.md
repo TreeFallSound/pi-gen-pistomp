@@ -8,7 +8,11 @@ How to ship one fix without releasing everything else on main. For pi-stomp and 
    ```bash
    uv run --no-project tools/release.py revision "Fixed the tuner freezing."
    ```
-   This raises the number after the dash: 3.4.2-0 becomes 3.4.2-1.
+   This raises the number after the dash: 3.4.2-0 becomes 3.4.2-1. The note is one plain-text bullet; Markdown is not stripped.
+
+   In pi-stomp the cherry-pick conflicts in `CHANGELOG.md`, and the incoming side is all of main's `[Unreleased]`. Keep the release branch's file (`git checkout HEAD -- CHANGELOG.md`, then `git cherry-pick --continue`). Leave the bullet on main: the next release lists the fix again.
+
+   After merging a pi-stomp release, tag the branch tip and push the tag: `git tag hotfix/3.4.2-1 origin/<release branch>`. `util/expand-git.sh` on a pedal fetches only main and tags, so without it the script fails. Do not use a `v*` name.
 4. **Publish it.** In this repo, open a PR that changes the branch in `debpkgs/<pkg>/source` from main to the release branch. The plan check must list your version as a release. Merge, and wait for the packages workflow to finish.
 5. **Revert that PR.** Until you do, nothing new on the package's main is published.
 6. **Copy the changelog entry back to main.** In the package's repo, on a new branch from main, run `release.py port origin/<release branch>` and open a PR. Never do this before step 4 has published: everything on main could ship as the hotfix.
