@@ -63,7 +63,8 @@ ExecStart=/opt/pistomp/venvs/mod-ui/bin/mod-ui
 # mod-ui answers on its port seconds after it starts; until then the web interface
 # stage is still running, and units ordered after this one must not start.
 # systemd does not end this wait when mod-ui dies, and OnFailure= needs quick failures.
-ExecStartPost=/bin/bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/80) 2>/dev/null; do kill -0 "$MAINPID" 2>/dev/null || exit 1; sleep 0.25; done'
+# Not kill -0: at boot this can run while mod-ui is still root's, and is refused.
+ExecStartPost=/bin/bash -c 'until (exec 3<>/dev/tcp/127.0.0.1/80) 2>/dev/null; do [ -e "/proc/$MAINPID/status" ] || exit 1; sleep 0.25; done'
 User=pistomp
 Group=pistomp
 Restart=always
