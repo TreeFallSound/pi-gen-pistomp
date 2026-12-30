@@ -1,3 +1,9 @@
+pistomp-drivers (1.0.0-1~pre2) trixie; urgency=medium
+
+  * Keep the IQaudio codec's automatic resync on. Without it, a bad start could leave input 1 badly distorted until audio restarted.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 30 Dec 2026 01:42:20 +0000
+
 pistomp-drivers (1.0.0-1~pre1) trixie; urgency=medium
 
   * Initial release: snd-soc-da7213 for kernel 6.18.36-1, with the headphone
