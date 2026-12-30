@@ -63,6 +63,7 @@ class AudioSelect(unittest.TestCase):
         self.cards_text = []
         for name, value in [
             ("JACK_DEFAULTS", str(tmp / "jack")),
+            ("JACK_BACKEND", str(tmp / "run" / "jack-backend")),
             ("ASOUND", str(tmp / "asound")),
             ("CONFIG_TXT", str(tmp / "boot" / "config.txt")),
             ("HAT_STATES", str(tmp / "hats")),
@@ -72,13 +73,19 @@ class AudioSelect(unittest.TestCase):
         ]:
             self.enterContext(mock.patch.object(self.m, name, value))
         self.success_exit = "SIGKILL"
+        self.can_reload = "no"
+        self.status_after_reload = None
         self.systemctl = []
         real_run = self.m.subprocess.run
 
         def run(args, **kw):
             if args[0] == "systemctl":
                 self.systemctl.append(args[1:])
-                out = self.success_exit if args[1] == "show" else ""
+                out = ""
+                if args[1] == "show":
+                    out = self.can_reload if args[4] == "CanReload" else self.success_exit
+                if args[1] == "reload" and self.status_after_reload is not None:
+                    self.publish_backend(self.status_after_reload)
                 return self.m.subprocess.CompletedProcess(args, 0, out, "")
             return real_run(args, **kw)
 
@@ -111,6 +118,11 @@ class AudioSelect(unittest.TestCase):
 
     def jack(self):
         return (self.tmp / "jack").read_text()
+
+    def publish_backend(self, restart_needed):
+        tmp = self.tmp / "run" / "jack-backend.tmp"
+        tmp.write_text(f"BACKEND=alsa\nRESTART_NEEDED={restart_needed}\n")
+        tmp.replace(self.m.JACK_BACKEND)
 
     # --- list ---
 
@@ -164,13 +176,45 @@ class AudioSelect(unittest.TestCase):
         self.assertEqual((code, err), (0, ""))
         self.assertIn('JACK_DEVICE="hw:CARD=UR22C"\n', self.jack())
         self.assertIn('JACK_NPERIODS="2"\n', self.jack())
-        self.assertEqual(self.systemctl[1:], [["kill", "-s", "KILL", "jack"], ["--no-block", "restart", "jack"]])
+        self.assertEqual(self.systemctl[2:], [["kill", "-s", "KILL", "jack"], ["--no-block", "restart", "jack"]])
 
     def test_device_on_an_old_unit_restarts_without_sigkill(self):
         self.ur22c()
         self.success_exit = ""
         self.assertEqual(self.run_main("device", "hw:CARD=UR22C")[0], 0)
-        self.assertEqual(self.systemctl[1:], [["--no-block", "restart", "jack"]])
+        self.assertEqual(self.systemctl[2:], [["--no-block", "restart", "jack"]])
+
+    def test_device_reloads_without_restarting_on_a_compatible_host(self):
+        self.ur22c()
+        self.can_reload = "yes"
+        self.status_after_reload = "0"
+        self.assertEqual(self.run_main("device", "hw:CARD=UR22C")[0], 0)
+        self.assertIn('JACK_DEVICE="hw:CARD=UR22C"\n', self.jack())
+        self.assertEqual(self.systemctl[1:], [["start", "jack"], ["reload", "jack"]])
+
+    def test_refresh_restarts_only_when_the_host_requests_it(self):
+        self.can_reload = "yes"
+        self.publish_backend("0")
+        self.status_after_reload = "1"
+        before = self.jack()
+        self.assertEqual(self.run_main("refresh")[0], 0)
+        self.assertEqual(self.jack(), before)
+        self.assertEqual(self.systemctl[1:3], [["start", "jack"], ["reload", "jack"]])
+        self.assertEqual(self.systemctl[4:], [["kill", "-s", "KILL", "jack"], ["--no-block", "restart", "jack"]])
+
+    def test_refresh_refuses_stale_restart_status(self):
+        self.can_reload = "yes"
+        self.publish_backend("1")
+        code, _, err = self.run_main("refresh")
+        self.assertEqual(code, 1)
+        self.assertIn("new backend status", err)
+        self.assertEqual(self.systemctl[1:], [["start", "jack"], ["reload", "jack"]])
+
+    def test_refresh_does_not_restart_a_stock_unit(self):
+        code, _, err = self.run_main("refresh")
+        self.assertEqual(code, 1)
+        self.assertIn("cannot reload", err)
+        self.assertEqual(len(self.systemctl), 1)
 
     def test_device_refusals_leave_the_file(self):
         self.ur22c()
