@@ -51,7 +51,7 @@ If you followed the directions above, you're on the stable release channel. To t
 
 ### Alternative installation: manual download + pistomp.conf
 
-Download the image above and flash it using your preferred method. All customization is done via `pistomp.conf` on the boot partition after flashing:
+Download your chosen pi-Stomp OS release from the Releases section of this repository, then flash it using your preferred method. All customization is done via `pistomp.conf` on the boot partition after flashing:
 
 | Setting | Meaning | Default |
 | :--- | :--- | :--- |
