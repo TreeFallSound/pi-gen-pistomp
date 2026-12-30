@@ -10,5 +10,5 @@ Package: i2s-faultline-lv2
 Architecture: arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: I2S FAULTLINE distortion LV2 plugin
- Puts a spike wherever the signal crosses zero. As Gain goes up, the loudest
- playing breaks up first.
+ Puts a spike wherever the signal crosses zero. As Gain goes up, the loudest,
+ brightest playing breaks up first.
