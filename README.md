@@ -1,18 +1,10 @@
 # pi-gen-pistomp
 
-Builds the OS that [pi-Stomp](https://github.com/TreeFallSound/pi-stomp) runs on: a bootable Raspberry Pi OS image with real-time kernel, the [MOD audio](https://github.com/TreeFallSound/mod-ui) stack, and pi-Stomp! (hardware controller) application pre-installed.
+Builds the OS that [pi-Stomp](https://github.com/TreeFallSound/pi-stomp) runs on: a bootable Raspberry Pi OS image (debian trixie) with real-time kernel, the [MOD audio](https://github.com/TreeFallSound/mod-ui) stack, and pi-Stomp! (hardware controller) application pre-installed.
 
 ## Quick start
 
-| Hardware | Image | Release |
-| :--  | :--- | :--- |
-| v2/v3 | `pistompOS-3.3.3.img.xz` | [Release](https://github.com/TreeFallSound/pi-gen-pistomp/releases/tag/release%2F3.3.3) |
-
 If you just built your pi-Stomp! and are looking for the official software, you've come to the right place.
-
-### Option A — Flash with customization wizard (recommended)
-
-Uses Raspberry Pi Imager's built-in wizard to set WiFi, hostname, and password at flash time, so you don't have to edit any files manually unless you want to change advanced settings.
 
 1. Open [Raspberry Pi Imager](https://github.com/raspberrypi/rpi-imager/releases) (v2.0.11 or newer required for customization).
 2. Click **App Options** → **Content Repository** → **EDIT**.
@@ -21,34 +13,45 @@ Uses Raspberry Pi Imager's built-in wizard to set WiFi, hostname, and password a
    https://treefallsound.github.io/pi-gen-pistomp/imager/pistomp-stable.json
    ```
 4. Click **APPLY & RESTART**.
-5. **Choose OS** → select **pi-Stomp OS** from the list.
-6. Click **EDIT SETTINGS** (gear icon) to set WiFi, hostname, password, and SSH keys.
-7. **Choose storage** → select your microSD card → **WRITE**.
+5. Select the appropriate Raspberry Pi device from the list (v3 ships with a Pi 5).
+6. Choose the pi-Stomp OS, which is the first on the list, then select your microSD card.
+7. Proceed to Customization to set WiFi, hostname, password, and SSH keys.
 
-#### Pre-release images
+Write to wipe and flash the card with OS and your customizations applied.
 
-Two pre-release URLs are available if you want to help us test new changes. Both are likely to have (literal) show-stopper issues, so please don't take them on stage with you.
+### Pre-release images
 
-Release candidates — the next stable image, built from the same packages it will ship with:
+Two pre-release URLs are available if you want to help us test new changes:
 
 ```
+# the next stable image
 https://treefallsound.github.io/pi-gen-pistomp/imager/pistomp-rc.json
-```
 
-Testing images — also carry pre-release packages, and keep receiving them over the air, and are unlikely to be stable:
-
-```
+# pre-release packages + OTA testing channel
 https://treefallsound.github.io/pi-gen-pistomp/imager/pistomp-testing.json
 ```
 
-### Option B — Manual download + pistomp.conf
+## Installing the card and first boot
 
-Download the image above and flash it like any other `.img.xz`. All customization is done via `pistomp.conf` on the boot partition after flashing.
+The microSD card slot on the pi-Stomp is on the mainboard inside the enclosure. Remove the four chassis screws, insert the flashed card, close the enclosure, and power on.
 
-1. Open Raspberry Pi Imager.
-2. **Choose OS** → **Use custom** → select the `pistompOS-<version>.img.xz` file.
-3. **Choose storage** → select your microSD card → **WRITE**.
-4. After flashing, the card's boot partition mounts as a small FAT volume. Open `pistomp.conf` on it and edit:
+**First boot can take up to a minute** to complete, depending on the speed of your microSD card.
+
+## Updates and Release Channels
+
+Pedals update over the air from an apt repository this repo publishes, through the "Update packages" menu in recovery or with standard debian practices (e.g. `sudo apt-get update && sudo apt-get upgrade`).
+
+If you followed the directions above, you're on the stable release channel. To try pre-release packages, change channels in the Recovery app (available via the System menu). See [`docs/OTA.md`](./docs/OTA.md) for more information on release channels.
+
+## Contributing
+
+[`AGENTS.md`](./AGENTS.md) is the front page for people and coding agents alike: how the repo fits together, its rules, and which doc to read before changing each part.
+
+## Advanced topics
+
+### Alternative installation: manual download + pistomp.conf
+
+Download the image above and flash it using your preferred method. All customization is done via `pistomp.conf` on the boot partition after flashing:
 
 | Setting | Meaning | Default |
 | :--- | :--- | :--- |
@@ -62,13 +65,7 @@ Download the image above and flash it like any other `.img.xz`. All customizatio
 | `JACK_SAMPLE_RATE` | JACK audio sample rate in Hz. | `"48000"` |
 | `JACK_PERIOD` | Buffer frames. Lower = less latency. Powers-of-two: `64`, `128`, `256`. | `128` on Pi 5, `256` otherwise |
 
-### Step 3 — Install the card and boot
-
-The microSD card slot on the pi-Stomp is on the **mainboard inside the enclosure** — you'll need to open the enclosure to access it. Insert the flashed card, close the enclosure, and power on.
-
-**First boot takes up to a minute** to complete. During this time `firstboot.sh` writes your `pistomp.conf` settings to system files, expands the filesystem to fill the card, and initializes audio services. The LCD will update to let you know what it's working on, but keep in mind that the LCD will never turn off as long as there is power, so the display may be stale.
-
-## JACK settings after first boot
+### JACK settings after first boot
 
 JACK parameters are always read from `/etc/default/jack` (written once by `firstboot.sh`, defaults filled by `jackdrc` at every boot). To change them:
 
@@ -80,7 +77,7 @@ sudo systemctl restart jack
 
 Any key left empty in `/etc/default/jack` falls back to a per-model default in `jackdrc` — you only need to set what you want to override.
 
-## Building an image from scratch
+### Building an image from scratch
 
 You need Docker and about 20 GB of free disk. On x86_64 Linux, also install `qemu-user-static` and `binfmt-support`.
 
@@ -97,11 +94,3 @@ To change what goes into the image:
 - **Our own packages**: [`debpkgs/`](./debpkgs/README.md)
 - **Sources and versions**: `debpkgs/<pkg>/source` and `config.sh`
 - **pi-stomp**: `./build-package-docker.sh pi-stomp --source <your checkout>`
-
-## Updates
-
-Pedals update over the air from an apt repository this repo publishes, through the "Update packages" menu in recovery or with `sudo apt-get update && sudo apt-get upgrade`. To try pre-release packages, run `sudo ~/extras/set-release-channel.sh testing` on the pedal, and `stable` to go back. [`docs/OTA.md`](./docs/OTA.md) explains the channels.
-
-## Contributing
-
-[`AGENTS.md`](./AGENTS.md) is the front page for people and coding agents alike: how the repo fits together, its rules, and which doc to read before changing each part.
