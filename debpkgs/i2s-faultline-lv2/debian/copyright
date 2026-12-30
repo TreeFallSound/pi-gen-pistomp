@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: i2s-faultline-lv2
+Source: https://github.com/sastraxi/i2s-faultline-lv2
+
+Files: *
+Copyright: Cam Gorrie
+ Mike Oliphant and contributors (pedal artwork and layout)
+License: GPL-3
+Comment: See CREDITS.md.
+
+License: GPL-3
+ On Debian systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.
