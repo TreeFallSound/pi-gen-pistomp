@@ -523,8 +523,18 @@ def provenance(p: Package, kind: str, version: str) -> dict:
 # --- plan -------------------------------------------------------------------
 
 
+def ci_failed(upstream: dict | None, token: str | None) -> bool:
+    """Whether CI failed on the commit. False while it runs, or if there is none."""
+    repo = _github_repo((upstream or {}).get("repo"))
+    if not repo or upstream["kind"] != "branch" or repo.split("/")[0] != DEFAULT_REPO.split("/")[0]:
+        return False
+    runs = _get(f"https://api.github.com/repos/{repo}/actions/runs?event=push&head_sha={upstream['sha']}", token)
+    # A source repo starts this workflow from a run that has not finished yet.
+    return any(r["conclusion"] in ("failure", "timed_out", "startup_failure") for r in runs["workflow_runs"])
+
+
 def plan(pkgs: dict[str, Package], rels: Releases, stamp: str, token: str | None) -> dict:
-    builds, keep, drop = [], [], []
+    builds, keep, drop, held = [], [], [], []
     for name in sorted(pkgs):
         p = pkgs[name]
         release = rels.by_tag.get(tag_for(name, p.version))
@@ -543,6 +553,11 @@ def plan(pkgs: dict[str, Package], rels: Releases, stamp: str, token: str | None
                 keep.append(name)
                 continue
             kind, version = "snapshot", f"{p.version}+snap{stamp}"
+        if ci_failed(p.record["upstream"], token):
+            held.append(f"{name} {version}")
+            if snap:
+                keep.append(name)
+            continue
         builds.append(
             {
                 "pkg": name,
@@ -560,7 +575,7 @@ def plan(pkgs: dict[str, Package], rels: Releases, stamp: str, token: str | None
         )
     current = {a["name"].split(".inputs.json")[0] for a in (rels.unstable or {}).get("assets", []) if a["name"].endswith(".inputs.json")}
     drop += sorted(current - set(pkgs))
-    return {"stamp": stamp, "builds": builds, "keep": keep, "drop": sorted(set(drop))}
+    return {"stamp": stamp, "builds": builds, "keep": keep, "drop": sorted(set(drop)), "held": held}
 
 
 # --- select -----------------------------------------------------------------

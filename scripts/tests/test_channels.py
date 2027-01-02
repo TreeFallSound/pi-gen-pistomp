@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import channels  # noqa: E402
@@ -121,6 +122,26 @@ class PlanSelectTest(unittest.TestCase):
         })
         self.assertEqual(out["keep"], ["d"])
         self.assertEqual(out["drop"], ["a", "gone"])
+
+    def test_a_failed_ci_holds_a_package_and_keeps_its_snapshot(self):
+        conclusions = {"red": "failure", "green": "success", "running": None}
+        pkgs = {}
+        for name in conclusions:
+            pkgs[name] = self.pkg(name, "1.0-1", "new")
+            pkgs[name].record = {"upstream": {
+                "repo": f"https://github.com/TreeFallSound/{name}.git", "ref": "main", "sha": name, "kind": "branch",
+            }}
+        rels = self.releases([rel(f"debpkg/{n}/1.0-1") for n in pkgs], ["red.inputs.json"])
+        self.inputs = {"unstable": {"red": {"hash": "old", "base_version": "1.0-1"}}}
+
+        def runs(url, token):
+            return {"workflow_runs": [{"conclusion": conclusions[url.rsplit("=", 1)[1]]}]}
+
+        with mock.patch.object(channels, "_get", runs):
+            out = channels.plan(pkgs, rels, "202701010723", None)
+        self.assertEqual([b["pkg"] for b in out["builds"]], ["green", "running"])
+        self.assertEqual(out["held"], ["red 1.0-1+snap202701010723"])
+        self.assertEqual((out["keep"], out["drop"]), (["red"], []))
 
     def test_adopted_release_drops_its_snapshot(self):
         p = self.pkg("e", "1.0-1", "h-e")
