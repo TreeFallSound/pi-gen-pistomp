@@ -1,0 +1,83 @@
+mod-host-pistomp (0.10.6-10) trixie; urgency=medium
+
+  * Depend on libzita-convolver4, which the factory Amp Profiler and ZamVerb plugins need to load. Fixes TreeFallSound/pi-gen-pistomp#125.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 22 Dec 2026 16:59:59 +0000
+
+mod-host-pistomp (0.10.6-9) trixie; urgency=medium
+
+  * Drop the boot splash calls from mod-host.service; lcd-splash ships them as a drop-in.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
+mod-host-pistomp (0.10.6-8) trixie; urgency=medium
+
+  * Set MOD_USER_FILES_DIR in mod-host.service so LV2 plugins that write recordings (brummer Record-Mono/Mini, Neural Record) land in /home/pistomp/data/user-files/Audio Recordings instead of their hardcoded /data/user-files fallback. Fixes TreeFallSound/pi-stomp#267.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 13 Dec 2026 23:37:28 +0000
+
+mod-host-pistomp (0.10.6-7) trixie; urgency=medium
+
+  * Unload the mod-midi-merger and mod-midi-broadcaster internal clients in
+    effects_finish before closing the global JACK client. mod-host loads
+    them on demand in aggregated MIDI mode but never unloaded them, so on
+    shutdown JACK was left waiting on internal clients belonging to a client
+    that had gone away.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 01 Sep 2026 21:39:02 +0000
+
+mod-host-pistomp (0.10.6-6) trixie; urgency=medium
+
+  * Restore aggregated MIDI mode. The 0.10.6-5 build resolved no jack >=
+    1.9.0 at compile time, so upstream's Makefile left -DHAVE_JACK2
+    undefined and compiled out the body of effects_aggregated_midi_enable.
+    mod-host therefore never loaded mod-midi-merger or
+    mod-midi-broadcaster as JACK internal clients: MOD-UI drew the
+    All MIDI In port, but cables dragged from it connected to a JACK port
+    that did not exist, and silently failed. Audio and separated-mode MIDI
+    were unaffected, which is why it went unnoticed.
+  * Assert HAVE_JACK2 at build time (pkg-config check before the build,
+    jack_internal_client_load symbol check after) so a feature-stripped
+    binary can never ship again.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 18 Aug 2026 02:59:38 +0000
+
+mod-host-pistomp (0.10.6-5) trixie; urgency=medium
+
+  * Close the JACK client before freeing buffers the plugin still writes (heap corruption on pedalboard load).
+  * Fix segfault relaying a zero-size Path property (NAM with no model selected).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 18 Jul 2026 15:13:00 -0400
+
+mod-host-pistomp (0.10.6-4) trixie; urgency=medium
+
+  * Point mod-host.service splash at the per-stage image.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 14 Jul 2026 03:42:39 +0000
+
+mod-host-pistomp (0.10.6-3) trixie; urgency=medium
+
+  * Ship mod-host.service from the .deb (was installed untracked by
+    stage2/05-pistomp/01-run.sh, so apt upgrades never updated it).
+    Enablement still via the stage2 ln -sf to multi-user.target.wants.
+  * Add PIDFile=/tmp/mod-host.pid so systemd tracks the forked daemon
+    (Type=forking) and can attribute crashes to the unit instead of
+    staying stuck in 'activating' with Result=success.
+  * Wrap ExecStart with 'stdbuf -oL -eL' so printf/fprintf reaches
+    journald on crash instead of sitting in a block-buffered stdout pipe,
+    giving pistomp-recovery's log viewer actual tracebacks to show.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sun, 05 Jul 2026 00:00:00 +0000
+
+mod-host-pistomp (0.10.6-2) trixie; urgency=medium
+
+  * Bump to track upstream branch HEAD.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 27 Jun 2026 04:19:45 +0000
+
+mod-host-pistomp (0.10.6-1) trixie; urgency=medium
+
+  * Initial package. Forked from moddevices/mod-host, fix/effect-drain-midi
+    branch.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

@@ -1,0 +1,21 @@
+Changelogs: https://treefallsound.github.io/pi-gen-pistomp/changelogs/@CHANGEPATH@
+Origin: pistomp
+Label: pistomp
+Suite: trixie-testing
+Codename: trixie-testing
+Date: Sat, 02 Jan 2027 06:04:44 UTC
+Architectures: arm64
+Components: main
+Description: pi-Stomp custom packages (pre-release channel)
+MD5Sum:
+ b5da00d5976b7c3f229c653d7c15af02 11294 main/binary-arm64/Packages
+ 249e2e0b54ad9377b9af64b69dde1230 4655 main/binary-arm64/Packages.gz
+ cbf45a07229e4bd2467e274ced2be9eb 151 main/binary-arm64/Release
+SHA1:
+ 156564afba0f5ddf2cd39e1f4556c5a7b6d30cd8 11294 main/binary-arm64/Packages
+ 0d7b444834eb637f573f455d00c44f5968ea6880 4655 main/binary-arm64/Packages.gz
+ 4bc0db4d662bc4d2694970b9aa83088784a2420d 151 main/binary-arm64/Release
+SHA256:
+ d0af76a2e7823d2a095ebc011e479f3d043b98202a9df72c5a92a5f289895000 11294 main/binary-arm64/Packages
+ 7e5ce312d242c137922df39093bbf293d0f2ba11c661cce5c9c102fcbdaf5117 4655 main/binary-arm64/Packages.gz
+ 0d16da48e2557c9606f5638c13ac1690ccfda705119f36418a4950f899a717e4 151 main/binary-arm64/Release

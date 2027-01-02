@@ -1,0 +1,20 @@
+sfizz-pistomp (1.2.3-9) trixie; urgency=medium
+
+  * Cap generated controllers.ttl at MIDI_CC_COUNT=142 (14 extended-CC
+    parameters instead of 384).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 05 Sep 2026 15:58:11 +0000
+
+sfizz-pistomp (1.2.3-8) trixie; urgency=medium
+
+  * Add quilt to Build-Depends.
+
+ -- pi-gen-pistomp <noreply@github.com>  Thu, 25 Jun 2026 18:04:57 +0000
+
+sfizz-pistomp (1.2.3-7) trixie; urgency=medium
+
+  * Minimal headless LV2-only build for pi-Stomp.
+  * Add MOD Audio file type annotations (add-mod-filetype.patch).
+  * Disable system abseil/pugixml to avoid GCC 14 / version conflicts.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

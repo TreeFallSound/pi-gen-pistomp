@@ -1,0 +1,248 @@
+Package: cabsim-lv2
+Version: 1.1.1-6~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 411
+Depends: libc6 (>= 2.27), libfftw3-single3 (>= 3.3.10), libsndfile1, libsamplerate0
+Priority: optional
+Section: sound
+Filename: pool/main/c/cabsim-lv2/cabsim-lv2_1.1.1-6~pre1_arm64.deb
+Size: 362792
+SHA256: 6cb61b31c7e01104fb2a53994c7bbf0d6f727ca3c95cad99b4e4aa640b38e0bb
+SHA1: 86cf7264289955810a1b9c27cf9f4806e1fa51f0
+MD5sum: 750e513ff4f16e09fd74636a9b8ec3c0
+Description: VeJa Cabinet Simulator LV2 plugin (pistomp fork)
+ Guitar cabinet impulse response convolver with 13 speaker models
+ embedded as compiled data. Patched to support arbitrary JACK period
+ sizes (64, 128, 256+) via a generalized overlap-add implementation.
+Pistomp-Inputs: 294df6ab2bfc93eb
+Pistomp-Source-Commit: 43852c546f38aba719ec45cf57cbdefdfb66b65f
+Pistomp-Upstream-Commit: 0d31f47bd5389d1a156f722a734e92d235742d19
+
+Package: jack2-pistomp
+Version: 1.9.22-10~pre3
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 2532
+Depends: libasound2t64 (>= 1.0.29), libc6 (>= 2.38), libdb5.3t64, libdbus-1-3 (>= 1.10), libexpat1 (>= 2.0.1), libgcc-s1 (>= 3.0), libopus0 (>= 1.3.1-2~), libsamplerate0 (>= 0.1.7), libstdc++6 (>= 14), libsystemd0, libasound2, libdb5.3
+Conflicts: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Replaces: jack2, jackd2, libjack-jackd2-0, libjack-jackd2-dev
+Provides: jackd2, libjack-dev, libjack-jackd2-0 (= 1.9.22~dfsg-4), libjack-jackd2-dev (= 1.9.22~dfsg-4)
+Priority: optional
+Section: sound
+Filename: pool/main/j/jack2-pistomp/jack2-pistomp_1.9.22-10~pre3_arm64.deb
+Size: 455708
+SHA256: d7cba2b28cc99f092662c8933a01a0621933462bc98f34d3cac60393c4d1e6e8
+SHA1: ccd8f035f8b6a1d34717e1636bac3375a7369775
+MD5sum: 3d82b3c20f8034c96873bc8dea52f601
+Description: JACK Audio Connection Kit v2 (pi-Stomp build)
+ JACK is a low-latency audio server. Built from the TreeFallSound/jack2
+ fork (PI-controller reset) and links against libdb 5.3.
+Pistomp-Inputs: 2922eb2845093937
+Pistomp-Source-Commit: dd9ceab44eb57ae8cd93fffba42b62ce3bd199f3
+Pistomp-Upstream-Commit: c23917cfd854023b28d7f82d710c522d3e4944d1
+
+Package: mod-host-pistomp
+Version: 0.10.6-11~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 999
+Depends: libc6 (>= 2.38), libfftw3-double3 (>= 3.3.10), libfftw3-single3 (>= 3.3.10), libgcc-s1 (>= 3.0), libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125, liblilv-0-0 (>= 0.22.0~dfsg0), libreadline8t64 (>= 6.0), libstdc++6 (>= 14), libserd-0-0, liblo7, libreadline8, hylia, libzita-convolver4
+Conflicts: mod-host
+Replaces: mod-host
+Provides: mod-host
+Priority: optional
+Section: sound
+Filename: pool/main/m/mod-host-pistomp/mod-host-pistomp_0.10.6-11~pre2_arm64.deb
+Size: 197622
+SHA256: dfffa91eab6e73355f653b243e1be0b407cd8787d7b33048d9cbcf06eae41f08
+SHA1: ff24c20572b907b0264e36ee22d247289c569aaa
+MD5sum: 4dc52627a45e9bfa016909b80d9b8cb5
+Description: MOD Host — LV2 plugin host for JACK (pi-Stomp fork)
+ Forked from moddevices/mod-host with the fix/effect-drain-midi branch
+ for proper MIDI effect drain on pedalboard changes.
+Pistomp-Inputs: 369d1fa036278034
+Pistomp-Source-Commit: 55e4abe5e204231ef8690d161878ec7a19b4a3cb
+Pistomp-Upstream-Commit: 15c79b55f47e6f9f3a312765bae677fef35b4f13
+
+Package: mod-ui
+Version: 3.1-2~pre4
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 170420
+Depends: python3, jack2-pistomp, mod-host-pistomp (>= 0.10.6-7), mod-midi-merger (>= 1.0-5)
+Priority: optional
+Section: web
+Filename: pool/main/m/mod-ui/mod-ui_3.1-2~pre4_arm64.deb
+Size: 48690246
+SHA256: 6b423c2c991eec056bf07930fcaf77ff8d58534e4974a2e3386b15cea4c49047
+SHA1: ab482bc383761d91c05e80c7659c0250c8823377
+MD5sum: c994a304fde9ffcc183c2d09d62222e5
+Description: MOD Web UI — web-based pedalboard interface for pi-Stomp
+ MOD UI is a web-based interface for managing pedalboards on MOD
+ devices. This build runs in a Python 3.11 venv (required by
+ tornado==4.3) and is configured for pi-Stomp.
+Pistomp-Inputs: c9c598dcfd56090a
+Pistomp-Source-Commit: ece599bc96b76b8502838e920b207420a47a74cc
+Pistomp-Upstream-Commit: d5624e54368825cdb5d7d40621dcfca539879ec2
+
+Package: nam-lv2
+Version: 0.2.5-1~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 3982
+Depends: libc6 (>= 2.27), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: sound
+Filename: pool/main/n/nam-lv2/nam-lv2_0.2.5-1~pre1_arm64.deb
+Size: 1297328
+SHA256: ceca16b3936106d47f1ea1ab592860ced494b5222e6ac0d0af61c1eedb81b550
+SHA1: fbdc4513958c12106315b05763541b40e0e9ab3e
+MD5sum: b77f4885b8a85f3916d833a894321d84
+Description: Neural Amp Modeler LV2 plugin
+ Plays Neural Amp Modeler (NAM) captures of amps and pedals. Repackaged from
+ the upstream Raspberry Pi 4 release.
+Pistomp-Inputs: 57220ceae524483c
+Pistomp-Source-Commit: a101e3afd39a1438b8136b8e89eaf42eb4a12e32
+
+Package: pi-stomp
+Version: 3.4.3-0~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 131911
+Depends: python3, lg-pistomp, mod-host-pistomp, mod-ui, mod-midi-merger, mod-ttymidi, amidithru, jack2-pistomp, hylia, sfizz-pistomp, lcd-splash (>= 1.0-23~pre5), jack-capture, pistomp-audio (>= 1.1.0-1), pistomp-bluetooth (>= 1.0.0-3), pistomp-wifi (>= 1.0.0-4), jackbridge (>= 1.0-6~pre1)
+Priority: optional
+Section: sound
+Filename: pool/main/p/pi-stomp/pi-stomp_3.4.3-0~pre2_arm64.deb
+Size: 29106270
+SHA256: ee435fe837cbaa957eac6dd10fee1e20de2785a25782d269b6dd195b6542ccf6
+SHA1: 2abf611dbed9432c4cd302d67c4fab178669cb59
+MD5sum: a3e4c22d66a4048b9ba69aa734467d45
+Description: pi-Stomp application — guitar effects pedalboard software
+ The pi-Stomp application code, uv-managed venv, and systemd service.
+ Installs to /opt/pistomp/pi-stomp/ with a symlink at
+ /home/pistomp/pi-stomp for deploy.sh compatibility.
+ .
+ Ships .git-meta/ (origin URL, branch, built-sha) instead of a .git
+ directory. Run util/expand-git.sh on the device to seed a real git repo,
+ fetch full history and tags, and enable `git describe --dirty=*`.
+Pistomp-Inputs: ab3bec6f9ca0924f
+Pistomp-Source-Commit: 6ea4ddc83c82224d8836bf163228d1d555f43299
+Pistomp-Upstream-Commit: a1f7486b807acd56d08fc69ddc43ca5907cb47f4
+
+Package: pistomp-audio
+Version: 1.1.0-5~pre3
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: rtirq-init, python3, alsa-utils
+Priority: optional
+Section: admin
+Filename: pool/main/p/pistomp-audio/pistomp-audio_1.1.0-5~pre3_arm64.deb
+Size: 19916
+SHA256: 68b5f6919ffcd2df039b1bdf8c2778d5b5004c8617db805925a6c4e8bd7c9f72
+SHA1: 81a4aad138f981a21bb54994fb14be0e895ba237
+MD5sum: 59590dcdbe893fe467392207ae721d85
+Description: Realtime audio IRQ tuning and PCM bind repair for pi-Stomp
+ Raises the i2s audio DMA interrupt threads to SCHED_FIFO 90 so they sit
+ above jackd. On Pi 3/4 the shipped resolver derives the audio IRQs from
+ the device topology (name matching cannot: every bcm2835 DMA channel
+ shares the label "DMA IRQ"); on Pi 5 it defers to rtirq with the packaged
+ config.
+ .
+ Also repairs a sound card that bound without its dmaengine platform
+ component, which makes every open() of the PCM return EINVAL with nothing
+ in the kernel log. ASoC binds the platform half of a DAI link with no
+ deferred probe, and bcm2835-i2s registers its CPU DAI before that
+ platform, so a machine driver matching by of_node can bind to the wrong
+ component. OTA upgrades take effect at the next boot.
+Pistomp-Inputs: c65b047a79b0c576
+Pistomp-Source-Commit: 1e6b73c5d43e921169255d8262e8e547759453b2
+
+Package: pistomp-drivers
+Version: 1.0.0-1~pre2
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Depends: kmod
+Priority: optional
+Section: kernel
+Filename: pool/main/p/pistomp-drivers/pistomp-drivers_1.0.0-1~pre2_arm64.deb
+Size: 15440
+SHA256: 3b5f15d007e191faa7c9a4f80a5634c3916458fed20d3aad6be090ea26a01d2b
+SHA1: 43736c6da48a78c951e13b9de6fcb900bdd3b7a5
+MD5sum: 6283e5ba52cf30bc33d5e3d4cadadbf8
+Description: Patched kernel drivers for pi-Stomp
+ Carries fixes that Linux does not have yet, for the kernels pi-Stomp ships.
+ OTA never updates a pedal's kernel, so the fixes reach it from here. Each
+ module sits in updates/, which takes priority over the kernel's own copy, and
+ takes effect at the next boot. A kernel this package was not built for keeps
+ its own drivers.
+ .
+ snd-soc-da7213 (IQaudIO Codec): use the headphone charge pump settings the
+ datasheet recommends. The chip's own defaults distort loud signals. Also keep
+ its automatic resync on, so a bad start cannot leave input 1 distorted.
+Pistomp-Inputs: 5006a0d7e7e2805b
+Pistomp-Source-Commit: 33a8d190e787ffc88963cf86adf240e1b4d1bc0a
+
+Package: ratatouille-lv2
+Version: 0.9.12-1~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 3749
+Depends: libc6 (>= 2.39)
+Priority: optional
+Section: sound
+Filename: pool/main/r/ratatouille-lv2/ratatouille-lv2_0.9.12-1~pre1_arm64.deb
+Size: 1382740
+SHA256: ba2de30578ed77acd2d4bdb684a037aadc7b6064f2b722bf3f4d01e252d8fbbd
+SHA1: eeb675cae259a34aab49786c7ca0d0525b1ffef9
+MD5sum: 476b74f7a5a91b6cf413c9a11b8944a1
+Description: Ratatouille neural model and IR loader/mixer LV2 plugin
+ Loads and mixes two neural models (NAM, including A2, or AIDA-X) and two
+ impulse responses. Repackaged from the upstream arm64 release, without the
+ X11 UI: pi-Stomp uses the MOD-UI GUI.
+Pistomp-Inputs: 56368d52541a6144
+Pistomp-Source-Commit: 70d4d3f4d26963b2f9f1ae63e5c96fe8cde7cdf7
+
+Package: veja-1960-cab-lv2
+Version: 1.0-3~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 3659
+Depends: libc6 (>= 2.27), libfftw3-single3 (>= 3.3.10), libsndfile1 (>= 1.0.20)
+Priority: optional
+Section: sound
+Filename: pool/main/v/veja-1960-cab-lv2/veja-1960-cab-lv2_1.0-3~pre1_arm64.deb
+Size: 2909618
+SHA256: bb98dafc6053e7c17182e16a9818959812d642f0dd26ca9c2e23ce314399a7c0
+SHA1: 24a3b2705311212b857dde5900d0d8dbc7123a85
+MD5sum: cc562668d43f72716771b150f96e68f4
+Description: VeJa Marshall 1960 Cabinet LV2 plugin (pistomp fork)
+ Marshall 1960A guitar cabinet convolver that loads IR .wav files from
+ the bundle directory at runtime. Patched to support arbitrary JACK
+ period sizes and to use bundle_path instead of a hardcoded /root/.lv2/
+ prefix so the plugin works when installed anywhere.
+Pistomp-Inputs: d77831a85795336f
+Pistomp-Source-Commit: 43852c546f38aba719ec45cf57cbdefdfb66b65f
+Pistomp-Upstream-Commit: 30249a8891ff41ea0d09199c73fbc9a101129823
+
+Package: veja-bass-cab-lv2
+Version: 1.0-3~pre1
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 452
+Depends: libc6 (>= 2.27), libfftw3-single3 (>= 3.3.10)
+Priority: optional
+Section: sound
+Filename: pool/main/v/veja-bass-cab-lv2/veja-bass-cab-lv2_1.0-3~pre1_arm64.deb
+Size: 334304
+SHA256: 03204a3136a14a65192d3e63e8015214aef22b32b44c60052f38a7c4249f1215
+SHA1: 07b6c8667422756a7b96ad5196e730d00533ff0e
+MD5sum: 899360e569bbedeffdb0d058340550c1
+Description: VeJa Bass Cabinets LV2 plugin (pistomp fork)
+ Bass guitar cabinet impulse response convolver with multiple speaker
+ models embedded as compiled data. Patched to support arbitrary JACK
+ period sizes (64, 128, 256+) via a generalized overlap-add implementation.
+Pistomp-Inputs: 382e3d1a7f4a8cab
+Pistomp-Source-Commit: 43852c546f38aba719ec45cf57cbdefdfb66b65f
+Pistomp-Upstream-Commit: 5d9a4db61532f8817e178c1c5d8837ef4d097bff
+

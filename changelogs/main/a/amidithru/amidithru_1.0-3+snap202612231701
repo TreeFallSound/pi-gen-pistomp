@@ -1,0 +1,26 @@
+amidithru (1.0-3+snap202612231701) trixie; urgency=medium
+
+  * Snapshot of pi-gen-pistomp c36014dc437f.
+
+ -- pi-gen-pistomp <noreply@github.com>  Wed, 23 Dec 2026 17:02:07 +0000
+
+amidithru (1.0-3) trixie; urgency=medium
+
+  * Ship mod-amidithru.service, WantedBy=jack.service. Each JACK start now
+    starts amidithru again, after a failed JACK start left it dead. postinst
+    moves an existing multi-user.target link; a disabled unit stays
+    disabled.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Thu, 17 Dec 2026 04:15:01 +0000
+
+amidithru (1.0-2) trixie; urgency=medium
+
+  * Bump to track upstream branch HEAD.
+
+ -- pi-gen-pistomp <noreply@github.com>  Sat, 27 Jun 2026 04:19:45 +0000
+
+amidithru (1.0-1) trixie; urgency=medium
+
+  * Initial package.
+
+ -- pistomp <pistomp@example.com>  Mon, 22 Jun 2026 00:00:00 +0000

@@ -1,0 +1,65 @@
+Package: amidithru
+Version: 1.0-3+snap202612231701
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 121
+Depends: libasound2t64 (>= 1.0.16), libc6 (>= 2.34), libasound2
+Priority: optional
+Section: sound
+Filename: pool/main/a/amidithru/amidithru_1.0-3+snap202612231701_arm64.deb
+Size: 12500
+SHA256: ab712d851ae61626eb7235fb243c91e4d305c75de6fd6ab3966f4571db4198f8
+SHA1: 8f9c501d2ef7c41173152d7a341f83d3781a89dc
+MD5sum: f72683a6eead9a122d9ff4828937f35c
+Description: ALSA MIDI thru tool
+ A simple ALSA MIDI thru utility that routes MIDI input to output.
+Pistomp-Inputs: cbb8b4ae9c8dcd24
+Pistomp-Source-Commit: c36014dc437f1d1b54c8fc767d8bafc3edd1b11c
+Pistomp-Upstream-Commit: e4b2527d0a297ee2abec762bac2613ead004d829
+
+Package: pi-stomp
+Version: 3.4.3-0~pre2+snap202701020601
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 134482
+Depends: python3, lg-pistomp, mod-host-pistomp, mod-ui, mod-midi-merger, mod-ttymidi, amidithru, jack2-pistomp, hylia, sfizz-pistomp, lcd-splash (>= 1.0-23~pre5), jack-capture, pistomp-audio (>= 1.1.0-1), pistomp-bluetooth (>= 1.0.0-3), pistomp-wifi (>= 1.0.0-4), jackbridge (>= 1.0-6~pre1)
+Priority: optional
+Section: sound
+Filename: pool/main/p/pi-stomp/pi-stomp_3.4.3-0~pre2+snap202701020601_arm64.deb
+Size: 29973290
+SHA256: e92a1e43b14a29d62ca35ad0fab73844a2a562ce738a69a2115237ba9c62a45a
+SHA1: 8041eaca756b7704c6364ebf73fe2e3c2d520f21
+MD5sum: 26d41c33965324f8e2b6a57239becc19
+Description: pi-Stomp application — guitar effects pedalboard software
+ The pi-Stomp application code, uv-managed venv, and systemd service.
+ Installs to /opt/pistomp/pi-stomp/ with a symlink at
+ /home/pistomp/pi-stomp for deploy.sh compatibility.
+ .
+ Ships .git-meta/ (origin URL, branch, built-sha) instead of a .git
+ directory. Run util/expand-git.sh on the device to seed a real git repo,
+ fetch full history and tags, and enable `git describe --dirty=*`.
+Pistomp-Inputs: 9158e88679df1e23
+Pistomp-Source-Commit: 55e4abe5e204231ef8690d161878ec7a19b4a3cb
+Pistomp-Upstream-Commit: 2e7436f6e866fc1363abdfed50ccc16290fcfc06
+
+Package: pistomp-recovery
+Version: 0.1.0-42+snap202701020128
+Architecture: arm64
+Maintainer: pistomp <pistomp@example.com>
+Installed-Size: 2142
+Depends: python3, jack2-pistomp, lg-pistomp, libasound2, libfreetype6, pistomp-audio (>= 1.1.0-1)
+Priority: optional
+Section: utils
+Filename: pool/main/p/pistomp-recovery/pistomp-recovery_0.1.0-42+snap202701020128_arm64.deb
+Size: 512576
+SHA256: d590fe63263a332cae3c897f879de2d4c0ea8503cdf4ec12483ec7d42fc32633
+SHA1: 0edcd8552c077cd8fa9f1883c3b3436351bd4a62
+MD5sum: 5d66543a4635be41ea31f4ebd28f564b
+Description: Package update and recovery service for pi-Stomp
+ Recovery service that provides LCD-based factory reset, package rollback,
+ and OTA update management. Runs as a systemd service triggered on
+ mod-ala-pi-stomp failure (3 crashes in 3 minutes).
+Pistomp-Inputs: 80b43f4d28044fc7
+Pistomp-Source-Commit: 966952b278f14f97e54fd5b520bbe133dda4fde8
+Pistomp-Upstream-Commit: 3d80bef6872e4c19504c7fd238d52767c897ed09
+

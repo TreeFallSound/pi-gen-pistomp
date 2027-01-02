@@ -1,0 +1,84 @@
+pistomp-audio (1.1.0-4) trixie; urgency=medium
+
+  * Drop the boot splash call from pistomp-pcm-check; lcd-splash ships it as a drop-in.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 02:45:44 +0000
+
+pistomp-audio (1.1.0-4~pre2) trixie; urgency=medium
+
+  * Save the system clock every 10 minutes (pistomp-clock-save.timer) so a boot after an offline session or a pulled plug starts from the last saved time. Save it at shutdown as well, 10 s ahead, so the next boot never starts before its last journal line. Run fstrim, logrotate, dpkg-db-backup and e2scrub_all at idle CPU and I/O priority: after a long power-off the clock steps forward at the first NTP sync and systemd runs every missed timer at once, while pi-stomp is starting.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Tue, 15 Dec 2026 17:21:37 +0000
+
+pistomp-audio (1.1.0-4~pre1) trixie; urgency=medium
+
+  * pistomp-pcm-check understands hw:CARD=<id>. It no longer waits 30 s
+    and fails when JACK_DEVICE names an external interface, and it leaves
+    a present USB card alone.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 14 Dec 2026 01:22:41 +0000
+
+pistomp-audio (1.1.0-3) trixie; urgency=medium
+
+  * seed.sh applies the seeded state to the card if it is fitted
+    (alsactl restore -I), so the shutdown `alsactl store` saves the seed
+    back instead of overwriting it. A card that is not fitted is left
+    alone and the seed applies at next boot.
+  * Drop the 1.1.0-2 alsa-restore ExecStop override; the shutdown store
+    is safe again and saves mixer changes made outside pi-stomp.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 25 Sep 2026 04:48:30 +0000
+
+pistomp-audio (1.1.0-2) trixie; urgency=medium
+
+  * Clear alsa-restore.service's ExecStop. Its shutdown `alsactl store`
+    overwrote the state seeded by the recovery Audio Card menu and
+    Factory Reset. pi-stomp stores after every mixer change.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Fri, 25 Sep 2026 04:26:38 +0000
+
+pistomp-audio (1.1.0-1) trixie; urgency=medium
+
+  * Ship the known-good per-card ALSA mixer states (IQaudIO CODEC,
+    HiFiBerry, AudioInjector) and seed.sh, which copies the state for a
+    given dtoverlay over /var/lib/alsa/asound.state.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 16 Sep 2026 03:30:43 +0000
+
+pistomp-audio (1.0.0-2) trixie; urgency=medium
+
+  * Add pistomp-pcm-check: verify at boot that the sound card PCM opens,
+    and rebind the machine driver if it does not.
+  * ASoC binds the CPU DAI and codec DAI of a DAI link with a deferred
+    probe, but binds the platform half with none (soc-core.c,
+    snd_soc_add_pcm_runtime). bcm2835-i2s registers its CPU DAI component
+    seven lines before the generic dmaengine PCM component, so a machine
+    driver that matches its platform by of_node alone - iqaudio-codec.c
+    does - can bind to the CPU DAI component instead. That component has
+    no pcm_construct and no open, so runtime->hw stays empty and every
+    open() of the PCM returns EINVAL. Nothing reaches the kernel log: the
+    card enumerates, aplay -l lists it, and the DMA slave links are
+    present, so the only symptom is jack.service failing, followed by
+    mod-host and mod-ui.
+  * One unbind/rebind of the machine driver repairs it, because both
+    components are registered by then. Verified on a Pi 3A+ with an
+    IQaudio CODEC, against a deterministically reproduced failure.
+  * Ordered before pistomp-audio-irq.service, because a rebind releases
+    and re-requests the i2s DMA channels, which discards the irq/N-*
+    threads that the resolver raised to SCHED_FIFO 90.
+  * Upstream fixed this bug class in fsl_sai, fsl_micfil, fsl_esai,
+    fsl_spdif, fsl_xcvr and fsl_aud2htx (merge 7bd5d979dfdb) and in
+    davinci-mcasp (d18ca8635db2). bcm2835-i2s has never carried the fix
+    and is still in its original 2013 order in mainline, so this is the
+    userspace counterpart and reaches deployed devices over OTA.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 02 Sep 2026 02:33:27 +0000
+
+pistomp-audio (1.0.0-1) trixie; urgency=medium
+
+  * Initial release. Extends rtirq (which can only work with Pi 5) with
+    a custom script that discovers I2S audio device IRQs on Pi 3/4 and
+    changes them to RT priority 90 via chrt. Replaces the stage2-baked
+    rtirq.service (removed and masked).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Mon, 31 Aug 2026 00:00:00 +0000
