@@ -1,3 +1,16 @@
+mod-ui (3.1-2~pre4) trixie; urgency=medium
+
+  * Saving a pedalboard under a new name keeps its pi-Stomp settings, such as blends and footswitch changes (TreeFallSound/mod-ui#43).
+  * Performance mode: renamed plugins show their new name, the preset menu on a
+    plugin's face works, the Expand and Tone3000 buttons work, and file lists
+    stay up to date (TreeFallSound/mod-ui#36).
+  * If mod-ui gets no reply from mod-host as it starts, it stops with an error
+    instead of showing an empty pedalboard (TreeFallSound/mod-ui#45).
+  * The API reports the live instance number of each plugin
+    (TreeFallSound/mod-ui#24).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 02 Jan 2027 05:04:54 +0000
+
 mod-ui (3.1-2~pre3) trixie; urgency=medium
 
   * If mod-ui cannot start, the pedal opens Recovery within seconds instead of staying on the splash screen.
