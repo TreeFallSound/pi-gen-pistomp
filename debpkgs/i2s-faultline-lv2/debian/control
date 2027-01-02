@@ -1,0 +1,14 @@
+Source: i2s-faultline-lv2
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13), cmake
+Standards-Version: 4.6.2
+Homepage: https://github.com/sastraxi/i2s-faultline-lv2
+
+Package: i2s-faultline-lv2
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: I2S FAULTLINE distortion LV2 plugin
+ Puts a spike wherever the signal crosses zero. As Gain goes up, the loudest,
+ brightest playing breaks up first.

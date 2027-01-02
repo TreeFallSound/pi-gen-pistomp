@@ -1,0 +1,13 @@
+i2s-faultline-lv2 (0.1.0-1~pre2) trixie; urgency=medium
+
+  * Keep four ramps: Steepest First (the default), Top of the Phrase,
+    Loaded Dice and Tips Inward.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 30 Dec 2026 03:28:49 +0000
+
+i2s-faultline-lv2 (0.1.0-1~pre1) trixie; urgency=medium
+
+  * First release. A distortion that puts a spike at every zero crossing,
+    inspired by a real fault in the IQaudio codec.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Wed, 30 Dec 2026 01:49:44 +0000

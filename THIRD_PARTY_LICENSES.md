@@ -33,6 +33,7 @@ These are the core audio/MIDI services and supporting tools built from source an
 | fluidsynth-headless / libfluidsynth2-compat | 2.5.2 | LGPL-2.1+ | FluidSynth contributors | [github.com/FluidSynth/fluidsynth](https://github.com/FluidSynth/fluidsynth) |
 | helm-pistomp | 0.9.0 (headless fork) | GPL-3.0+ ⁴ | Matt Tytel; MOD UI by popololo46 | [github.com/TreeFallSound/helm](https://github.com/TreeFallSound/helm/tree/pistomp) |
 | hylia | 1.0.1 | GPL v2+ | FalkTX | [github.com/falkTX/Hylia](https://github.com/falkTX/Hylia.git) |
+| i2s-faultline-lv2 | 0.1.0 | GPL-3.0 | Cam Gorrie | [github.com/sastraxi/i2s-faultline-lv2](https://github.com/sastraxi/i2s-faultline-lv2) |
 | jack-capture | git a539d44 | GPL-2.0+ | kmatheussen | [github.com/kmatheussen/jack_capture](https://github.com/kmatheussen/jack_capture.git) |
 | jack-example-tools | Debian release 4-4 | GPL 2 | Debian Multimedia Team | [salsa.debian.org/multimedia-team/jack-example-tools](https://salsa.debian.org/multimedia-team/jack-example-tools.git) |
 | jack2 (`jack2-pistomp`) | 1.9.22 | GPL 2 | jackaudio | [github.com/TreeFallSound/jack2](https://github.com/TreeFallSound/jack2), fork of [jackaudio/jack2](https://github.com/jackaudio/jack2) |

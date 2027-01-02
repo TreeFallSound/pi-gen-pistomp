@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+BUNDLE = debian/i2s-faultline-lv2/usr/lib/lv2/i2s_faultline.lv2
+BUILD = obj-cmake
+
+%:
+	dh $@ --buildsystem=cmake --builddirectory=$(BUILD)
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	cp -r $(BUILD)/i2s_faultline.lv2/. $(BUNDLE)/
