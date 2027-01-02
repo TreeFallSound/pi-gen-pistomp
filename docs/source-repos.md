@@ -13,7 +13,7 @@ gh workflow run packages.yml -R TreeFallSound/pi-gen-pistomp --ref main
 gh run list -R TreeFallSound/pi-gen-pistomp -w packages.yml -L 3
 ```
 
-Or Actions → packages → Run workflow. You need write access here, not the token. **It publishes everything new, not one package**, and does not check the other repos' CI. The nightly run (07:23 UTC) does the same.
+Or Actions → packages → Run workflow. You need write access here, not the token. **It publishes everything new, not one package**, except commits whose CI failed. The nightly run (07:23 UTC) does the same.
 
 ## The token
 

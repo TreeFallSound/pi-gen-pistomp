@@ -29,14 +29,16 @@ A pedal flashed before OTA existed has no `/etc/apt/sources.list.d/pistomp.list`
 ## Pipeline
 
 ```
-plan        channels.py: release, snapshot or skip, per package
+plan        channels.py: release, snapshot, skip or held, per package
 build-0/1   build-package.yml, in build-dependency order
 release     publish-builds.sh: debpkg/<pkg>/<ver> Releases; snapshots go to the rolling `unstable` Release
 publish     publish-apt-repo.yml: rebuild all three suites, force-push gh-pages
 promotion   rewrite the pinned "Pending promotion" issue
 ```
 
-**`pi-stomp` and `pistomp-recovery` release without a commit here.** Their `debian/` is in their own repo, and CI there starts this workflow when it passes on `main` (`source-repos.md`). A release builds the commit that added the version, so later merges stay out of it. Every run, whatever started it, publishes what it finds on those branches without looking at their CI.
+**`pi-stomp` and `pistomp-recovery` release without a commit here.** Their `debian/` is in their own repo, and CI there starts this workflow when it passes on `main` (`source-repos.md`). A release builds the commit that added the version, so later merges stay out of it. Every run, whatever started it, publishes what it finds on those branches, except a commit whose CI failed.
+
+**A failed CI holds a package back.** This covers every package that follows a branch of one of our own repos. Its last snapshot stays up, and the run's summary names it. CI that is still running doesn't hold it, because **Publish** starts this workflow from inside that run.
 
 Pull requests run `plan` and `build` only. A failed build publishes nothing for that package, and the next run plans it again. To rebuild the index alone, run `publish-apt-repo.yml` by hand.
 

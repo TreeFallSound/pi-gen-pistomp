@@ -6,6 +6,7 @@
 #               snapshot  inputs differ from that release and from the current
 #                         snapshot: build <version>+snap<stamp> for trixie-unstable
 #               skip      nothing changed
+#               held      CI failed on the commit it would build
 #   build-0/1 one build-package.yml job per package, in build-dependency layers
 #   release   publish-builds.sh: GitHub Releases, and the rolling `unstable` release
 #   publish   publish-apt-repo.yml rebuilds the three suites on gh-pages
@@ -62,6 +63,8 @@ jobs:
               echo "| :--- | :--- | :--- |"
               jq -r '.builds[] | "| `\(.pkg)` | \(.kind) | `\(.version)` |"' plan.json
             fi
+            echo
+            echo "Held back, CI failed: $(jq -r '.held | join(", ") | if . == "" then "none" else . end' plan.json)"
             echo
             echo "Snapshots kept: $(jq -r '.keep | join(", ") | if . == "" then "none" else . end' plan.json)"
             echo
