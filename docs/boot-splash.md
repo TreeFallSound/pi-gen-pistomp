@@ -12,6 +12,8 @@ Every screen is in `boot-splash-previews/`. `src/preview.c` renders them; its he
 
 Units do not draw. Each appends one event to `/run/lcd-splash/events`, and the screen is a function of that log and the clock. `pistomp-lcd-splash.service` repaints what changed, ten times a second. With no daemon running, each command paints one frame itself.
 
+The daemon exits when pi-stomp or recovery takes the LCD. The jack, mod-ui and pi-stomp drop-ins start it again after they post their stage, so a restart of the audio stack animates like a boot. mod-host's does not: its start commands run at FIFO 65, and mod-ui follows at once. It does not start while recovery is running.
+
 ```
 lcd-splash stage|wait|fallback|warn|fail|ok <stage> [text]
 lcd-splash exited <stage>                                  # from ExecStopPost
@@ -28,7 +30,7 @@ Boot stages are `card`, `engine`, `plugins`, `webui` and `app`; first boot has `
 | `src/lcd-splash.c` | Commands, the daemon, SPI and GPIO |
 | `src/release.c` | The version and channel in the top-left corner |
 | `src/preview.c` | Renders an events file to an image on your computer |
-| `dropins/` | The calls for jack, mod-host, mod-ui, the bind check and recovery |
+| `dropins/` | The calls for jack, mod-host, mod-ui, pi-stomp, the bind check and recovery |
 
 The calls ship as drop-ins here, so that those packages need not depend on `lcd-splash`. pi-stomp makes its own `stage app` call.
 
@@ -37,6 +39,7 @@ The calls ship as drop-ins here, so that those packages need not depend on `lcd-
 - **Name the subsystem, not the unit.** Unit names, exit codes and `journalctl` hints appear only on a failure.
 - **Colour is state:** the stage's own colour is active, white with a tick is done, amber is slow or a warning, red is failed.
 - **Slow is not broken.** The running stage shows its seconds after 3 s, and turns amber past its limit.
+- **"Attempt N" means it failed.** Only a start that follows a failure counts. A clean restart, or leaving recovery, does not.
 - **No percentage.** Stage times vary from 1 s to 30 s, so a progress bar would lie.
 - **The clock stops on a final screen**, so a photo shows how long the boot took.
 - **The corner shows the pi-stomp version:** grey on stable, violet on testing, pink on unstable.

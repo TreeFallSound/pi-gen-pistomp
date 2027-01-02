@@ -1,6 +1,7 @@
 [Unit]
 Description=piStomp LCD boot splash daemon
-# Owns the panel for the length of the boot: it folds /run/lcd-splash/events and
+# Owns the panel until the app claims it, at boot and whenever the audio stack
+# restarts (the drop-ins start it again): it folds /run/lcd-splash/events and
 # repaints what changed. Units post one line each; none of them touch the SPI bus.
 DefaultDependencies=no
 After=dev-spidev0.0.device
@@ -9,11 +10,16 @@ After=boot-firmware.mount
 Before=sysinit.target
 Conflicts=shutdown.target
 Before=shutdown.target
+# A crash-looping unit starts this every time; that must not mark it failed.
+StartLimitIntervalSec=0
 
 [Service]
 Type=exec
 # Not SCHED_IDLE: under a busy boot a frozen bar looks like a hang.
 Nice=5
+# JACK restarts by itself while recovery loads; do not paint over recovery's screen
+# or compete for its pins. With no events yet this is the boot: skip the slow query.
+ExecCondition=/bin/sh -c '[ -e /run/lcd-splash/events ] || exit 0; case "$$(systemctl show -P ActiveState pistomp-recovery.service)" in activ*) exit 1;; esac'
 # First boot shows the four-step first-boot row, not the five-step normal-boot
 # row, so the very first frame already matches what firstboot.sh draws next
 # instead of flashing the wrong icon set for a few seconds. firstboot.sh renames

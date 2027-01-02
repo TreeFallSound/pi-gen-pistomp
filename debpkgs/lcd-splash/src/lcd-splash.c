@@ -259,9 +259,19 @@ static int open_spi(void)
     return fd;
 }
 
-/* Claim DC and CS, or neither; LG_GPIO_BUSY when another process holds either. */
+static int in_use(int h, int pin)
+{
+    lgLineInfo_t info;
+    return lgGpioGetLineInfo(h, pin, &info) == LG_OKAY && (info.lFlags & LG_GPIO_IS_KERNEL);
+}
+
+/* Claim DC and CS, or neither; LG_GPIO_BUSY when another process holds either.
+ * Look before claiming: pi-stomp releases each pin for a moment to make it an
+ * output, and taking one then crashes it. It holds the other meanwhile. */
 static int claim_pins(int h)
 {
+    if (in_use(h, DC_PIN) || in_use(h, CS_PIN))
+        return LG_GPIO_BUSY;
     int rc = lgGpioClaimOutput(h, 0, CS_PIN, 1);  /* CS idle high */
     if (rc < 0)
         return rc;

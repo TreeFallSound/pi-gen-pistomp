@@ -88,10 +88,10 @@ static void enter(struct story *s, int i, int64_t t)
     }
 
     struct stage *c = &s->st[i];
-    if (c->state == SS_PENDING || c->attempts == 0)
-        c->attempts = 1;
-    else if (c->state != SS_ACTIVE || c->sub == SUB_FAIL)
+    if (c->sub == SUB_FAIL)
         c->attempts++;
+    else if (c->state != SS_ACTIVE)
+        c->attempts = 1;        /* a clean stop, or never run */
     if (c->state != SS_ACTIVE)
         c->t_start = t;
     c->state = SS_ACTIVE;
@@ -125,6 +125,11 @@ void story_apply(struct story *s, const char *line)
                 s->t_final = t;         /* the boot clock stops here */
                 set_text(s->final_text, clean);
             }
+        /* Leaving recovery is a fresh start, not another attempt. */
+        if (s->final == FIN_RECOVERY)
+            for (int j = 0; j < ST_COUNT; j++)
+                if (s->st[j].sub == SUB_FAIL)
+                    s->st[j].sub = SUB_NONE;
         return;
     }
 
