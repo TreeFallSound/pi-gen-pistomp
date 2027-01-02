@@ -74,7 +74,8 @@ HAT_FAILED_READINGS = 2
 # leaks one device_node reference in the machine driver (it calls
 # of_parse_phandle without a matching of_node_put), so this stays small.
 MAX_ATTEMPTS = 3
-SETTLE_SECONDS = 2
+SETTLE_SECONDS = 3
+POLL_SECONDS = 0.05
 
 
 def log(*a):
@@ -199,7 +200,18 @@ def rebind(drv, name):
     for action in ("unbind", "bind"):
         with open(os.path.join(drv, action), "w") as f:
             f.write(name)
-        time.sleep(1)
+
+
+def wait_until_open(device):
+    """Wait for a rebound card to open. Return its index and last state."""
+    deadline = time.monotonic() + SETTLE_SECONDS
+    while True:
+        # The card number can change across a rebind.
+        idx = card_index(device)
+        state = "broken" if idx is None else probe_pcm(idx)
+        if state != "broken" or time.monotonic() >= deadline:
+            return idx, state
+        time.sleep(POLL_SECONDS)
 
 
 def alsa_restore(idx):
@@ -258,15 +270,8 @@ def main():
             log("rebind failed: %s" % e)
             time.sleep(SETTLE_SECONDS)
             continue
-        time.sleep(SETTLE_SECONDS)
 
-        # The card number can change across a rebind, so resolve it again.
-        idx, why = wait_for_card(device)
-        if idx is None:
-            log("card did not come back %s; retrying" % why)
-            continue
-
-        state = probe_pcm(idx)
+        idx, state = wait_until_open(device)
         if state in ("ok", "busy"):
             log("repaired: card%d %s opens (%s)" % (idx, pcm_path(idx), state))
             alsa_restore(idx)
@@ -274,7 +279,7 @@ def main():
             return 0
         log("still broken after attempt %d" % attempt)
 
-    fail("card%d still returns EINVAL after %d rebinds" % (idx, MAX_ATTEMPTS))
+    fail("%s still does not open after %d rebinds" % (device, MAX_ATTEMPTS))
 
 
 if __name__ == "__main__":
