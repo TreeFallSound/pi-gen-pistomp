@@ -105,11 +105,11 @@ RATATOUILLE_VERSION="0.9.12"
 RATATOUILLE_URL="https://github.com/brummer10/Ratatouille.lv2/releases/download/v${RATATOUILLE_VERSION}/Ratatouille.lv2-v${RATATOUILLE_VERSION}-linux-arm64.tar.xz"
 RATATOUILLE_SHA256="9eba7b230e0258e83571ba377ac940b621cf1e9f1d38061047cc27ebf7f609b6"
 
-# --- Neural Amp Modeler LV2 plugin (upstream prebuilt binary) ---
-# The rpi4 build. The rpi5 one uses instructions the Pi 3 and 4 do not have.
+# --- Neural Amp Modeler LV2 plugin (upstream prebuilt binaries) ---
 NAM_LV2_VERSION="0.2.5"
-NAM_LV2_URL="https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v${NAM_LV2_VERSION}/neural_amp_modeler_lv2_rpi4.tgz"
-NAM_LV2_SHA256="8f5d67c1ad845a868a51bf843fc9f08708c89fa8964684e3b4cfcad9ef130705"
+NAM_LV2_URL="https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v${NAM_LV2_VERSION}"
+NAM_LV2_RPI5_SHA256="dde07f6f7d39a2c3b9358b30457f5c4aa1fe19b59b7e86d5f04bb0d30316df59"
+NAM_LV2_RPI4_SHA256="8f5d67c1ad845a868a51bf843fc9f08708c89fa8964684e3b4cfcad9ef130705"
 
 # --- LV2 plugins tarball ---
 LV2_PLUGINS_URL="https://www.treefallsound.com/downloads/lv2plugins.tar.gz"
