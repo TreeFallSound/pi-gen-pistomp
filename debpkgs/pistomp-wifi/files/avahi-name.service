@@ -1,0 +1,11 @@
+[Unit]
+Description=Take the pedal's network name back from a false conflict
+ConditionPathExists=!/run/pistomp-wifi/name-taken
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/pistomp-wifi/avahi-name.sh
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+# Without this, every run writes to the journal on the SD card.
+LogLevelMax=notice

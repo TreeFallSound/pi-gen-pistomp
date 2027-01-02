@@ -7,6 +7,7 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
             rm -f "${link}"
         fi
     done
+    rm -f /etc/systemd/system/timers.target.wants/avahi-name.timer
 fi
 
 #DEBHELPER#

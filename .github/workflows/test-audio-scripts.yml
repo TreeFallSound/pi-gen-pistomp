@@ -2,7 +2,7 @@ name: test-audio-scripts
 
 on:
   pull_request:
-    paths: ['debpkgs/jack2-pistomp/**', 'debpkgs/pistomp-audio/**', 'debpkgs/pistomp-drivers/**']
+    paths: ['debpkgs/jack2-pistomp/**', 'debpkgs/pistomp-audio/**', 'debpkgs/pistomp-drivers/**', 'debpkgs/pistomp-wifi/**']
   workflow_dispatch:
 
 jobs:
@@ -13,5 +13,7 @@ jobs:
       - run: shellcheck -s sh -S warning debpkgs/jack2-pistomp/debian/extra/jack-prep debpkgs/jack2-pistomp/debian/extra/jackdrc debpkgs/jack2-pistomp/tests/test-jack-prep.sh
       - run: shellcheck -s sh -S warning debpkgs/pistomp-drivers/files/driver-guard.sh debpkgs/pistomp-drivers/debian/postinst debpkgs/pistomp-drivers/debian/postrm debpkgs/pistomp-drivers/tests/test-driver-guard.sh
       - run: dash debpkgs/pistomp-drivers/tests/test-driver-guard.sh
+      - run: shellcheck -s sh -S warning debpkgs/pistomp-wifi/files/avahi-start.sh debpkgs/pistomp-wifi/files/avahi-name.sh debpkgs/pistomp-wifi/tests/test-avahi.sh
+      - run: dash debpkgs/pistomp-wifi/tests/test-avahi.sh
       - run: dash debpkgs/jack2-pistomp/tests/test-jack-prep.sh
       - run: python3 -m unittest discover -s debpkgs/pistomp-audio/tests

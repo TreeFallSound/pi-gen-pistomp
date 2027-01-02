@@ -15,6 +15,10 @@ if [ "$1" = configure ]; then
     ln -sf /usr/lib/systemd/system/wifi-check.service \
         /etc/systemd/system/multi-user.target.wants/wifi-check.service
 
+    mkdir -p /etc/systemd/system/timers.target.wants
+    ln -sf /usr/lib/systemd/system/avahi-name.timer \
+        /etc/systemd/system/timers.target.wants/avahi-name.timer
+
     for home in /home/*; do
         [ -d "${home}" ] || continue
         if [ ! -d "${home}/extras" ]; then

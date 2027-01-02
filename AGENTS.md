@@ -30,6 +30,7 @@ python3 -m unittest discover -s scripts/tests        # channels.py
 python3 -m unittest discover -s debpkgs/pistomp-audio/tests
 dash debpkgs/jack2-pistomp/tests/test-jack-prep.sh
 dash debpkgs/pistomp-drivers/tests/test-driver-guard.sh
+dash debpkgs/pistomp-wifi/tests/test-avahi.sh
 ./scripts/bump-version.sh [--pre] <pkg> "Message."   # release a package
 ```
 

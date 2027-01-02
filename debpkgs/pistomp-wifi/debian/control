@@ -3,6 +3,7 @@ Section: admin
 Priority: optional
 Architecture: arm64
 Maintainer: pistomp <pistomp@example.com>
+Depends: avahi-daemon
 Description: WiFi driver configuration and hotspot helpers for pi-Stomp
  Ships /etc/modprobe.d/rpi-brcmfmac.conf, shadowing the distro's
  firmware-nonfree default (roamoff=1) with roamoff=0. On AP/band-steering
@@ -12,3 +13,6 @@ Description: WiFi driver configuration and hotspot helpers for pi-Stomp
  .
  Also owns the setup-hotspot profile helpers, boot fallback units, and
  ~/extras/hotspot.sh so they reach deployed devices over OTA.
+ .
+ Keeps the pedal at <hostname>.local: a drop-in for avahi-daemon avoids a
+ false name conflict, and a timer takes the name back if one still happens.

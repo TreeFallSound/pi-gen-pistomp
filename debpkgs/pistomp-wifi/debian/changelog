@@ -1,3 +1,9 @@
+pistomp-wifi (1.0.0-5) trixie; urgency=medium
+
+  * Keep the pedal reachable at its network name after Avahi detects a false conflict.
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 02 Jan 2027 00:54:57 +0000
+
 pistomp-wifi (1.0.0-4) trixie; urgency=medium
 
   * Own the hotspot helpers and systemd units so OTA updates reach them.

@@ -29,6 +29,7 @@ Both rules come from real lockouts.
 - **WiFi:** power saving and scan MAC randomisation are off.
 - **Both at once:** `nm-dispatcher-multihome` gives each interface its own routing table. Without it the WiFi address stops answering when both are on the same subnet.
 - **Hotspot:** `wifi-check.service` (`pistomp-wifi`) starts it if neither WiFi nor Ethernet is connected after boot.
+- **Name:** avahi announces the pedal as `<hostname>.local`, and can mistake its own packets for another pedal and rename it to `<hostname>-2`. `pistomp-wifi` starts avahi with `publish-aaaa-on-ipv4=no`, which prevents most of these, unless `/etc/avahi/avahi-daemon.conf` sets it. `avahi-name.timer` checks every minute and asks for the name back once the addresses are stable. If another device really has the name, it stops until the next boot.
 
 ## Bluetooth
 
