@@ -1,3 +1,9 @@
+mod-host-pistomp (0.10.6-11~pre2) trixie; urgency=medium
+
+  * If mod-ui restarts while mod-host is replying to it, mod-host accepts the new connection instead of getting stuck until the next reboot (TreeFallSound/mod-host#6).
+
+ -- Cam Gorrie <sastraxi@gmail.com>  Sat, 02 Jan 2027 05:16:21 +0000
+
 mod-host-pistomp (0.10.6-11~pre1) trixie; urgency=medium
 
   * Keep a plugin's model or file when a pedalboard is saved with that plugin bypassed, and report what a bypassed plugin has loaded to the web interface.
