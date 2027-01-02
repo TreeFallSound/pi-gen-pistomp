@@ -111,6 +111,10 @@ NAM_LV2_VERSION="0.2.5"
 NAM_LV2_URL="https://github.com/mikeoliphant/neural-amp-modeler-lv2/releases/download/v${NAM_LV2_VERSION}/neural_amp_modeler_lv2_rpi4.tgz"
 NAM_LV2_SHA256="8f5d67c1ad845a868a51bf843fc9f08708c89fa8964684e3b4cfcad9ef130705"
 
+# --- Parametric Amp LV2 plugin ---
+PARAMETRIC_AMP_REPO="https://github.com/sastraxi/parametric-amp-lv2.git"
+PARAMETRIC_AMP_REF="4b25b734d9d1cc63368eed52d618af86de05524e"
+
 # --- LV2 plugins tarball ---
 LV2_PLUGINS_URL="https://www.treefallsound.com/downloads/lv2plugins.tar.gz"
 LV2_PLUGINS_SHA256=""

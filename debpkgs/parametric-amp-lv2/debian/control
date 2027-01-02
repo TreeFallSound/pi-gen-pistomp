@@ -1,0 +1,14 @@
+Source: parametric-amp-lv2
+Section: sound
+Priority: optional
+Maintainer: pistomp <pistomp@example.com>
+Build-Depends: debhelper-compat (= 13), cmake, git, python3
+Standards-Version: 4.6.2
+Homepage: https://github.com/sastraxi/parametric-amp-lv2
+
+Package: parametric-amp-lv2
+Architecture: arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Parametric Amp LV2 plugin
+ Plays parametric Neural Amp Modeler (NAM) models: one model, with the real
+ knobs and switches of the amp or pedal it was made from.

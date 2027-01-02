@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+
+BUNDLE = debian/parametric-amp-lv2/usr/lib/lv2/parametric_amp.lv2
+BUILD = obj-cmake
+# Limit parallelism to avoid OOM (C++ templates are memory-hungry)
+PARALLEL_JOBS := $(shell nproc | awk '{j=int($$1/2); print (j>4)?4:(j<1)?1:j}')
+
+%:
+	dh $@ --buildsystem=cmake --builddirectory=$(BUILD)
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_build:
+	dh_auto_build -- -j$(PARALLEL_JOBS) copy_binaries
+
+override_dh_auto_install:
+	install -d $(BUNDLE)
+	cp -r $(BUILD)/parametric_amp.lv2/. $(BUNDLE)/
+	# GIMP source of knob.png
+	rm $(BUNDLE)/modgui/knob.xcf
+
+override_dh_auto_test:

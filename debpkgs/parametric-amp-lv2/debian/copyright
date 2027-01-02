@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: parametric-amp-lv2
+Source: https://github.com/sastraxi/parametric-amp-lv2
+
+Files: *
+Copyright: Mike Oliphant and contributors
+ Cam Gorrie
+License: GPL-3
+Comment: A modified version of neural-amp-modeler-lv2. The binary includes
+ NeuralAudio-PNAM (MIT, Copyright (c) 2024 Mike Oliphant) and the libraries
+ listed in CREDITS.md and THIRD-PARTY-NOTICES.txt.
+
+License: GPL-3
+ On Debian systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.
