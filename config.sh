@@ -35,7 +35,7 @@ MOD_HOST_BRANCH="master"
 
 # --- mod-ui ---
 MOD_UI_REPO="https://github.com/TreeFallSound/mod-ui.git"
-MOD_UI_BRANCH="release/3.1-2"  # back to main once 3.1-2 is published
+MOD_UI_BRANCH="main"
 
 # --- browsepy ---
 BROWSEPY_REPO="https://github.com/micahvdm/browsepy.git"
